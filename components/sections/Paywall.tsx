@@ -33,7 +33,7 @@ export default function Paywall({ user, kind, title, subtitle, preview, next }: 
           <div className="mt-5 flex flex-col items-center gap-3">
             {!subscriber && includedInPlan && (
               <>
-                <SubscribeButton user={user} size="lg" className="w-full sm:w-auto" />
+                <SubscribeButton user={user} size="lg" className="w-full sm:w-auto" next={next} />
                 <p className="text-xs text-zinc-400">
                   {trial > 0 ? `${trial} dias grátis, depois ${formatBRL(PLANS.MISTICO.priceMonthly)}/mês. Cancele quando quiser.` : `Plano Místico, ${formatBRL(PLANS.MISTICO.priceMonthly)}/mês. Cancele quando quiser.`}
                 </p>

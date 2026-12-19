@@ -11,10 +11,12 @@ type Props = {
   /** ids dos produtos a mostrar, na ordem; sem isso, mostra o catálogo inteiro */
   only?: string[];
   user?: CurrentUser | null;
+  /** página de onde a pessoa veio: a compra do produto em destaque volta para lá */
+  next?: string;
 };
 
 /** Vitrine de consultas avulsas (pagamento único). */
-export default function ProductGrid({ highlightId, compact = false, only, user = null }: Props) {
+export default function ProductGrid({ highlightId, compact = false, only, user = null, next }: Props) {
   const list = only ? only.map((id) => PRODUCTS.find((p) => p.id === id)).filter((p) => p !== undefined) : PRODUCTS;
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -35,7 +37,7 @@ export default function ProductGrid({ highlightId, compact = false, only, user =
             <ul className="my-5 flex-1 space-y-1.5 text-sm text-zinc-300">
               {p.bullets.map((b) => <li key={b} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" />{b}</li>)}
             </ul>
-            <BuyButton productId={p.id} variant={focus ? "primary" : "outline"} className="w-full" label={focus && highlightId ? "Finalizar compra" : "Comprar agora"} />
+            <BuyButton productId={p.id} next={highlightId === p.id ? next : undefined} variant={focus ? "primary" : "outline"} className="w-full" label={focus && highlightId ? "Finalizar compra" : "Comprar agora"} />
           </div>
         );
       })}

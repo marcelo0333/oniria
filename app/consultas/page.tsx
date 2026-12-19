@@ -18,8 +18,8 @@ const FAQ = [
   ["Posso pedir reembolso?", "Sim, em até 7 dias após a compra, se a consulta ainda não tiver sido utilizada."],
 ];
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ comprar?: string; status?: string }> }) {
-  const [{ comprar, status }, user] = await Promise.all([searchParams, getCurrentUser()]);
+export default async function Page({ searchParams }: { searchParams: Promise<{ comprar?: string; status?: string; next?: string }> }) {
+  const [{ comprar, status, next }, user] = await Promise.all([searchParams, getCurrentUser()]);
   const selected = comprar && PRODUCT_BY_ID[comprar] ? PRODUCT_BY_ID[comprar] : undefined;
   return (
     <SiteShell>
@@ -33,7 +33,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
           {status === "erro" && <p className="mt-4 text-sm text-red-300">Não foi possível iniciar o pagamento. Tente novamente.</p>}
           {status === "limite" && <p className="mt-4 text-sm text-red-300">Muitas tentativas de compra. Aguarde alguns minutos.</p>}
         </header>
-        <ProductGrid highlightId={selected?.id} user={user} />
+        <ProductGrid highlightId={selected?.id} next={next} user={user} />
         <section className="mt-24 max-w-3xl">
           <hr className="horizon-rule mb-10" />
           <h2 className="mb-6 text-3xl">Perguntas frequentes</h2>

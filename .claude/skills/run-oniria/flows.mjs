@@ -34,6 +34,14 @@ const step = async (name, fn) => {
   catch (e) { console.log("✘", name, "—", e.message.split("\n")[0].slice(0, 200)); problems.push(`${name}: ${e.message.split("\n")[0].slice(0, 160)}`); await shot("FALHA-" + name.replace(/\W+/g, "_")).catch(() => {}); }
 };
 const clickAndWait = async (text, waitFor, timeout = 60000) => { await page.click(`button:has-text("${text}")`); await page.waitForSelector(waitFor, { timeout }); };
+// Paga no checkout e volta. Com FAKE_CHECKOUT_PAGE=1 (dev.sh) o Stripe falso mostra uma página em :4020 antes de aprovar.
+// A volta passa por /app/pagamento, que confirma e devolve para a consulta onde a pessoa estava, com o aviso na tela.
+const payOnCheckout = async (label) => {
+  await page.waitForURL((u) => u.port === "4020" || u.pathname.startsWith("/app/pagamento"), { timeout: 30000 });
+  if (page.url().includes(":4020/checkout/")) { await shot(`checkout-${label}`); await page.click("button.pay"); }
+  await page.waitForURL((u) => u.port === "3000" && !u.pathname.startsWith("/app/pagamento"), { timeout: 30000 });
+  await page.waitForSelector("text=/Pagamento confirmado|Assinatura ativa/", { timeout: 15000 });
+};
 
 if (which === "admin") {
   const email = process.env.ADMIN_EMAIL ?? "admin@oniria.local";
@@ -74,12 +82,6 @@ if (which === "casal") {
   const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
   await pool.query('DELETE FROM "RateLimit"');
   const email = `casal+${Date.now()}@oniria.test`;
-  const payOnCheckout = async (label) => {
-    await page.waitForURL((u) => u.port === "4020" || u.searchParams.has("status"), { timeout: 30000 });
-    if (page.url().includes(":4020/checkout/")) { await shot(`checkout-${label}`); await page.click("button.pay"); }
-    await page.waitForURL((u) => u.port === "3000" && u.searchParams.has("status"), { timeout: 30000 });
-    await page.click("text=Continuar de onde parei");
-  };
   let inviteLink = "";
   await step("cadastro grátis + dados de nascimento", async () => {
     await page.goto(`${BASE}/cadastro`); await page.fill("input[name=name]", "Ana Teste"); await page.fill("input[name=email]", email);
@@ -111,14 +113,13 @@ if (which === "casal") {
     await page.reload(); await page.waitForSelector("text=Os encontros mais fortes", { timeout: 20000 }); await shot("casal-sinastria");
     await page.locator('button:has-text("Desbloquear")').first().click();
     await payOnCheckout("casal");
-    await clickAndWait("Ler o mapa do casal", "text=Conselho para vocês", 90000);
+    await page.waitForSelector("text=Conselho para vocês", { timeout: 90000 }); // abre sozinha ao voltar
     await shot("casal-leitura");
   });
   await step("imagens do casal: compra e geração", async () => {
     await page.locator('button:has-text("Desbloquear")').first().click();
     await payOnCheckout("imagens");
-    await page.goto(`${BASE}/app/mapa-do-casal`);
-    await clickAndWait("Criar as duas ilustrações", "text=O filho que o céu", 60000);
+    await page.waitForSelector("text=O filho que o céu", { timeout: 60000 });
     await page.waitForTimeout(3000); await shot("casal-imagens");
   });
   await step("preencher os dados da pessoa (sem convite)", async () => {
@@ -135,11 +136,6 @@ if (which === "amor") {
   const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
   await pool.query('DELETE FROM "RateLimit"');
   const email = `amor+${Date.now()}@oniria.test`;
-  const payOnCheckout = async (label) => {
-    await page.waitForURL((u) => u.port === "4020" || u.searchParams.has("status"), { timeout: 30000 });
-    if (page.url().includes(":4020/checkout/")) { await shot(`checkout-${label}`); await page.click("button.pay"); }
-    await page.waitForURL((u) => u.port === "3000" && u.searchParams.has("status"), { timeout: 30000 });
-  };
   await step("cadastro grátis", async () => {
     await page.goto(`${BASE}/cadastro`); await page.fill("input[name=name]", "Teste Amor"); await page.fill("input[name=email]", email);
     await page.fill("input[name=password]", "senha1234"); await page.check("input[name=terms]"); await page.click("form button[type=submit]");
@@ -153,17 +149,14 @@ if (which === "amor") {
   await step("tarot do amor: comprar e revelar", async () => {
     await page.locator('button:has-text("Desbloquear")').first().click();
     await payOnCheckout("amor");
-    await page.click("text=Continuar de onde parei");
-    await page.waitForSelector('button:has-text("Revelar as outras duas cartas")', { timeout: 15000 });
-    await clickAndWait("Revelar as outras duas cartas", "text=Conselho:", 60000);
+    await page.waitForSelector("text=Conselho:", { timeout: 60000 });
     await page.waitForTimeout(1800); await shot("amor-leitura");
   });
   await step("seu ano: prévia calculada + paywall", async () => { await page.goto(`${BASE}/app/seu-ano`); await shot("ano-previa"); });
   await step("seu ano: comprar e ler", async () => {
     await page.locator('button:has-text("Desbloquear")').first().click();
     await payOnCheckout("ano");
-    await page.goto(`${BASE}/app/seu-ano`);
-    await clickAndWait("Ler o meu", "text=mês a mês", 90000);
+    await page.waitForSelector("text=mês a mês", { timeout: 90000 });
     await shot("ano-leitura");
   });
   await pool.end();
@@ -173,12 +166,6 @@ if (which === "cartas") {
   const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
   await pool.query('DELETE FROM "RateLimit"');
   const email = `cartas+${Date.now()}@oniria.test`;
-  const payOnCheckout = async (label) => {
-    await page.waitForURL((u) => u.port === "4020" || u.searchParams.has("status"), { timeout: 30000 });
-    if (page.url().includes(":4020/checkout/")) { await shot(`checkout-${label}`); await page.click("button.pay"); }
-    await page.waitForURL((u) => u.port === "3000" && u.searchParams.has("status"), { timeout: 30000 });
-    await page.click("text=Continuar de onde parei");
-  };
   await step("cadastro grátis", async () => {
     await page.goto(`${BASE}/cadastro`); await page.fill("input[name=name]", "Teste Cartas"); await page.fill("input[name=email]", email);
     await page.fill("input[name=password]", "senha1234"); await page.check("input[name=terms]"); await page.click("form button[type=submit]");
@@ -195,8 +182,7 @@ if (which === "cartas") {
   await step("sim ou não: comprar e entender a resposta", async () => {
     await page.locator('#sim-ou-nao button:has-text("Desbloquear")').first().click();
     await payOnCheckout("sim-ou-nao");
-    await page.waitForSelector('button:has-text("Entender a resposta")', { timeout: 15000 });
-    await clickAndWait("Entender a resposta", "text=O que fazer agora:", 60000);
+    await page.waitForSelector("text=O que fazer agora:", { timeout: 60000 });
     await shot("sim-ou-nao-leitura");
   });
   await step("baralho cigano: primeira carta grátis", async () => {
@@ -209,8 +195,7 @@ if (which === "cartas") {
   await step("baralho cigano: comprar e revelar", async () => {
     await page.locator('button:has-text("Desbloquear")').first().click();
     await payOnCheckout("cigano");
-    await page.waitForSelector('button:has-text("Revelar as outras duas cartas")', { timeout: 15000 });
-    await clickAndWait("Revelar as outras duas cartas", "text=Conselho:", 60000);
+    await page.waitForSelector("text=Conselho:", { timeout: 60000 });
     await page.waitForTimeout(1800); await shot("cigano-leitura");
   });
   await pool.end();
@@ -267,12 +252,6 @@ if (which === "mapa") {
   const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
   await pool.query('DELETE FROM "RateLimit"');
   const email = `mapa+${Date.now()}@oniria.test`;
-  const payOnCheckout = async (label) => {
-    await page.waitForURL((u) => u.port === "4020" || u.searchParams.has("status"), { timeout: 30000 });
-    if (page.url().includes(":4020/checkout/")) { await shot(`checkout-${label}`); await page.click("button.pay"); }
-    await page.waitForURL((u) => u.port === "3000" && u.searchParams.has("status"), { timeout: 30000 });
-    await page.click("text=Continuar de onde parei");
-  };
   await step("cadastro grátis + dados de nascimento", async () => {
     await page.goto(`${BASE}/cadastro`); await page.fill("input[name=name]", "Teste Mapa"); await page.fill("input[name=email]", email);
     await page.fill("input[name=password]", "senha1234"); await page.check("input[name=terms]"); await page.click("form button[type=submit]");
@@ -289,14 +268,14 @@ if (which === "mapa") {
   await step("mapa essencial: comprar e ler", async () => {
     await page.click('button:has-text("Ler por R$ 14,90")');
     await payOnCheckout("essencial");
-    await clickAndWait("Ler o meu mapa essencial", "text=Sua essência", 60000);
+    await page.waitForSelector("text=Sua essência", { timeout: 60000 });
     await page.waitForSelector("text=Quer o mapa inteiro?", { timeout: 5000 });
     await shot("mapa-essencial");
   });
   await step("combo: comprar e ler o mapa completo", async () => {
     await page.click('button:has-text("por R$ 39,90")');
     await payOnCheckout("combo");
-    await clickAndWait("Ler o meu mapa completo", "text=As 12 casas", 90000);
+    await page.waitForSelector("text=As 12 casas", { timeout: 90000 });
     await page.waitForSelector("text=Os aspectos do seu mapa", { timeout: 5000 });
     await shot("mapa-completo");
   });
@@ -318,18 +297,10 @@ if (which === "compra") {
   });
   await step("paywall do mapa astral", async () => { await page.goto(`${BASE}/app/mapa-astral`); await shot("paywall-mapa"); });
   await step("página de consultas avulsas", async () => { await page.goto(`${BASE}/app/consultas`); await shot("consultas"); });
-  // Com FAKE_CHECKOUT_PAGE=1 (dev.sh) o Stripe falso mostra uma página de checkout em :4020 antes de aprovar.
-  const payOnCheckout = async (label) => {
-    // espera sair da página atual: ou para o checkout simulado (:4020) ou direto para o retorno (?status=...)
-    await page.waitForURL((u) => u.port === "4020" || u.searchParams.has("status"), { timeout: 30000 });
-    if (page.url().includes(":4020/checkout/")) { await shot(`checkout-${label}`); await page.click("button.pay"); }
-    await page.waitForURL((u) => u.port === "3000" && u.searchParams.has("status"), { timeout: 30000 });
-  };
   await step("comprar avulsa (Stripe falso)", async () => {
     await page.goto(`${BASE}/app/consultas`);
     await page.locator('button:has-text("Comprar")').first().click();
     await payOnCheckout("avulsa");
-    await page.waitForSelector("text=Pagamento confirmado", { timeout: 15000 });
     await shot("apos-compra-avulsa");
   });
   await step("página de assinatura", async () => { await page.goto(`${BASE}/app/assinatura`); await shot("assinatura"); });

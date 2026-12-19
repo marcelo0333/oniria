@@ -142,7 +142,7 @@ export default async function Page() {
           {quota.available > 0 ? (
             <section className="max-w-xl space-y-5">
               <p className="text-lg leading-relaxed text-zinc-300">Agora a leitura: o que cada um desses movimentos significa para você, o tema e a palavra do ano, os melhores meses para o amor e a carreira e o conselho para {year}.</p>
-              <ActionButton action={yearForecastAction} pendingText={`Lendo o seu ${year}, leva até 40 segundos…`} size="lg">Ler o meu {year}</ActionButton>
+              <ActionButton action={yearForecastAction} runAfterPayment="YEAR_FORECAST" pendingText={`Lendo o seu ${year}, leva até 40 segundos…`} size="lg">Ler o meu {year}</ActionButton>
             </section>
           ) : (
             <div className="max-w-2xl">

@@ -127,7 +127,7 @@ async function PartnerView({ user, partner, quotas }: { user: CurrentUser; partn
           {output.images ? (
             <CoupleImagesView images={output.images} />
           ) : (
-            <UnlockImages user={user} readingId={reading.id} quota={quotas.find((q) => q.kind === "COUPLE_IMAGES")!} />
+            <UnlockImages user={user} partnerId={partner.id} readingId={reading.id} quota={quotas.find((q) => q.kind === "COUPLE_IMAGES")!} />
           )}
         </section>
       )}
@@ -143,7 +143,7 @@ function UnlockReading({ user, partnerId, quota, names }: { user: CurrentUser; p
         <h2 className="text-3xl">A leitura de {names[0]} e {names[1]}</h2>
         <p className="text-lg leading-relaxed text-zinc-300">O que cada encontro entre os mapas significa: atração, emoções, conversa, o que sustenta a relação e onde ela pede cuidado.</p>
         {isPaid(user) && <UsageMeter label={quota.label} used={quota.used} limit={quota.limit} credits={quota.credits} period={quota.period} />}
-        <ActionButton action={coupleReadingAction.bind(null, partnerId)} pendingText="Cruzando os dois mapas, leva até 40 segundos…" size="lg">
+        <ActionButton action={coupleReadingAction.bind(null, partnerId)} runAfterPayment="COUPLE_MAP" pendingText="Cruzando os dois mapas, leva até 40 segundos…" size="lg">
           Ler o mapa do casal
         </ActionButton>
       </section>
@@ -162,11 +162,11 @@ function UnlockReading({ user, partnerId, quota, names }: { user: CurrentUser; p
   );
 }
 
-function UnlockImages({ user, readingId, quota }: { user: CurrentUser; readingId: string; quota: Quotas[number] }) {
+function UnlockImages({ user, partnerId, readingId, quota }: { user: CurrentUser; partnerId: string; readingId: string; quota: Quotas[number] }) {
   const product = PRODUCT_BY_ID["imagens-do-casal"];
   if (quota.available > 0) {
     return (
-      <ActionButton action={coupleImagesAction.bind(null, readingId)} pendingText="Imaginando vocês…" size="lg">
+      <ActionButton action={coupleImagesAction.bind(null, readingId)} runAfterPayment="COUPLE_IMAGES" pendingText="Imaginando vocês…" size="lg">
         Criar as duas ilustrações
       </ActionButton>
     );
@@ -176,7 +176,7 @@ function UnlockImages({ user, readingId, quota }: { user: CurrentUser; readingId
       <Paywall
         user={user}
         kind="COUPLE_IMAGES"
-        next={PAGE}
+        next={`${PAGE}?p=${partnerId}`}
         title="Veja como a IA imagina vocês"
         subtitle={`As duas ilustrações por ${formatCents(priceFor(product, user))}, pagamento único.`}
       />

@@ -33,18 +33,13 @@ try {
   await page.waitForSelector("text=Seu sonho foi salvo", { timeout: 10000 });
   const lockedUrl = page.url();
 
-  // compra avulsa a partir do paywall → volta confirmada
+  // compra avulsa a partir do paywall → volta para o próprio sonho, confirmada, e a interpretação abre sozinha
   await page.click('button:has-text("Desbloquear só esta")');
-  await page.waitForURL(/\/app\/consultas\?status=success/, { timeout: 20000 });
-  await page.waitForSelector("text=Pagamento confirmado", { timeout: 10000 });
-  ok("compra avulsa confirmada no retorno do checkout", true);
-  const credits = await q(`SELECT balance FROM "CreditBalance" WHERE "userId"=$1 AND kind='DREAM'`, [user.id]);
-  ok("crédito de sonho liberado", credits[0]?.balance === 1);
-  await page.click('a:has-text("Continuar de onde parei")');
-  await page.waitForURL(lockedUrl);
-  await page.click('button:has-text("Interpretar este sonho")');
+  await page.waitForSelector("text=Pagamento confirmado", { timeout: 20000 });
+  ok("compra avulsa confirmada no retorno do checkout", (await q(`SELECT status FROM "Purchase" WHERE "userId"=$1 AND kind='DREAM'`, [user.id]))[0]?.status === "PAID");
+  ok("volta para o mesmo sonho", new URL(page.url()).pathname === new URL(lockedUrl).pathname);
   await page.waitForSelector("text=Simbolismo", { timeout: 30000 });
-  ok("volta ao sonho e desbloqueia com o crédito comprado", true);
+  ok("a interpretação abre sozinha com o crédito comprado", (await q(`SELECT balance FROM "CreditBalance" WHERE "userId"=$1 AND kind='DREAM'`, [user.id]))[0]?.balance === 0);
 
   // compra da Revolução Solar e reembolso self-service (não usada)
   await page.goto(`${BASE}/consultas?comprar=revolucao-solar`);

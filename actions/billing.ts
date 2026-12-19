@@ -9,7 +9,7 @@ import { PRODUCT_BY_ID } from "@/lib/products";
 import { rateLimit } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
 
-const CheckoutSchema = z.object({ plan: z.enum(["MISTICO"]), interval: z.enum(["month", "year"]) });
+const CheckoutSchema = z.object({ plan: z.enum(["MISTICO"]), interval: z.enum(["month", "year"]), next: z.string().optional() });
 
 export async function startCheckout(formData: FormData) {
   const user = await getCurrentUser();
@@ -20,7 +20,7 @@ export async function startCheckout(formData: FormData) {
   if (user.plan !== "FREE" && ["active", "trialing", "past_due"].includes(user.subscriptionStatus ?? "")) redirect("/app/assinatura");
   let url: string;
   try {
-    url = await createCheckoutUrl(user, parsed.data.plan, parsed.data.interval);
+    url = await createCheckoutUrl(user, parsed.data.plan, parsed.data.interval, parsed.data.next);
   } catch (error) {
     logger.error("Falha ao criar checkout", error, { userId: user.id });
     redirect("/precos?status=erro");

@@ -22,7 +22,7 @@ export function TarotThreeForm() {
 export function CompatReadingButton({ a, b }: { a: string; b: string }) {
   const router = useRouter();
   return (
-    <ActionButton action={() => compatibilityAction(a, b)} pendingText="Cruzando os signos…" onDone={(id) => router.push(`/app/compatibilidade?a=${a}&b=${b}&r=${id}`)}>
+    <ActionButton action={() => compatibilityAction(a, b)} runAfterPayment="COMPATIBILITY" pendingText="Cruzando os signos…" onDone={(id) => router.push(`/app/compatibilidade?a=${a}&b=${b}&r=${id}`)}>
       💞 Ver a leitura completa do casal
     </ActionButton>
   );
@@ -32,7 +32,7 @@ export function CompatReadingButton({ a, b }: { a: string; b: string }) {
 export function NumerologyReadingButton({ name, date }: { name: string; date: string }) {
   const router = useRouter();
   return (
-    <ActionButton action={() => numerologyAction(name, date)} pendingText="Interpretando seus números…" onDone={(id) => router.push(`/app/numerologia?r=${id}`)}>
+    <ActionButton action={() => numerologyAction(name, date)} runAfterPayment="NUMEROLOGY" pendingText="Interpretando seus números…" onDone={(id) => router.push(`/app/numerologia?r=${id}`)}>
       🔢 Ver a leitura completa
     </ActionButton>
   );
@@ -41,7 +41,7 @@ export function NumerologyReadingButton({ name, date }: { name: string; date: st
 /** Desbloqueia (interpreta) um sonho salvo bloqueado usando a cota ou um crédito. */
 export function UnlockDreamButton({ dreamId }: { dreamId: string }) {
   return (
-    <ActionButton action={() => unlockDreamAction(dreamId)} pendingText="Os astros leem o seu sonho…">
+    <ActionButton action={() => unlockDreamAction(dreamId)} runAfterPayment="DREAM" pendingText="Os astros leem o seu sonho…">
       Interpretar este sonho
     </ActionButton>
   );

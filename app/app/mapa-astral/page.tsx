@@ -188,6 +188,7 @@ function AstralOffers({ user, quotas, hasEssential }: { user: CurrentUser; quota
       text: "Sol, Lua e ascendente, amor, carreira, sonhos e desafios. Sete partes, o principal do seu mapa.",
       quota: quotas.essential,
       action: astralAction,
+      kind: "ASTRAL" as const,
       generateLabel: "Ler o meu mapa essencial",
       productId: "mapa-astral",
     },
@@ -197,6 +198,7 @@ function AstralOffers({ user, quotas, hasEssential }: { user: CurrentUser; quota
       text: `${hasEssential ? "O completo traz o que você já leu e mais:" : "Tudo do essencial e mais:"} Mercúrio, Júpiter e Saturno, os nodos lunares, as 12 casas uma a uma e todos os aspectos do seu mapa.`,
       quota: quotas.full,
       action: fullAstralAction,
+      kind: "ASTRAL_FULL" as const,
       generateLabel: "Ler o meu mapa completo",
       productId: "mapa-astral-completo",
     },
@@ -213,7 +215,7 @@ function AstralOffers({ user, quotas, hasEssential }: { user: CurrentUser; quota
               {o.quota.available > 0 ? (
                 <>
                   {isPaid(user) && <UsageMeter label={o.quota.label} used={o.quota.used} limit={o.quota.limit} credits={o.quota.credits} period={o.quota.period} />}
-                  <ActionButton action={o.action} pendingText="Lendo o seu céu, leva até um minuto…" size="lg">{o.generateLabel}</ActionButton>
+                  <ActionButton action={o.action} runAfterPayment={o.kind} pendingText="Lendo o seu céu, leva até um minuto…" size="lg">{o.generateLabel}</ActionButton>
                 </>
               ) : (
                 <BuyButton productId={o.productId} next={NEXT} label={`Ler por ${price(o.productId)}`} variant={o.key === "full" ? "primary" : "outline"} />

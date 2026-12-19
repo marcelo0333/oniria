@@ -41,7 +41,7 @@ export function LoveTarotForm({ initial }: { initial?: string }) {
 
 export function UnlockLoveTarotButton({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <ActionButton action={() => unlockLoveTarotAction(id)} pendingText="As cartas estão falando…" size="lg">
+    <ActionButton action={() => unlockLoveTarotAction(id)} runAfterPayment="LOVE_TAROT" pendingText="As cartas estão falando…" size="lg">
       {children}
     </ActionButton>
   );

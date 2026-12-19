@@ -30,8 +30,9 @@ export async function createOneTimeCheckoutUrl(user: CurrentUser, productId: str
     metadata,
     payment_intent_data: { metadata, description: `Oniria — ${product.name}` },
     allow_promotion_codes: true,
-    success_url: `${env.appUrl}/app/consultas?status=success&session_id={CHECKOUT_SESSION_ID}${back ? `&next=${encodeURIComponent(back)}` : ""}`,
-    cancel_url: `${env.appUrl}/consultas?status=canceled`,
+    // pagou: /app/pagamento confirma e devolve a pessoa para a consulta; desistiu: volta direto para ela
+    success_url: `${env.appUrl}/app/pagamento?session_id={CHECKOUT_SESSION_ID}${back ? `&next=${encodeURIComponent(back)}` : ""}`,
+    cancel_url: back ? `${env.appUrl}${back}` : `${env.appUrl}/consultas?status=canceled`,
   });
   await prisma.purchase.update({ where: { id: purchase.id }, data: { stripeSessionId: session.id } });
   if (!session.url) throw new Error("Stripe não retornou URL de checkout");

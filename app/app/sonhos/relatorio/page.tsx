@@ -64,13 +64,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
             ) : canGenerate ? (
               <div className="space-y-4">
                 <p className="text-lg text-zinc-300">Os {stats.count} sonhos do mês lidos juntos: os temas que voltam, o caminho das emoções e a mensagem do mês.</p>
-                <ActionButton action={generate} pendingText="Lendo os sonhos do mês…" size="lg">Ler o relatório do mês</ActionButton>
+                <ActionButton action={generate} runAfterPayment="assinatura" pendingText="Lendo os sonhos do mês…" size="lg">Ler o relatório do mês</ActionButton>
               </div>
             ) : (
               <div className="space-y-4">
                 <h2 className="text-3xl">O relatório do mês é do plano Místico</h2>
                 <p className="text-lg text-zinc-300">Os seus {stats.count} sonhos lidos juntos: os temas que voltam, o caminho das emoções e a mensagem do mês. Todo mês, junto com as interpretações.</p>
-                <SubscribeButton user={user} size="lg" />
+                <SubscribeButton user={user} size="lg" next={`/app/sonhos/relatorio?m=${month}`} />
               </div>
             )}
 

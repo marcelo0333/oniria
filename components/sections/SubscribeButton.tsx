@@ -12,13 +12,15 @@ export function subscribeLabel(user: CurrentUser | null, interval: "month" | "ye
   return interval === "year" ? `Assinar por ${formatBRL(PLANS.MISTICO.priceYearly)}/ano` : `Assinar por ${formatBRL(PLANS.MISTICO.priceMonthly)}/mês`;
 }
 
-export default function SubscribeButton({ user, interval = "month", className = "", size = "md" }: { user: CurrentUser | null; interval?: "month" | "year"; className?: string; size?: "sm" | "md" | "lg" }) {
+/** `next`: para onde a pessoa volta depois de assinar (a página onde ela estava). */
+export default function SubscribeButton({ user, interval = "month", className = "", size = "md", next }: { user: CurrentUser | null; interval?: "month" | "year"; className?: string; size?: "sm" | "md" | "lg"; next?: string }) {
   const label = subscribeLabel(user, interval);
   if (!user) return <ButtonLink href="/cadastro?next=/precos" size={size} className={className}>{label}</ButtonLink>;
   return (
     <form action={startCheckout}>
       <input type="hidden" name="plan" value="MISTICO" />
       <input type="hidden" name="interval" value={interval} />
+      {next && <input type="hidden" name="next" value={next} />}
       <SubmitButton size={size} className={className} pendingText="Abrindo pagamento…">{label}</SubmitButton>
     </form>
   );

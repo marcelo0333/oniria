@@ -6,6 +6,7 @@ import { effectivePlan, PLANS } from "@/lib/plans";
 import SiteShell from "@/components/layout/SiteShell";
 import AppNav from "@/components/app/AppNav";
 import VerifyBanner from "@/components/app/VerifyBanner";
+import PaymentNotice from "@/components/app/PaymentNotice";
 import { touchActivity } from "@/lib/activity";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -29,6 +30,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <div className="min-w-0 flex-1">
           <AppNav variant="mobile" isAdmin={user.role === "ADMIN"} />
           {!user.emailVerifiedAt && <VerifyBanner />}
+          <PaymentNotice />
           {children}
         </div>
       </div>

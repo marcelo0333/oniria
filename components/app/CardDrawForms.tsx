@@ -54,9 +54,9 @@ export function GypsyForm() {
 }
 
 export function OpenYesNoButton({ id, children }: { id: string; children: ReactNode }) {
-  return <ActionButton action={() => openYesNoAction(id)} pendingText="A carta está falando…" size="lg">{children}</ActionButton>;
+  return <ActionButton action={() => openYesNoAction(id)} runAfterPayment="YES_NO_TAROT" pendingText="A carta está falando…" size="lg">{children}</ActionButton>;
 }
 
 export function OpenGypsyButton({ id, children }: { id: string; children: ReactNode }) {
-  return <ActionButton action={() => openGypsyAction(id)} pendingText="As cartas estão falando…" size="lg">{children}</ActionButton>;
+  return <ActionButton action={() => openGypsyAction(id)} runAfterPayment="GYPSY_DECK" pendingText="As cartas estão falando…" size="lg">{children}</ActionButton>;
 }

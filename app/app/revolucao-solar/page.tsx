@@ -93,7 +93,7 @@ export default async function Page() {
         <section className="max-w-xl space-y-5">
           <p className="text-lg leading-relaxed text-zinc-300">{product.description}</p>
           <UsageMeter label={quota.label} used={quota.used} limit={quota.limit} credits={quota.credits} period={quota.period} />
-          <ActionButton action={solarReturnAction} pendingText="Calculando o seu ano, leva até 40 segundos…">Calcular minha Revolução Solar</ActionButton>
+          <ActionButton action={solarReturnAction} runAfterPayment="SOLAR_RETURN" pendingText="Calculando o seu ano, leva até 40 segundos…">Calcular minha Revolução Solar</ActionButton>
         </section>
       ) : (
         <div className="max-w-2xl">

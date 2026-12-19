@@ -8,6 +8,7 @@ import { PLANS } from "./plans";
 import { sendSubscriptionEmail } from "./email";
 import { logger } from "./logger";
 import { rewardReferrer } from "./referrals";
+import { safeNext } from "./safe-next";
 
 let stripe: Stripe | null = null;
 
@@ -52,11 +53,13 @@ export function trialDaysFor(user: { trialUsedAt: Date | null; stripeSubscriptio
   return env.trialDays();
 }
 
-export async function createCheckoutUrl(user: CurrentUser, plan: PaidPlan, interval: Interval): Promise<string> {
+/** `next`: a página onde a pessoa estava; depois de assinar (ou desistir), ela volta para lá. */
+export async function createCheckoutUrl(user: CurrentUser, plan: PaidPlan, interval: Interval, next?: string): Promise<string> {
   const price = env.stripePrice(plan, interval);
   if (!price) throw new Error(`Preço não configurado: ${plan}/${interval}`);
   const customer = await ensureCustomer(user);
   const trial = trialDaysFor(user);
+  const back = safeNext(next);
   const session = await getStripe().checkout.sessions.create({
     mode: "subscription",
     customer,
@@ -71,8 +74,8 @@ export async function createCheckoutUrl(user: CurrentUser, plan: PaidPlan, inter
     },
     payment_method_collection: "always", // cartão exigido mesmo no teste: a cobrança acontece sozinha ao fim dele
     metadata: { userId: user.id, plan },
-    success_url: `${env.appUrl}/app/assinatura?status=success`,
-    cancel_url: `${env.appUrl}/precos?status=canceled`,
+    success_url: `${env.appUrl}/app/pagamento?tipo=assinatura${back ? `&next=${encodeURIComponent(back)}` : ""}`,
+    cancel_url: back ? `${env.appUrl}${back}` : `${env.appUrl}/precos?status=canceled`,
   });
   if (!session.url) throw new Error("Stripe não retornou URL de checkout");
   return session.url;
