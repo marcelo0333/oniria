@@ -22,6 +22,7 @@ import UsageMeter from "@/components/app/UsageMeter";
 import ActionButton from "@/components/app/ActionButton";
 import { ButtonLink } from "@/components/ui/Button";
 import Chevron from "@/components/ui/Chevron";
+import { firstUnanswered } from "@/lib/about-you";
 import { dailyTarotAction, personalDayAction } from "@/actions/readings";
 import { userChart } from "@/lib/services/readings";
 import { findPersonalDay, type PersonalDayOutput } from "@/lib/services/personal-day";
@@ -81,6 +82,16 @@ export default async function Dashboard() {
           </div>
         </div>
       </header>
+
+      {!user.onboardedAt && (
+        <Link href={`/app/boas-vindas?passo=${firstUnanswered(user)}`} className="group mt-6 flex items-center gap-4 rounded-2xl border border-apricot/30 bg-apricot/[0.06] px-5 py-4">
+          <span className="flex-1">
+            <span className="block font-display text-lg text-zinc-50 group-hover:text-apricot">Faltam algumas perguntas sobre você</span>
+            <span className="block text-sm text-zinc-400">Leva dois minutos e deixa as leituras mais suas.</span>
+          </span>
+          <Chevron />
+        </Link>
+      )}
 
       <nav aria-label="Consultas" className="mt-6">
         <ConsultationRow items={[...HIGHLIGHTED, ...CONSULTATIONS]} />

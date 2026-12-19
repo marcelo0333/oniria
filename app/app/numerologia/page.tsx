@@ -42,7 +42,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
       </header>
 
       <form className="grid max-w-3xl gap-4 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
-        <label className="text-zinc-200">Nome completo de nascimento<input name="nome" defaultValue={name || user.name} maxLength={120} required className="field mt-1.5" /></label>
+        <label className="text-zinc-200">Nome completo de nascimento<input name="nome" defaultValue={name || user.fullName || user.name} maxLength={120} required className="field mt-1.5" /></label>
         <label className="text-zinc-200">Data de nascimento<input name="data" type="date" defaultValue={date || user.birthDate || ""} required className="field mt-1.5" /></label>
         <Button type="submit">Calcular</Button>
       </form>

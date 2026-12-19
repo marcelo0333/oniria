@@ -8,11 +8,9 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { deleteSession } from "@/lib/session";
 import type { FormState } from "@/lib/definitions";
-import { computeNatalChart } from "@/lib/mystic/astro";
-import { signFromDate } from "@/lib/mystic/signs";
 import { getStripe, billingEnabled } from "@/lib/stripe";
 import { logger } from "@/lib/logger";
-import { BirthFieldsSchema, normalizeBirthData } from "@/lib/birth";
+import { BirthFieldsSchema, normalizeBirthData, sunSignOf } from "@/lib/birth";
 
 const ProfileSchema = BirthFieldsSchema.extend({
   name: z.string().trim().min(2, "Informe seu nome.").max(80),
@@ -28,24 +26,12 @@ export async function updateProfile(_: FormState, formData: FormData): Promise<F
   const birth = normalizeBirthData(d);
   if ("errors" in birth) return { errors: birth.errors };
 
-  let sunSign: string | null = user.sunSign;
-  if (d.birthDate) {
-    try {
-      sunSign = computeNatalChart({ date: d.birthDate, time: d.birthTime || null, timeZone: d.birthTz || "America/Sao_Paulo" }).planets.find((p) => p.key === "sun")!.sign;
-    } catch {
-      const [, m, day] = d.birthDate.split("-").map(Number);
-      sunSign = signFromDate(m, day).slug;
-    }
-  } else {
-    sunSign = null;
-  }
-
   await prisma.user.update({
     where: { id: user.id },
     data: {
       name: d.name,
       ...birth.data,
-      sunSign,
+      sunSign: sunSignOf(birth.data),
       dailyEmail: d.dailyEmail === "on",
     },
   });

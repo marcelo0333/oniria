@@ -4,6 +4,7 @@ import type { Dream } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { CurrentUser } from "@/lib/auth";
 import { generateJSON } from "@/lib/ai";
+import { aboutYouLines } from "@/lib/about-you";
 import { DreamAISchema, dreamPrompt, dreamSystem } from "@/lib/prompts";
 import { QuotaError, refundUsage, reserveUsage } from "@/lib/usage";
 import { rateLimit } from "@/lib/rate-limit";
@@ -41,7 +42,7 @@ async function interpret(user: CurrentUser, input: DreamInput) {
     system: dreamSystem,
     track: { feature: "dream", userId: user.id },
     schema: DreamAISchema,
-    prompt: dreamPrompt({ ...input, sky: sky.text, sunSign: getSign(user.sunSign)?.name, chartSummary: chartSummary(user) }),
+    prompt: dreamPrompt({ ...input, sky: sky.text, sunSign: getSign(user.sunSign)?.name, chartSummary: chartSummary(user), about: aboutYouLines(user, ["sonhos", "focos"]) }),
   });
   return {
     title: ai.title,

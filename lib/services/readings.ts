@@ -18,6 +18,7 @@ import { numerology, NUMBER_MEANING, type NumerologyProfile } from "@/lib/mystic
 import { SIGN_BY_SLUG } from "@/lib/mystic/signs";
 import { todayBR } from "@/lib/dates";
 import { userData } from "@/lib/ai";
+import { aboutYouLines } from "@/lib/about-you";
 import { UserFacingError } from "./errors";
 import { effectivePlan, PLANS } from "@/lib/plans";
 
@@ -43,6 +44,7 @@ function chartLines(user: CurrentUser, chart: NatalChart, aspectCount: number): 
   const planets = chart.planets.map((p) => `${p.name} em ${p.signName} ${p.degree.toFixed(0)}°${p.retrograde ? " (R)" : ""}${p.house ? `, casa ${p.house}` : ""}`);
   return [
     `Nome: ${user.name.split(" ")[0]}`,
+    ...aboutYouLines(user, ["amor", "focos", "sonhos"]),
     ...planets,
     chart.ascendant ? `Ascendente em ${chart.ascendant.signName} ${chart.ascendant.degree.toFixed(0)}°` : "Sem hora de nascimento: não há ascendente nem casas (deixe 'ascendant' vazio).",
     chart.midheaven ? `Meio do Céu em ${chart.midheaven.signName}` : "",
@@ -114,7 +116,8 @@ export const latestFullAstralReading = (userId: string) => prisma.reading.findFi
 
 export type TarotOutput = { cards: DrawnCard[]; reading: TarotAI | null };
 
-async function interpretTarot(drawn: DrawnCard[], question: string | undefined, track: AiTrack): Promise<TarotAI | null> {
+/** `about`: o que a pessoa contou de si (aboutYouLines). */
+async function interpretTarot(drawn: DrawnCard[], question: string | undefined, about: string[], track: AiTrack): Promise<TarotAI | null> {
   try {
     return await generateJSON({
       track,
@@ -124,6 +127,7 @@ async function interpretTarot(drawn: DrawnCard[], question: string | undefined, 
       prompt: [
         question ? userData("Pergunta/tema do consulente", question, 300) : "Sem pergunta específica (leitura geral).",
         `Clima astral: ${skyOfTheMoment(new Date()).text}`,
+        ...about,
         ...drawn.map((d) => `${d.position ? `${d.position}: ` : ""}${d.card.name}${d.reversed ? " (invertida)" : ""} — palavras-chave: ${d.card.keywords.join(", ")}`),
       ].join("\n"),
     });
@@ -141,7 +145,7 @@ export async function getDailyTarot(user: CurrentUser): Promise<Reading> {
   if (existing) return existing;
   await guard(user, "tarot-daily", 5);
   const cards = drawCards(`${user.id}:${date}`, 1);
-  const reading = PLANS[effectivePlan(user)].limits.aiDailyCard ? await interpretTarot(cards, undefined, { feature: "tarot_daily", userId: user.id }) : null;
+  const reading = PLANS[effectivePlan(user)].limits.aiDailyCard ? await interpretTarot(cards, undefined, aboutYouLines(user, ["amor", "focos"]), { feature: "tarot_daily", userId: user.id }) : null;
   return prisma.reading.create({ data: { userId: user.id, kind: "TAROT_DAILY", input: json({ date }), output: json({ cards, reading } satisfies TarotOutput) } });
 }
 
@@ -150,7 +154,7 @@ export async function generateThreeCardTarot(user: CurrentUser, question: string
   const usageId = await reserveUsage(user, "TAROT_THREE");
   try {
     const cards = drawCards(`${user.id}:${Date.now()}:${Math.random()}`, 3, THREE_POSITIONS);
-    const reading = await interpretTarot(cards, question, { feature: "tarot_three", userId: user.id });
+    const reading = await interpretTarot(cards, question, aboutYouLines(user, ["amor", "focos"]), { feature: "tarot_three", userId: user.id });
     if (!reading) throw new UserFacingError("Não conseguimos consultar o oráculo agora. Tente novamente em instantes — sua cota não foi consumida.");
     return await prisma.reading.create({ data: { userId: user.id, kind: "TAROT_THREE", input: json({ question: question ?? null }), output: json({ cards, reading } satisfies TarotOutput) } });
   } catch (error) {
@@ -199,7 +203,11 @@ export async function generateNumerology(user: CurrentUser, fullName: string, bi
       track: { feature: "numerology", userId: user.id },
       system: numerologySystem,
       schema: NumerologyAISchema,
-      prompt: `${userData("Nome", fullName, 120)}\nNúmeros: caminho de vida ${profile.lifePath}, expressão ${profile.expression}, alma ${profile.soul}, personalidade ${profile.personality}, ano pessoal ${profile.personalYear}`,
+      prompt: [
+        userData("Nome", fullName, 120),
+        `Números: caminho de vida ${profile.lifePath}, expressão ${profile.expression}, alma ${profile.soul}, personalidade ${profile.personality}, ano pessoal ${profile.personalYear}`,
+        ...aboutYouLines(user, ["focos"]),
+      ].join("\n"),
     });
     return await prisma.reading.create({ data: { userId: user.id, kind: "NUMEROLOGY", input: json({ fullName, birthDate }), output: json({ profile, meanings, reading } satisfies NumerologyOutput) } });
   } catch (error) {

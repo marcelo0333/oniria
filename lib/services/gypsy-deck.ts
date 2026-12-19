@@ -3,6 +3,7 @@ import type { Prisma, Reading } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { CurrentUser } from "@/lib/auth";
 import { generateJSON, userData } from "@/lib/ai";
+import { aboutYouLines } from "@/lib/about-you";
 import { GypsyAISchema, gypsySystem, type GypsyAI } from "@/lib/prompts";
 import { refundUsage, reserveUsage } from "@/lib/usage";
 import { rateLimit } from "@/lib/rate-limit";
@@ -62,7 +63,7 @@ export async function openGypsy(user: CurrentUser, readingId: string): Promise<R
       system: gypsySystem,
       schema: GypsyAISchema,
       retries: 1,
-      prompt: [userData("Pergunta", question, 200), ...cardLines].join("\n"),
+      prompt: [userData("Pergunta", question, 200), ...aboutYouLines(user, ["amor", "focos"]), ...cardLines].join("\n"),
     });
     return await saveOpenedReading(r.id, usageId, { cards: out.cards, reading } satisfies GypsyOutput);
   } catch (error) {

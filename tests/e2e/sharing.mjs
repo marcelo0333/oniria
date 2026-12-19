@@ -19,7 +19,7 @@ async function signup(ctx, name, email, path = "/cadastro") {
   await page.goto(`${BASE}${path}`);
   if (!page.url().includes("/cadastro")) await page.goto(`${BASE}/cadastro`);
   await page.fill("input[name=name]", name); await page.fill("input[name=email]", email); await page.fill("input[name=password]", "senha1234"); await page.check("input[name=terms]");
-  await page.click("button[type=submit]"); await page.waitForURL(/perfil/);
+  await page.click("button[type=submit]"); await page.waitForURL(/boas-vindas/);
   return page;
 }
 

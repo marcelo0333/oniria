@@ -12,7 +12,7 @@ const p = await (await b.newContext()).newPage();
 const link = (kind) => { const t = fs.readFileSync(LOG, "utf8"); const m = [...t.matchAll(new RegExp(`https?://[^/\\s]+/${kind}\\?token=[A-Za-z0-9_%-]+`, "g"))]; return m.at(-1)?.[0]; };
 await p.goto(`${BASE}/cadastro`);
 await p.fill("input[name=name]", "Auth Teste"); await p.fill("input[name=email]", email); await p.fill("input[name=password]", "senha1234"); await p.check("input[name=terms]"); await p.click("button[type=submit]");
-await p.waitForURL(/perfil/);
+await p.waitForURL(/boas-vindas/);
 const v = link("verificar-email"); console.log("link verificação:", !!v);
 await p.goto(v); await p.click('button:has-text("Confirmar meu e-mail")'); await p.waitForSelector("text=E-mail confirmado"); console.log("✔ e-mail confirmado (por clique)");
 console.log("✔ usado 2x falha:", await (async () => { await p.goto(v); await p.click('button:has-text("Confirmar meu e-mail")'); await p.waitForSelector("text=expirou ou já foi usado"); return true; })());

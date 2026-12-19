@@ -3,6 +3,7 @@ import { Prisma, type Reading } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { CurrentUser } from "@/lib/auth";
 import { generateJSON } from "@/lib/ai";
+import { aboutYouLines } from "@/lib/about-you";
 import { SolarReturnAISchema, solarReturnSystem, type SolarReturnAI } from "@/lib/prompts";
 import { refundUsage, reserveUsage } from "@/lib/usage";
 import { rateLimit } from "@/lib/rate-limit";
@@ -41,6 +42,7 @@ export async function generateSolarReturn(user: CurrentUser): Promise<Reading> {
       schema: SolarReturnAISchema,
       prompt: [
         `Nome: ${user.name.split(" ")[0]}`,
+        ...aboutYouLines(user, ["focos", "amor"]),
         `Período do ano solar: ${formatDateBR(preview.start, { dateStyle: "long" })} a ${formatDateBR(preview.end, { dateStyle: "long" })}`,
         `Mapa natal: Sol em ${n("sun").signName}, Lua em ${n("moon").signName}${natal.ascendant ? `, Ascendente em ${natal.ascendant.signName}` : ""}`,
         "Mapa da Revolução Solar:",

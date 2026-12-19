@@ -50,7 +50,7 @@ export async function signup(_: FormState, formData: FormData): Promise<FormStat
     return { message: "Não foi possível criar sua conta agora. Tente novamente.", fields };
   }
   logger.info("Novo cadastro", { userId });
-  redirect(safeNext(raw.next) ?? "/app/perfil?welcome=1");
+  redirect(safeNext(raw.next) ?? "/app/boas-vindas");
 }
 
 export async function signin(_: FormState, formData: FormData): Promise<FormState> {

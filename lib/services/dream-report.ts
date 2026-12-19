@@ -3,6 +3,7 @@ import type { Prisma, Reading } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { CurrentUser } from "@/lib/auth";
 import { generateJSON, userData } from "@/lib/ai";
+import { aboutYouLines } from "@/lib/about-you";
 import { DreamReportAISchema, dreamReportSystem, type DreamReportAI } from "@/lib/prompts";
 import { rateLimit } from "@/lib/rate-limit";
 import { effectivePlan, PLANS } from "@/lib/plans";
@@ -144,6 +145,7 @@ export async function generateDreamReport(user: CurrentUser, month: string): Pro
     retries: 1,
     prompt: [
       `Mês: ${monthLabel(month)}. ${stats.count} sonhos.`,
+      ...aboutYouLines(user, ["sonhos"]),
       `Emoções mais frequentes: ${stats.emotions.map((e) => `${e.label} (${e.count})`).join(", ")}.`,
       stats.symbols.length ? `Símbolos que voltam: ${stats.symbols.map((s) => `${s.label} (${s.count})`).join(", ")}.` : "",
       "Sonhos, em ordem:",

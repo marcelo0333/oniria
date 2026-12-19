@@ -29,7 +29,7 @@ Retorne um JSON com EXATAMENTE estas chaves:
 }
 Nos prompts de imagem nunca inclua texto escrito, marcas, pessoas reais ou conteúdo explícito.`;
 
-export function dreamPrompt(i: { description: string; scenerie: string; emotion: string; type: string; intensity: number; sky: string; sunSign?: string; chartSummary?: string }) {
+export function dreamPrompt(i: { description: string; scenerie: string; emotion: string; type: string; intensity: number; sky: string; sunSign?: string; chartSummary?: string; about?: string[] }) {
   return [
     userData("Descrição do sonho", i.description),
     userData("Cenário", i.scenerie, 500),
@@ -39,6 +39,7 @@ export function dreamPrompt(i: { description: string; scenerie: string; emotion:
     `Clima astral da noite do sonho: ${i.sky}`,
     i.sunSign ? `Signo solar de quem sonhou: ${i.sunSign}` : "",
     i.chartSummary ? `Resumo do mapa astral de quem sonhou: ${i.chartSummary}` : "",
+    ...(i.about ?? []),
   ].filter(Boolean).join("\n");
 }
 

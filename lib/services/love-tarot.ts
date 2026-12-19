@@ -3,6 +3,7 @@ import { Prisma, type Reading } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { CurrentUser } from "@/lib/auth";
 import { generateJSON, userData } from "@/lib/ai";
+import { aboutYouLines } from "@/lib/about-you";
 import { LoveTarotAISchema, loveTarotSystem, type LoveTarotAI } from "@/lib/prompts";
 import { refundUsage, reserveUsage } from "@/lib/usage";
 import { rateLimit } from "@/lib/rate-limit";
@@ -55,6 +56,7 @@ export async function unlockLoveTarot(user: CurrentUser, readingId: string): Pro
       prompt: [
         `Pergunta: ${spread.question}`,
         input.name ? userData("Nome da outra pessoa", input.name, 40) : "Sem nome informado.",
+        ...aboutYouLines(user, ["amor"]),
         `Clima astral: ${skyOfTheMoment(new Date()).text}`,
         ...out.cards.map((d) => `${d.position}: ${d.card.name}${d.reversed ? " (invertida)" : ""} — no amor: ${loveMeaning(d.card.id, d.reversed)}`),
       ].join("\n"),

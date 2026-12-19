@@ -3,6 +3,7 @@ import { Prisma, type Reading } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { CurrentUser } from "@/lib/auth";
 import { generateJSON } from "@/lib/ai";
+import { aboutYouLines } from "@/lib/about-you";
 import { YearForecastAISchema, yearForecastSystem, type YearForecastAI } from "@/lib/prompts";
 import { refundUsage, reserveUsage } from "@/lib/usage";
 import { rateLimit } from "@/lib/rate-limit";
@@ -45,6 +46,7 @@ export async function generateYearForecast(user: CurrentUser, year: number): Pro
       schema: YearForecastAISchema,
       prompt: [
         `Nome: ${user.name.split(" ")[0]}`,
+        ...aboutYouLines(user, ["focos", "amor"]),
         `Ano da previsão: ${year}`,
         `Mapa natal: Sol em ${n("sun").signName}, Lua em ${n("moon").signName}${natal.hasExactTime ? "" : " (aproximada)"}, Vênus em ${n("venus").signName}, Marte em ${n("mars").signName}${natal.ascendant ? `, Ascendente em ${natal.ascendant.signName}` : " (sem hora/local de nascimento: sem ascendente e casas)"}`,
         `Ano pessoal na numerologia: ${personalYear} (${NUMBER_MEANING[personalYear] ?? ""})`,

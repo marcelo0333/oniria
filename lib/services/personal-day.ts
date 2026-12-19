@@ -3,6 +3,7 @@ import type { Prisma, Reading } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { CurrentUser } from "@/lib/auth";
 import { generateJSON } from "@/lib/ai";
+import { aboutYouLines } from "@/lib/about-you";
 import { PersonalDayAISchema, personalDaySystem, type PersonalDayAI } from "@/lib/prompts";
 import { rateLimit } from "@/lib/rate-limit";
 import { effectivePlan, PLANS } from "@/lib/plans";
@@ -40,7 +41,7 @@ export async function generatePersonalDay(user: CurrentUser): Promise<Reading> {
     system: personalDaySystem,
     schema: PersonalDayAISchema,
     retries: 1,
-    prompt: [`Nome: ${user.name.split(" ")[0]}`, `Data: ${date}`, daySkyText(sky)].join("\n"),
+    prompt: [`Nome: ${user.name.split(" ")[0]}`, ...aboutYouLines(user, ["focos", "amor"]), `Data: ${date}`, daySkyText(sky)].join("\n"),
   });
 
   // dois cliques ao mesmo tempo: se outra requisição já gravou o dia, fica a que chegou primeiro

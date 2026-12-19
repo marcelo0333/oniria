@@ -1,4 +1,6 @@
 import * as z from "zod";
+import { computeNatalChart } from "./mystic/astro";
+import { signFromDate } from "./mystic/signs";
 
 /** Campos de nascimento como chegam de um formulário (BirthPlaceField + data e hora). */
 export const BirthFieldsSchema = z.object({
@@ -50,4 +52,19 @@ export function normalizeBirthData(fields: z.infer<typeof BirthFieldsSchema>, { 
       birthTz: fields.birthTz || null,
     },
   };
+}
+
+/**
+ * Signo solar (slug) de quem nasceu nessa data, pela posição do Sol no mapa
+ * (acerta quem nasceu no dia da troca de signo). Se o cálculo falhar, usa a tabela de datas.
+ */
+export function sunSignOf(birth: Pick<BirthData, "birthDate" | "birthTime" | "birthTz">): string | null {
+  if (!birth.birthDate) return null;
+  try {
+    const chart = computeNatalChart({ date: birth.birthDate, time: birth.birthTime, timeZone: birth.birthTz || "America/Sao_Paulo" });
+    return chart.planets.find((p) => p.key === "sun")!.sign;
+  } catch {
+    const [, month, day] = birth.birthDate.split("-").map(Number);
+    return signFromDate(month, day).slug;
+  }
 }

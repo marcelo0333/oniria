@@ -88,6 +88,16 @@ model User {
   birthTz    String? // IANA, ex.: America/Sao_Paulo
   sunSign    String? // slug do signo solar, ex.: "escorpiao"
 
+  // Trilha de boas-vindas (lib/about-you.ts): personaliza as leituras
+  treatment       String? // "feminino" | "masculino" | "neutro": concordância dos textos
+  fullName        String? // nome completo de nascimento (numerologia)
+  loveStatus      String? // "sozinho" | "conhecendo" | "namorando" | "uniao" | "complicado"
+  lifeFocus       String[] @default([]) // até 3 temas do momento, ex.: ["amor", "trabalho"]
+  dreamRecall     String? // "quase-sempre" | "as-vezes" | "raramente"
+  recurringDreams Boolean?
+  dreamThemes     String[] @default([]) // temas que costumam aparecer nos sonhos
+  onboardedAt     DateTime? // chegou ao fim da trilha (respondendo ou pulando)
+
   // Assinatura (sincronizada via webhook Stripe)
   plan                 Plan      @default(FREE)
   stripeCustomerId     String?   @unique

@@ -84,7 +84,7 @@ if (which === "casal") {
   await step("cadastro grátis + dados de nascimento", async () => {
     await page.goto(`${BASE}/cadastro`); await page.fill("input[name=name]", "Ana Teste"); await page.fill("input[name=email]", email);
     await page.fill("input[name=password]", "senha1234"); await page.check("input[name=terms]"); await page.click("form button[type=submit]");
-    await page.waitForURL(/\/app\/perfil/, { timeout: 30000 });
+    await page.waitForURL(/\/app\/boas-vindas/, { timeout: 30000 });
     await pool.query('UPDATE "User" SET "birthDate"=\'1992-05-14\', "birthTime"=\'08:30\', "birthPlace"=\'São Paulo\', "birthLat"=-23.55, "birthLon"=-46.63, "birthTz"=\'America/Sao_Paulo\' WHERE email=$1', [email]);
   });
   await step("mapa do casal: criar convite", async () => {
@@ -143,7 +143,7 @@ if (which === "amor") {
   await step("cadastro grátis", async () => {
     await page.goto(`${BASE}/cadastro`); await page.fill("input[name=name]", "Teste Amor"); await page.fill("input[name=email]", email);
     await page.fill("input[name=password]", "senha1234"); await page.check("input[name=terms]"); await page.click("form button[type=submit]");
-    await page.waitForURL(/\/app\/perfil/, { timeout: 30000 });
+    await page.waitForURL(/\/app\/boas-vindas/, { timeout: 30000 });
     await pool.query('UPDATE "User" SET "birthDate"=\'1992-05-14\', "birthTime"=\'08:30\', "birthPlace"=\'São Paulo\', "birthLat"=-23.55, "birthLon"=-46.63, "birthTz"=\'America/Sao_Paulo\' WHERE email=$1', [email]);
   });
   await step("tarot do amor: escolher pergunta", async () => { await page.goto(`${BASE}/app/tarot-do-amor`); await page.fill("input[name=name]", "Rafa"); await shot("amor-escolha"); });
@@ -182,7 +182,7 @@ if (which === "cartas") {
   await step("cadastro grátis", async () => {
     await page.goto(`${BASE}/cadastro`); await page.fill("input[name=name]", "Teste Cartas"); await page.fill("input[name=email]", email);
     await page.fill("input[name=password]", "senha1234"); await page.check("input[name=terms]"); await page.click("form button[type=submit]");
-    await page.waitForURL(/\/app\/perfil/, { timeout: 30000 });
+    await page.waitForURL(/\/app\/boas-vindas/, { timeout: 30000 });
   });
   await step("sim ou não: carta e resposta grátis", async () => {
     await page.goto(`${BASE}/app/tarot#sim-ou-nao`);
@@ -227,7 +227,7 @@ if (which === "diario") {
   await step("cadastro grátis + dados de nascimento", async () => {
     await page.goto(`${BASE}/cadastro`); await page.fill("input[name=name]", "Teste Diario"); await page.fill("input[name=email]", email);
     await page.fill("input[name=password]", "senha1234"); await page.check("input[name=terms]"); await page.click("form button[type=submit]");
-    await page.waitForURL(/\/app\/perfil/, { timeout: 30000 });
+    await page.waitForURL(/\/app\/boas-vindas/, { timeout: 30000 });
     await pool.query('UPDATE "User" SET "birthDate"=\'1992-05-14\', "birthTime"=\'08:30\', "birthPlace"=\'São Paulo\', "birthLat"=-23.55, "birthLon"=-46.63, "birthTz"=\'America/Sao_Paulo\', "sunSign"=\'touro\' WHERE email=$1', [email]);
   });
   await step("seu dia (grátis): trânsitos calculados + convite ao plano", async () => {
@@ -276,7 +276,7 @@ if (which === "mapa") {
   await step("cadastro grátis + dados de nascimento", async () => {
     await page.goto(`${BASE}/cadastro`); await page.fill("input[name=name]", "Teste Mapa"); await page.fill("input[name=email]", email);
     await page.fill("input[name=password]", "senha1234"); await page.check("input[name=terms]"); await page.click("form button[type=submit]");
-    await page.waitForURL(/\/app\/perfil/, { timeout: 30000 });
+    await page.waitForURL(/\/app\/boas-vindas/, { timeout: 30000 });
     await pool.query('UPDATE "User" SET "birthDate"=\'1992-05-14\', "birthTime"=\'08:30\', "birthPlace"=\'São Paulo\', "birthLat"=-23.55, "birthLon"=-46.63, "birthTz"=\'America/Sao_Paulo\' WHERE email=$1', [email]);
   });
   await step("mapa: as duas profundidades e o combo", async () => {
@@ -314,7 +314,7 @@ if (which === "compra") {
   await step("cadastro grátis", async () => {
     await page.goto(`${BASE}/cadastro`); await page.fill("input[name=name]", "Comprador Teste"); await page.fill("input[name=email]", email);
     await page.fill("input[name=password]", "senha1234"); await page.check("input[name=terms]"); await page.click("form button[type=submit]");
-    await page.waitForURL(/\/app\/perfil/, { timeout: 30000 });
+    await page.waitForURL(/\/app\/boas-vindas/, { timeout: 30000 });
   });
   await step("paywall do mapa astral", async () => { await page.goto(`${BASE}/app/mapa-astral`); await shot("paywall-mapa"); });
   await step("página de consultas avulsas", async () => { await page.goto(`${BASE}/app/consultas`); await shot("consultas"); });

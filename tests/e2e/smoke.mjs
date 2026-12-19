@@ -1,4 +1,4 @@
-// Smoke test ponta a ponta: cadastro → perfil → sonho → tarot → compat → numerologia → mapa astral.
+// Smoke test ponta a ponta: cadastro → trilha de boas-vindas → sonho → tarot → compat → numerologia → mapa astral.
 // Uso: BASE_URL=http://localhost:3000 node tests/e2e/smoke.mjs  (com app + Postgres + fake-gemini no ar)
 import { chromium } from "playwright";
 import pg from "pg";
@@ -27,15 +27,29 @@ try {
   await page.fill('input[name=password]', "senha1234");
   await page.check('input[name=terms]');
   await page.click('button[type=submit]');
-  await page.waitForURL(/\/app\/perfil/, { timeout: 20000 });
-  ok("cadastro redireciona ao perfil", true);
+  await page.waitForURL(/\/app\/boas-vindas/, { timeout: 20000 });
+  ok("cadastro leva à trilha de boas-vindas", true);
 
+  // trilha de boas-vindas: um passo por tela
+  const next = async (button, url) => { await page.click(`button:has-text("${button}")`); await page.waitForURL(url, { timeout: 15000 }); };
+  await page.click('label:text-is("Ela")');
+  await page.fill('input[name=fullName]', "Maria Aparecida Teste");
+  await next("Continuar", /passo=nascimento/);
   await page.fill('input[name=birthDate]', "1990-05-15");
   await page.fill('input[name=birthTime]', "08:30");
   await page.fill('input[name=birthPlace]', "São Paulo");
-  await page.click('button:has-text("Salvar perfil")');
-  await page.waitForSelector("text=Perfil atualizado", { timeout: 15000 });
-  ok("perfil salvo", true);
+  await next("Continuar", /passo=amor/);
+  await page.click('label:text-is("Namorando")');
+  await page.fill('input[name=partnerName]', "Rafa");
+  await page.fill('input[name=partnerBirthDate]', "1991-03-02");
+  await next("Continuar", /passo=focos/);
+  await page.click('label:text-is("Amor")');
+  await page.click('label:text-is("Trabalho e carreira")');
+  await next("Continuar", /passo=sonhos/);
+  await page.click('label:text-is("Quase toda noite")');
+  await page.click('label:text-is("Água e mar")');
+  await next("Concluir", /passo=pronto/);
+  ok("trilha concluída com o mapa do casal pronto", (await page.locator("text=Mapa do casal").count()) > 0);
 
   await page.goto(`${BASE}/app`);
   await page.waitForSelector("text=Horóscopo", { timeout: 20000 });
