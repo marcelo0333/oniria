@@ -3,7 +3,7 @@ import { prisma } from "./prisma";
 import { getSettings } from "./admin/settings";
 import { logger } from "./logger";
 
-export type AiFeature = "dream" | "astral" | "tarot_daily" | "tarot_three" | "compatibility" | "numerology" | "solar_return" | "year_forecast" | "love_tarot" | "horoscope" | "image";
+export type AiFeature = "dream" | "astral" | "tarot_daily" | "tarot_three" | "compatibility" | "numerology" | "solar_return" | "year_forecast" | "love_tarot" | "couple_map" | "couple_images" | "horoscope" | "image";
 export type AiTrack = { feature: AiFeature; userId?: string | null };
 
 /** Registra uma chamada de IA com o custo estimado pelas premissas atuais. Nunca derruba a requisição. */

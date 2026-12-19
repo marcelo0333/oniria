@@ -30,6 +30,8 @@ enum UsageKind {
   SOLAR_RETURN
   YEAR_FORECAST
   LOVE_TAROT
+  COUPLE_MAP
+  COUPLE_IMAGES
 }
 
 enum UsageSource {
@@ -54,6 +56,7 @@ enum ReadingKind {
   SOLAR_RETURN
   YEAR_FORECAST
   LOVE_TAROT
+  COUPLE_MAP
 }
 
 model User {
@@ -112,6 +115,7 @@ model User {
   aiCalls              AiCall[]
   subscriptionPayments SubscriptionPayment[]
   activeDays           ActiveDay[]
+  partners             Partner[]
 }
 
 model Dream {
@@ -316,4 +320,28 @@ model AppSetting {
   key       String   @id
   value     String
   updatedAt DateTime @updatedAt
+}
+
+/// A outra pessoa de um mapa do casal. Os dados de nascimento chegam de dois jeitos:
+/// a própria pessoa preenche pelo link de convite (com consentimento), ou quem convidou preenche.
+model Partner {
+  id          String    @id @default(uuid())
+  /// token do link de convite (/casal/<token>)
+  inviteToken String    @unique
+  createdAt   DateTime  @default(now())
+  name        String?
+  birthDate   String? // YYYY-MM-DD
+  birthTime   String? // HH:mm
+  birthPlace  String?
+  birthLat    Float?
+  birthLon    Float?
+  birthTz     String?
+  /// "partner" (pelo convite, com consentimento) ou "owner" (quem convidou preencheu)
+  filledBy    String?
+  filledAt    DateTime?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }

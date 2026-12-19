@@ -25,6 +25,8 @@ export const FEATURE_LABEL: Record<string, string> = {
   solar_return: "Revolução Solar",
   year_forecast: "Previsão do ano",
   love_tarot: "Tarot do amor",
+  couple_map: "Mapa do casal",
+  couple_images: "Imagens do casal",
   horoscope: "Horóscopo do dia",
 };
 
@@ -37,6 +39,8 @@ export const USAGE_LABEL: Record<UsageKind, string> = {
   SOLAR_RETURN: "Revolução Solar",
   YEAR_FORECAST: "Previsão do ano",
   LOVE_TAROT: "Tarot do amor",
+  COUPLE_MAP: "Mapa do casal",
+  COUPLE_IMAGES: "Imagens do casal",
 };
 
 export const SHARE_LABEL: Record<string, string> = {

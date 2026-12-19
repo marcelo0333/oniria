@@ -32,6 +32,9 @@ export type FormState =
     }
   | undefined;
 
+/** Formulário de dados da outra pessoa do casal: ao salvar, devolve o id dela. */
+export type PartnerFormState = (NonNullable<FormState> & { partnerId?: string }) | undefined;
+
 export type SessionPayload = {
   userId: string;
   email: string;

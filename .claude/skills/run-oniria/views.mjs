@@ -1,4 +1,5 @@
-// Tira screenshots da tela visível em vários pontos da rolagem (como a pessoa vê), em desktop e celular.
+// Screenshots da tela visível em pontos da rolagem (como a pessoa vê), desktop e celular.
+//   MSYS_NO_PATHCONV=1 node .claude/skills/run-oniria/views.mjs / home 0 800 1600   (rota, nome, posições de rolagem)
 import { chromium } from "playwright";
 const [route, name, ...stops] = process.argv.slice(2);
 const b = await chromium.launch({ channel: "chrome" }).catch(() => chromium.launch());

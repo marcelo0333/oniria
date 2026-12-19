@@ -85,6 +85,23 @@ function loveTarot(prompt) {
   };
 }
 
+const COUPLE = {
+  title: "Fogo que aquece, não que queima",
+  overview: "Vocês se encontram num ponto raro: a atração é forte e, ao mesmo tempo, há um acolhimento que deixa os dois à vontade. A Vênus de um conversa com o Marte do outro de um jeito fluido, e isso aparece no desejo e no carinho do dia a dia.\n\nO desafio é o ritmo: um decide rápido, o outro precisa de tempo. Quando isso vira conversa, e não cobrança, a relação ganha chão.",
+  attraction: "A Vênus em trígono com o Marte do outro acende uma atração natural, sem esforço. O desejo nasce da admiração.",
+  emotions: "As Luas se entendem: os dois sabem acolher, cada um do seu jeito. Vale combinar como cada um gosta de ser cuidado.",
+  communication: "Mercúrio em quadratura pede paciência: vocês pensam rápido, mas em direções diferentes. Discussões rendem quando cada um termina o raciocínio.",
+  future: "Saturno em sextil com o Sol do outro dá estrutura: é uma relação que aguenta planos e responsabilidades.",
+  challenges: "Ciúme e orgulho podem aparecer quando um sente que o outro está distante. A saída é dizer o que sente antes de esperar que o outro adivinhe.",
+  advice: "Cuidem do ritmo de cada um sem perder a faísca. Pequenos rituais a dois valem mais que grandes promessas.",
+};
+const COUPLE_IMAGES = {
+  futurePrompt: "two distant figures seen from behind walking on a beach at twilight toward a small house with warm windows, a lion constellation and a fish constellation glowing in the sky",
+  futureCaption: "A casa com luz acesa é o lar que vocês constroem; o leão e os peixes no céu são os signos de cada um.",
+  childPrompt: "a small luminous child silhouette seen from behind made of soft flames and ocean waves, standing on a hill under a sky full of constellations",
+  childCaption: "Chamas e ondas: o fogo de um e a água do outro, juntos numa pequena figura de luz.",
+};
+
 function tarot(prompt) {
   const names = [...prompt.matchAll(/(?:^|\n)(?:[^:\n]+: )?((?:O|A|Os|As) [^—\n(]+?)(?: \(invertida\))? —/g)].map((m) => m[1].trim());
   return {
@@ -95,6 +112,8 @@ function tarot(prompt) {
 }
 
 function respond(system, prompt) {
+  if (system.includes("sinastria")) return COUPLE;
+  if (system.includes("ilustrações simbólicas")) return COUPLE_IMAGES;
   if (system.includes("previsão anual")) return YEAR;
   if (system.includes("tarot do amor")) return loveTarot(prompt);
   if (system.includes("analista de sonhos")) return DREAM;

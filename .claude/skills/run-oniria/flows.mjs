@@ -1,6 +1,7 @@
 // Fluxos ponta a ponta com screenshots (precisa do dev.sh no ar — IA e Stripe falsos — e da conta admin).
 //   node .claude/skills/run-oniria/flows.mjs admin    # admin liberado: sonho, mapa, revolução solar, tarot, compat, numerologia, admin
 //   node .claude/skills/run-oniria/flows.mjs compra   # conta nova grátis: 1º sonho, paywall, compra avulsa e assinatura (Stripe falso)
+//   node .claude/skills/run-oniria/flows.mjs casal    # conta nova: convite por link → a outra pessoa preenche sem conta → compra e leitura do mapa do casal → imagens
 //   node .claude/skills/run-oniria/flows.mjs amor     # conta nova grátis: tarot do amor (1ª carta grátis → compra → leitura) e Seu 20XX (prévia → compra → leitura)
 // Saída: <SHOTS_DIR>/flows/<fluxo>/NN-nome.png
 import { chromium } from "playwright";
@@ -63,6 +64,67 @@ if (which === "admin") {
   await step("compatibilidade", async () => { await page.goto(`${BASE}/app/compatibilidade?a=touro&b=escorpiao`); await page.click('button:has-text("leitura")'); await page.waitForURL(/r=/, { timeout: 90000 }); await shot("compat"); });
   await step("numerologia", async () => { await page.goto(`${BASE}/app/numerologia?nome=Maria%20da%20Silva&data=1990-05-15`); await page.click('main button:has-text("leitura")'); await page.waitForURL(/r=/, { timeout: 90000 }); await shot("numerologia"); });
   await step("admin: conteúdo do dia", async () => { await page.goto(`${BASE}/app/conteudo`); await shot("admin-conteudo"); });
+}
+
+if (which === "casal") {
+  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  await pool.query('DELETE FROM "RateLimit"');
+  const email = `casal+${Date.now()}@oniria.test`;
+  const payOnCheckout = async (label) => {
+    await page.waitForURL((u) => u.port === "4020" || u.searchParams.has("status"), { timeout: 30000 });
+    if (page.url().includes(":4020/checkout/")) { await shot(`checkout-${label}`); await page.click("button.pay"); }
+    await page.waitForURL((u) => u.port === "3000" && u.searchParams.has("status"), { timeout: 30000 });
+    await page.click("text=Continuar de onde parei");
+  };
+  let inviteLink = "";
+  await step("cadastro grátis + dados de nascimento", async () => {
+    await page.goto(`${BASE}/cadastro`); await page.fill("input[name=name]", "Ana Teste"); await page.fill("input[name=email]", email);
+    await page.fill("input[name=password]", "senha1234"); await page.check("input[name=terms]"); await page.click("form button[type=submit]");
+    await page.waitForURL(/\/app\/perfil/, { timeout: 30000 });
+    await pool.query('UPDATE "User" SET "birthDate"=\'1992-05-14\', "birthTime"=\'08:30\', "birthPlace"=\'São Paulo\', "birthLat"=-23.55, "birthLon"=-46.63, "birthTz"=\'America/Sao_Paulo\' WHERE email=$1', [email]);
+  });
+  await step("mapa do casal: criar convite", async () => {
+    await page.goto(`${BASE}/app/mapa-do-casal`); await shot("casal-inicio");
+    await page.click('button:has-text("Criar link de convite")');
+    await page.waitForSelector("text=Convite esperando resposta", { timeout: 20000 });
+    inviteLink = await page.inputValue('input[aria-label="Seu link"]');
+    await shot("casal-convite");
+  });
+  await step("convite: a outra pessoa preenche (sem conta)", async () => {
+    const guest = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+    await guest.goto(inviteLink.replace(/^https?:\/\/[^/]+/, BASE));
+    await guest.fill("input[name=name]", "Leo"); await guest.fill("input[name=birthDate]", "1990-08-03");
+    await guest.click("form button[type=submit]");
+    await guest.waitForSelector("text=autorize", { timeout: 15000 }); // sem consentimento não envia
+    await guest.check("input[name=consent]"); await guest.click("form button[type=submit]");
+    await guest.waitForSelector("text=já pode ver o mapa", { timeout: 20000 });
+    await guest.screenshot({ path: path.join(OUT, "convidado-enviado.png"), fullPage: true });
+    await guest.goto(inviteLink.replace(/^https?:\/\/[^/]+/, BASE));
+    if (!(await guest.title()).includes("404") && !(await guest.locator("text=404").count())) throw new Error("convite usado deveria dar 404");
+    await guest.close();
+  });
+  await step("mapa do casal: sinastria grátis + compra da leitura", async () => {
+    await page.reload(); await page.waitForSelector("text=Os encontros mais fortes", { timeout: 20000 }); await shot("casal-sinastria");
+    await page.locator('button:has-text("Desbloquear")').first().click();
+    await payOnCheckout("casal");
+    await clickAndWait("Ler o mapa do casal", "text=Conselho para vocês", 90000);
+    await shot("casal-leitura");
+  });
+  await step("imagens do casal: compra e geração", async () => {
+    await page.locator('button:has-text("Desbloquear")').first().click();
+    await payOnCheckout("imagens");
+    await page.goto(`${BASE}/app/mapa-do-casal`);
+    await clickAndWait("Criar as duas ilustrações", "text=O filho que o céu", 60000);
+    await page.waitForTimeout(3000); await shot("casal-imagens");
+  });
+  await step("preencher os dados da pessoa (sem convite)", async () => {
+    await page.goto(`${BASE}/app/mapa-do-casal?nova=1`);
+    await page.fill("input[name=name]", "Bia"); await page.fill("input[name=birthDate]", "1995-01-20");
+    await page.click('form button:has-text("Ver o mapa do casal")');
+    await page.waitForURL(/p=/, { timeout: 20000 }); await page.waitForSelector("text=Os encontros mais fortes", { timeout: 20000 });
+    await shot("casal-preenchido");
+  });
+  await pool.end();
 }
 
 if (which === "amor") {

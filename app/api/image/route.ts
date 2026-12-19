@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyImageParams } from "@/lib/image-url";
 import { env } from "@/lib/env";
-import { IMAGE_SUFFIX_ABSTRACT, IMAGE_SUFFIX_SCENE } from "@/lib/prompts";
+import { IMAGE_SUFFIX_ABSTRACT, IMAGE_SUFFIX_ILLUSTRATION, IMAGE_SUFFIX_SCENE } from "@/lib/prompts";
 import { rateLimit } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
 import { recordAiCall } from "@/lib/ai-usage";
@@ -23,7 +23,8 @@ export async function GET(req: Request) {
   const rl = await rateLimit(`img:${clientIp(req)}`, 60, 60);
   if (!rl.ok) return NextResponse.json({ error: "Muitas requisições" }, { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } });
 
-  const suffix = params.kind === "scene" ? IMAGE_SUFFIX_SCENE : IMAGE_SUFFIX_ABSTRACT;
+  const SUFFIX = { scene: IMAGE_SUFFIX_SCENE, emotion: IMAGE_SUFFIX_ABSTRACT, illustration: IMAGE_SUFFIX_ILLUSTRATION };
+  const suffix = SUFFIX[params.kind];
   const query = new URLSearchParams({ model: "flux", width: "1024", height: "1024", nologo: "true", negative_prompt: "worst quality, blurry, text, watermark" });
   const key = env.pollinationsKey();
   // POLLINATIONS_BASE_URL só é usado em testes (servidor falso); em produção fica vazio.
