@@ -2,7 +2,8 @@ import type { CSSProperties, ReactNode } from "react";
 
 /**
  * Carta de tarô ilustrada (Arcanos Maiores) em SVG: moldura dourada, numeral romano,
- * emblema em traço fino e nome no rodapé. Revela-se virando (CSS 3D), com atraso opcional.
+ * emblema em traço fino e nome no rodapé. Revela-se girando (CSS 3D), com atraso opcional,
+ * e uma luz dá a volta na borda logo depois.
  */
 
 const ROMAN = ["0", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI"];
@@ -266,6 +267,12 @@ export default function TarotCard({ id, name, reversed = false, size = "md", del
         <div className={`tarot-face ${reversed ? "rotate-180" : ""}`}><Front id={id} name={name} /></div>
         <div className="tarot-face tarot-back"><TarotBack /></div>
       </div>
+      <CardLight />
     </div>
   );
+}
+
+/** A luz que dá a volta na carta depois que ela vira (CSS em globals.css: .tarot-light). */
+export function CardLight() {
+  return <span className="tarot-light" aria-hidden><span /></span>;
 }

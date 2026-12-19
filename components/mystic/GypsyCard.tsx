@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { TarotBack } from "./TarotCard";
+import { CardLight, TarotBack } from "./TarotCard";
 
 /**
  * Carta do baralho cigano em SVG, na mesma moldura dourada das cartas de tarot:
@@ -54,6 +54,7 @@ export default function GypsyCard({ number, name, inset, size = "md", delay = 0,
         <div className="tarot-face"><Front number={number} name={name} inset={inset} /></div>
         <div className="tarot-face tarot-back"><TarotBack /></div>
       </div>
+      <CardLight />
     </div>
   );
 }
