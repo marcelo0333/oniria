@@ -78,7 +78,7 @@ export default async function Page() {
           <section>
             <p className="text-zinc-400">O tema do seu {year}</p>
             <h2 className="mt-1 max-w-3xl text-4xl text-apricot sm:text-5xl">{out.reading.theme}</h2>
-            <p className="mt-4 text-zinc-300">Palavra do ano: <span className="font-display text-xl text-zinc-50">{out.reading.word}</span> <span className="text-zinc-500">·</span> Ano pessoal <span className="font-display text-xl text-zinc-50">{out.personalYear}</span></p>
+            <p className="mt-4 text-zinc-300">Palavra do ano: <span className="font-display text-xl text-zinc-50">{out.reading.word}</span>. Ano pessoal <span className="font-display text-xl text-zinc-50">{out.personalYear}</span> na numerologia.</p>
             {latest && <div className="mt-5"><ShareButton kind="year" params={{ id: latest.id }} user={user} label={`Postar o meu ${year}`} /></div>}
             <p className="mt-8 max-w-2xl whitespace-pre-line text-xl leading-relaxed text-zinc-50">{out.reading.overview}</p>
           </section>

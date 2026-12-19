@@ -3,9 +3,19 @@ import { PRODUCTS, formatCents, priceFor } from "@/lib/products";
 import type { CurrentUser } from "@/lib/auth";
 import BuyButton from "./BuyButton";
 
+type Props = {
+  /** produto em destaque (ex.: o que a pessoa escolheu antes de criar a conta) */
+  highlightId?: string;
+  /** versão curta, sem a descrição longa */
+  compact?: boolean;
+  /** ids dos produtos a mostrar, na ordem; sem isso, mostra o catálogo inteiro */
+  only?: string[];
+  user?: CurrentUser | null;
+};
+
 /** Vitrine de consultas avulsas (pagamento único). */
-export default function ProductGrid({ highlightId, compact = false, user = null }: { highlightId?: string; compact?: boolean; user?: CurrentUser | null }) {
-  const list = compact ? PRODUCTS.filter((p) => ["seu-ano", "tarot-amor", "revolucao-solar"].includes(p.id)) : PRODUCTS;
+export default function ProductGrid({ highlightId, compact = false, only, user = null }: Props) {
+  const list = only ? only.map((id) => PRODUCTS.find((p) => p.id === id)).filter((p) => p !== undefined) : PRODUCTS;
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {list.map((p) => {

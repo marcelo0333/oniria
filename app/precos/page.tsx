@@ -43,7 +43,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
           <hr className="horizon-rule mb-10" />
           <h2 className="text-3xl">Ou compre só o que precisa</h2>
           <p className="mb-8 mt-2 text-zinc-300">Consultas avulsas, com pagamento único no Pix ou no cartão. <Link href="/consultas" className="text-apricot underline-offset-4 hover:underline">Ver todas as consultas</Link></p>
-          <ProductGrid compact user={user} />
+          <ProductGrid compact only={["seu-ano", "tarot-amor", "revolucao-solar"]} user={user} />
         </section>
         <section className="mt-24 max-w-3xl">
           <hr className="horizon-rule mb-10" />
