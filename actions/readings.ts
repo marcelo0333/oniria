@@ -3,7 +3,7 @@
 import { requireUser } from "@/lib/auth";
 import { runReading, type ReadingResult } from "@/lib/reading-result";
 import { generateSolarReturn } from "@/lib/services/solar-return";
-import { generateAstralReading, generateCompatibility, generateNumerology, generateThreeCardTarot, getDailyTarot } from "@/lib/services/readings";
+import { generateAstralReading, generateFullAstralReading, generateCompatibility, generateNumerology, generateThreeCardTarot, getDailyTarot } from "@/lib/services/readings";
 import { generateYearForecast } from "@/lib/services/year-forecast";
 import { drawLoveTarot, unlockLoveTarot } from "@/lib/services/love-tarot";
 import { drawYesNo, openYesNo } from "@/lib/services/yes-no-tarot";
@@ -15,6 +15,11 @@ import { FORECAST_YEAR } from "@/lib/mystic/year";
 export async function astralAction(): Promise<ReadingResult> {
   const user = await requireUser();
   return runReading("astral", () => generateAstralReading(user), "/app/mapa-astral");
+}
+
+export async function fullAstralAction(): Promise<ReadingResult> {
+  const user = await requireUser();
+  return runReading("astral-completo", () => generateFullAstralReading(user), "/app/mapa-astral");
 }
 
 export async function dailyTarotAction(): Promise<ReadingResult> {

@@ -29,6 +29,7 @@ export const FEATURE_LABEL: Record<string, string> = {
   couple_images: "Imagens do casal",
   yes_no_tarot: "Tarot sim ou não",
   gypsy_deck: "Baralho cigano",
+  astral_full: "Mapa astral completo",
   personal_day: "Seu dia (pelo mapa)",
   dream_report: "Relatório de sonhos",
   horoscope: "Horóscopo do dia",
@@ -47,6 +48,7 @@ export const USAGE_LABEL: Record<UsageKind, string> = {
   COUPLE_IMAGES: "Imagens do casal",
   YES_NO_TAROT: "Tarot sim ou não",
   GYPSY_DECK: "Baralho cigano",
+  ASTRAL_FULL: "Mapa astral completo",
 };
 
 export const SHARE_LABEL: Record<string, string> = {

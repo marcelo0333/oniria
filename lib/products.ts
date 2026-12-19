@@ -16,7 +16,14 @@ export type Product = {
   href: string; // onde o crédito é usado no app
   highlight?: boolean;
   exclusive?: boolean; // vendido só como consulta avulsa (assinantes têm desconto)
+  /**
+   * Combo: os créditos que a compra libera, quando são de mais de um tipo.
+   * Nunca mude os créditos de um combo já vendido; crie outro id (o reembolso usa esta lista).
+   */
+  grants?: Grant[];
 };
+
+export type Grant = { kind: UsageKind; quantity: number };
 
 export const PRODUCTS: Product[] = [
   {
@@ -47,13 +54,40 @@ export const PRODUCTS: Product[] = [
     exclusive: true,
   },
   {
+    id: "mapa-astral-completo",
+    kind: "ASTRAL_FULL",
+    quantity: 1,
+    amount: 2990,
+    name: "Mapa astral completo",
+    short: "O seu mapa inteiro, casa por casa",
+    description: "Tudo do essencial e mais: Mercúrio, Júpiter e Saturno, os nodos lunares (o caminho da sua vida), as 12 casas uma a uma e todos os aspectos do seu mapa explicados.",
+    bullets: ["Tudo do mapa essencial", "As 12 casas, uma a uma", "Nodos lunares, Mercúrio, Júpiter e Saturno", "Todos os aspectos explicados"],
+    icon: "🪐",
+    href: "/app/mapa-astral",
+    highlight: true,
+  },
+  {
+    id: "mapa-e-ano",
+    kind: "ASTRAL_FULL",
+    quantity: 1,
+    amount: 3990,
+    name: `Mapa completo + Seu ${FORECAST_YEAR}`,
+    short: `Quem você é e o que ${FORECAST_YEAR} guarda, juntos`,
+    description: `O mapa astral completo e as previsões do seu ${FORECAST_YEAR} mês a mês, com desconto por levar os dois.`,
+    bullets: ["Mapa astral completo", `Seu ${FORECAST_YEAR}, mês a mês`, "R$ 14,90 a menos que separados"],
+    icon: "🌠",
+    href: "/app/mapa-astral",
+    exclusive: true,
+    grants: [{ kind: "ASTRAL_FULL", quantity: 1 }, { kind: "YEAR_FORECAST", quantity: 1 }],
+  },
+  {
     id: "mapa-astral",
     kind: "ASTRAL",
     quantity: 1,
     amount: 1490,
-    name: "Leitura do Mapa Astral",
-    short: "Seu mapa natal interpretado em profundidade",
-    description: "Sol, Lua, Ascendente, planetas, casas e aspectos lidos para você: essência, emoções, amor, carreira, sonhos e desafios.",
+    name: "Mapa astral essencial",
+    short: "Sol, Lua, ascendente e o principal do seu mapa",
+    description: "As sete partes que mais dizem sobre você: essência, emoções, ascendente, amor, carreira, sonhos e desafios.",
     bullets: ["7 seções personalizadas", "Roda do mapa e posições exatas", "Aspectos principais explicados"],
     icon: "✨",
     href: "/app/mapa-astral",
@@ -184,7 +218,12 @@ export const PRODUCTS: Product[] = [
 export const PRODUCT_BY_ID = Object.fromEntries(PRODUCTS.map((p) => [p.id, p])) as Record<string, Product>;
 
 /** Produto unitário (quantidade 1) usado como oferta quando a cota de um recurso acaba. */
-export const productForKind = (kind: UsageKind): Product | undefined => PRODUCTS.find((p) => p.kind === kind && p.quantity === 1);
+export const productForKind = (kind: UsageKind): Product | undefined => PRODUCTS.find((p) => p.kind === kind && p.quantity === 1 && !p.grants);
+
+/** Os créditos que uma compra libera: os do combo ou, no caso comum, o tipo e a quantidade gravados na compra. */
+export function grantsOf(purchase: { productId: string; kind: UsageKind; quantity: number }): Grant[] {
+  return PRODUCT_BY_ID[purchase.productId]?.grants ?? [{ kind: purchase.kind, quantity: purchase.quantity }];
+}
 
 export const formatCents = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 

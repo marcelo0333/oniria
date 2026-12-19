@@ -98,12 +98,22 @@ Para quem não quer assinatura (grande parte do público místico compra "uma co
 | Consulta | Preço | Observação |
 |---|---|---|
 | ☀️ **Revolução Solar** — previsões do ano astrológico | **R$ 29,90** | **Produto-âncora exclusivo**: só avulso (assinante paga R$ 20,90). Mapa calculado no instante exato do retorno do Sol + leitura do ano por trimestre |
-| ✨ Leitura do Mapa Astral | R$ 14,90 | |
+| 🎆 **Seu 2027** — previsões do ano, mês a mês | **R$ 24,90** | Exclusivo avulso. Trânsitos do ano calculados; a prévia é grátis |
+| 🪐 Mapa astral completo | R$ 29,90 | Essencial + Mercúrio, Júpiter, Saturno, nodos lunares, 12 casas e todos os aspectos. 1 por mês no Místico |
+| 🌠 Combo Mapa completo + Seu 2027 | R$ 39,90 | Exclusivo avulso; R$ 14,90 a menos que separados. Libera dois créditos (veja abaixo) |
+| ✨ Mapa astral essencial | R$ 14,90 | As 7 seções principais |
+| 💑 Mapa do casal (sinastria) | R$ 19,90 | Convite por link; a pontuação é grátis, a leitura é paga. 1 por mês no Místico |
+| 🖼️ Imagens do casal | R$ 9,90 | Exclusivo avulso. Ilustrações simbólicas, sem fotos |
+| 💌 Tarot do amor | R$ 5,90 | A 1ª carta é grátis |
+| 🍀 Baralho cigano | R$ 6,90 | A 1ª carta é grátis |
+| 🌗 Tarot sim ou não | R$ 2,90 | A carta e a resposta são grátis; paga-se o porquê |
 | 🌙 Interpretação de sonho | R$ 4,90 | entrada de baixo atrito |
 | 🌌 Pacote 5 sonhos | R$ 17,90 | ancoragem: "economize 27%" |
 | 🔮 Tarot 3 cartas | R$ 6,90 | |
 | 💞 Compatibilidade do casal | R$ 7,90 | |
 | 🔢 Numerologia completa | R$ 9,90 | |
+
+Para assinantes do Místico, também sem consulta avulsa: **Seu dia** (o horóscopo lido no mapa da pessoa, todo dia) e o **relatório mensal dos sonhos**.
 
 Como funciona:
 - **Pix ou cartão** via Stripe Checkout (`mode=payment`, preços definidos em `lib/products.ts` — não é preciso cadastrar produtos no Stripe).
@@ -111,6 +121,7 @@ Como funciona:
 - A oferta aparece **no momento de maior intenção**: quando a cota acaba, o app mostra "Comprar <consulta> · R$ X" ao lado de "Ver planos".
 - Pix é assíncrono: a compra fica *pendente* e o crédito é liberado no webhook `checkout.session.async_payment_succeeded`.
 - Reembolso total pelo Stripe remove os créditos ainda não usados (consistente com o CDC: reembolso de 7 dias para consultas não utilizadas).
+- **Combos** (`grants` em `lib/products.ts`) liberam créditos de mais de um tipo. O reembolso self-service só vale com todos os créditos do combo ainda disponíveis. Nunca mude os créditos de um combo já vendido: crie outro id.
 
 ## 5. Arquitetura
 

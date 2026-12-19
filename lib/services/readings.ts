@@ -5,12 +5,13 @@ import type { CurrentUser } from "@/lib/auth";
 import { generateJSON } from "@/lib/ai";
 import type { AiTrack } from "@/lib/ai-usage";
 import {
-  AstralAISchema, astralSystem, CompatAISchema, compatSystem, NumerologyAISchema, numerologySystem, TarotAISchema, tarotSystem,
-  type AstralAI, type CompatAI, type NumerologyAI, type TarotAI,
+  AstralAISchema, astralSystem, AstralFullAISchema, astralFullSystem, CompatAISchema, compatSystem, NumerologyAISchema, numerologySystem, TarotAISchema, tarotSystem,
+  type AstralAI, type AstralFullAI, type CompatAI, type NumerologyAI, type TarotAI,
 } from "@/lib/prompts";
 import { refundUsage, reserveUsage } from "@/lib/usage";
 import { rateLimit } from "@/lib/rate-limit";
 import { computeNatalChart, skyOfTheMoment, type NatalChart } from "@/lib/mystic/astro";
+import { chartHouses, lunarNodes, type HouseInfo, type LunarNodes } from "@/lib/mystic/houses";
 import { compatibility, type Compatibility } from "@/lib/mystic/compat";
 import { drawCards, THREE_POSITIONS, type DrawnCard } from "@/lib/mystic/tarot";
 import { numerology, NUMBER_MEANING, type NumerologyProfile } from "@/lib/mystic/numerology";
@@ -35,30 +36,71 @@ export function userChart(user: CurrentUser): NatalChart | null {
 }
 
 export type AstralOutput = { chart: NatalChart; reading: AstralAI };
+export type AstralFullOutput = { chart: NatalChart; nodes: LunarNodes; houses: HouseInfo[]; reading: AstralFullAI };
 
+/** As posições do mapa em texto, base do prompt do mapa essencial e do completo. */
+function chartLines(user: CurrentUser, chart: NatalChart, aspectCount: number): string[] {
+  const planets = chart.planets.map((p) => `${p.name} em ${p.signName} ${p.degree.toFixed(0)}°${p.retrograde ? " (R)" : ""}${p.house ? `, casa ${p.house}` : ""}`);
+  return [
+    `Nome: ${user.name.split(" ")[0]}`,
+    ...planets,
+    chart.ascendant ? `Ascendente em ${chart.ascendant.signName} ${chart.ascendant.degree.toFixed(0)}°` : "Sem hora de nascimento: não há ascendente nem casas (deixe 'ascendant' vazio).",
+    chart.midheaven ? `Meio do Céu em ${chart.midheaven.signName}` : "",
+    `Aspectos: ${chart.aspects.slice(0, aspectCount).map((a) => `${a.a} ${a.type} ${a.b}`).join("; ")}`,
+    `Distribuição de elementos (planetas pessoais): ${JSON.stringify(chart.elements)}`,
+  ].filter(Boolean);
+}
+
+/** Guarda o signo solar no perfil (usado no horóscopo do painel) e grava a leitura. */
+async function saveAstralReading(user: CurrentUser, kind: "ASTRAL" | "ASTRAL_FULL", output: AstralOutput | AstralFullOutput) {
+  const sun = output.chart.planets.find((p) => p.key === "sun")!;
+  await prisma.user.update({ where: { id: user.id }, data: { sunSign: sun.sign } });
+  return prisma.reading.create({ data: { userId: user.id, kind, input: json({ birthDate: user.birthDate, birthTime: user.birthTime }), output: json(output) } });
+}
+
+/** Mapa essencial: as sete seções principais. */
 export async function generateAstralReading(user: CurrentUser): Promise<Reading> {
   const chart = userChart(user);
   if (!chart) throw new UserFacingError("Informe sua data de nascimento no perfil para gerar o mapa astral.");
   await guard(user, "astral", 3);
   const usageId = await reserveUsage(user, "ASTRAL");
   try {
-    const planets = chart.planets.map((p) => `${p.name} em ${p.signName} ${p.degree.toFixed(0)}°${p.retrograde ? " (R)" : ""}${p.house ? `, casa ${p.house}` : ""}`).join("\n");
     const reading = await generateJSON({
       track: { feature: "astral", userId: user.id },
       system: astralSystem,
       schema: AstralAISchema,
-      prompt: [
-        `Nome: ${user.name.split(" ")[0]}`,
-        planets,
-        chart.ascendant ? `Ascendente em ${chart.ascendant.signName} ${chart.ascendant.degree.toFixed(0)}°` : "Sem hora de nascimento: não há ascendente nem casas (deixe 'ascendant' vazio).",
-        chart.midheaven ? `Meio do Céu em ${chart.midheaven.signName}` : "",
-        `Aspectos principais: ${chart.aspects.slice(0, 10).map((a) => `${a.a} ${a.type} ${a.b}`).join("; ")}`,
-        `Distribuição de elementos (planetas pessoais): ${JSON.stringify(chart.elements)}`,
-      ].filter(Boolean).join("\n"),
+      prompt: chartLines(user, chart, 10).join("\n"),
     });
-    const sun = chart.planets.find((p) => p.key === "sun")!;
-    await prisma.user.update({ where: { id: user.id }, data: { sunSign: sun.sign } });
-    return await prisma.reading.create({ data: { userId: user.id, kind: "ASTRAL", input: json({ birthDate: user.birthDate, birthTime: user.birthTime }), output: json({ chart, reading } satisfies AstralOutput) } });
+    return await saveAstralReading(user, "ASTRAL", { chart, reading });
+  } catch (error) {
+    await refundUsage(usageId);
+    throw error;
+  }
+}
+
+/** Mapa completo: o essencial e mais Mercúrio, Júpiter, Saturno, nodos lunares, as 12 casas e todos os aspectos. */
+export async function generateFullAstralReading(user: CurrentUser): Promise<Reading> {
+  const chart = userChart(user);
+  if (!chart) throw new UserFacingError("Informe sua data de nascimento no perfil para gerar o mapa astral.");
+  await guard(user, "astral", 3);
+  const usageId = await reserveUsage(user, "ASTRAL_FULL");
+  try {
+    const nodes = lunarNodes(new Date(chart.utc), chart.ascendant?.longitude);
+    const houses = chartHouses(chart);
+    const nodeHouse = (house?: number) => (house ? `, casa ${house}` : "");
+    const reading = await generateJSON({
+      track: { feature: "astral_full", userId: user.id },
+      system: astralFullSystem,
+      schema: AstralFullAISchema,
+      prompt: [
+        ...chartLines(user, chart, 16),
+        `Nodo norte em ${nodes.north.signName} ${nodes.north.degree}°${nodeHouse(nodes.north.house)}; nodo sul em ${nodes.south.signName} ${nodes.south.degree}°${nodeHouse(nodes.south.house)}`,
+        houses.length
+          ? ["Casas:", ...houses.map((h) => `Casa ${h.house} (${h.theme}): ${h.signName}${h.planets.length ? `, com ${h.planets.join(", ")}` : ", sem planetas"}`)].join("\n")
+          : "Sem casas (falta a hora de nascimento): devolva 'houses' vazio.",
+      ].join("\n"),
+    });
+    return await saveAstralReading(user, "ASTRAL_FULL", { chart, nodes, houses, reading });
   } catch (error) {
     await refundUsage(usageId);
     throw error;
@@ -66,6 +108,7 @@ export async function generateAstralReading(user: CurrentUser): Promise<Reading>
 }
 
 export const latestAstralReading = (userId: string) => prisma.reading.findFirst({ where: { userId, kind: "ASTRAL" }, orderBy: { createdAt: "desc" } });
+export const latestFullAstralReading = (userId: string) => prisma.reading.findFirst({ where: { userId, kind: "ASTRAL_FULL" }, orderBy: { createdAt: "desc" } });
 
 // ───────── Tarot ─────────
 

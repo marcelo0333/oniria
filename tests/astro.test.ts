@@ -111,3 +111,21 @@ describe("revolução solar", () => {
     expect(y.end.toISOString().slice(0, 7)).toBe("2026-12");
   });
 });
+
+describe("mapa completo: nodos e casas", async () => {
+  const { lunarNodes, chartHouses } = await import("@/lib/mystic/houses");
+  it("nodo norte médio em J2000 ≈ 125° (Leão) e o sul do lado oposto", () => {
+    const { north, south } = lunarNodes(new Date("2000-01-01T12:00:00Z"));
+    expect(north.longitude).toBeGreaterThan(124.5);
+    expect(north.longitude).toBeLessThan(125.5);
+    expect(north.signName).toBe("Leão");
+    expect(south.signName).toBe("Aquário");
+  });
+  it("12 casas com hora de nascimento; nenhuma sem hora", () => {
+    const withTime = computeNatalChart({ date: "1992-05-14", time: "08:30", latitude: -23.55, longitude: -46.63, timeZone: "America/Sao_Paulo" });
+    const houses = chartHouses(withTime);
+    expect(houses).toHaveLength(12);
+    expect(houses.flatMap((h) => h.planets)).toHaveLength(withTime.planets.length);
+    expect(chartHouses(computeNatalChart({ date: "1992-05-14" }))).toHaveLength(0);
+  });
+});

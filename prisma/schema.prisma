@@ -34,6 +34,7 @@ enum UsageKind {
   COUPLE_IMAGES
   YES_NO_TAROT
   GYPSY_DECK
+  ASTRAL_FULL // mapa astral completo (o ASTRAL é o essencial)
 }
 
 enum UsageSource {
@@ -63,6 +64,7 @@ enum ReadingKind {
   GYPSY_DECK
   PERSONAL_DAY // horóscopo do dia calculado pelo mapa da pessoa (assinantes)
   DREAM_REPORT // relatório mensal dos sonhos (assinantes)
+  ASTRAL_FULL // mapa astral completo
 }
 
 model User {

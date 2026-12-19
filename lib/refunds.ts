@@ -1,11 +1,12 @@
 import "server-only";
-import type { Purchase } from "@prisma/client";
+import type { Purchase, UsageKind } from "@prisma/client";
 import { prisma } from "./prisma";
 import { getStripe } from "./stripe";
 import { isPaid } from "./plans";
 import type { CurrentUser } from "./auth";
 import { logger } from "./logger";
 import { markSubscriptionRefund } from "./subscription-payments";
+import { grantsOf } from "./products";
 
 /** Prazo do direito de arrependimento (CDC, art. 49). */
 export const REFUND_WINDOW_MS = 7 * 86400e3;
@@ -16,9 +17,14 @@ const withinWindow = (d: Date | null | undefined, now = Date.now()) => !!d && no
 
 export const refundDeadline = (d: Date) => new Date(d.getTime() + REFUND_WINDOW_MS);
 
-/** Consulta avulsa reembolsável: paga há até 7 dias e com os créditos ainda não usados. */
-export function purchaseRefundable(p: Pick<Purchase, "status" | "paidAt" | "stripePaymentIntentId" | "quantity">, balance: number, now = Date.now()) {
-  return p.status === "PAID" && !!p.stripePaymentIntentId && withinWindow(p.paidAt, now) && balance >= p.quantity;
+/** Consulta avulsa reembolsável: paga há até 7 dias e com todos os créditos dela ainda não usados (num combo, os de cada tipo). */
+export function purchaseRefundable(
+  p: Pick<Purchase, "status" | "paidAt" | "stripePaymentIntentId" | "productId" | "kind" | "quantity">,
+  balances: Partial<Record<UsageKind, number>>,
+  now = Date.now(),
+) {
+  const unused = grantsOf(p).every((grant) => (balances[grant.kind] ?? 0) >= grant.quantity);
+  return p.status === "PAID" && !!p.stripePaymentIntentId && withinWindow(p.paidAt, now) && unused;
 }
 
 /**
@@ -37,8 +43,10 @@ export async function refundPurchase(user: CurrentUser, purchaseId: string): Pro
       });
       if (count === 0) throw new Error("not-eligible");
       const p = await tx.purchase.findUniqueOrThrow({ where: { id: purchaseId } });
-      const credits = await tx.creditBalance.updateMany({ where: { userId: user.id, kind: p.kind, balance: { gte: p.quantity } }, data: { balance: { decrement: p.quantity } } });
-      if (credits.count === 0) throw new Error("not-eligible"); // créditos já usados → rollback
+      for (const grant of grantsOf(p)) {
+        const credits = await tx.creditBalance.updateMany({ where: { userId: user.id, kind: grant.kind, balance: { gte: grant.quantity } }, data: { balance: { decrement: grant.quantity } } });
+        if (credits.count === 0) throw new Error("not-eligible"); // algum crédito já foi usado → desfaz tudo
+      }
       return p;
     });
   } catch (error) {
@@ -57,7 +65,9 @@ export async function refundPurchase(user: CurrentUser, purchaseId: string): Pro
     logger.error("Falha no reembolso pelo Stripe; desfazendo", error, { purchaseId: purchase.id });
     await prisma.$transaction([
       prisma.purchase.update({ where: { id: purchase.id }, data: { status: "PAID", refundedAt: null } }),
-      prisma.creditBalance.update({ where: { userId_kind: { userId: user.id, kind: purchase.kind } }, data: { balance: { increment: purchase.quantity } } }),
+      ...grantsOf(purchase).map((grant) =>
+        prisma.creditBalance.update({ where: { userId_kind: { userId: user.id, kind: grant.kind } }, data: { balance: { increment: grant.quantity } } }),
+      ),
     ]);
     return { ok: false, error: "Não foi possível processar o reembolso agora. Tente novamente em alguns minutos." };
   }

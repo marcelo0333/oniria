@@ -4,6 +4,7 @@
 //   node .claude/skills/run-oniria/flows.mjs casal    # conta nova: convite por link → a outra pessoa preenche sem conta → compra e leitura do mapa do casal → imagens
 //   node .claude/skills/run-oniria/flows.mjs cartas   # conta nova grátis: tarot sim ou não e baralho cigano (carta grátis → compra → leitura)
 //   node .claude/skills/run-oniria/flows.mjs diario   # conta nova: "Seu dia" pelo mapa (grátis vê os trânsitos; assinante lê o dia) e relatório mensal dos sonhos
+//   node .claude/skills/run-oniria/flows.mjs mapa     # conta nova: mapa essencial (compra → leitura) e combo mapa completo + Seu 20XX (compra → as duas leituras)
 //   node .claude/skills/run-oniria/flows.mjs amor     # conta nova grátis: tarot do amor (1ª carta grátis → compra → leitura) e Seu 20XX (prévia → compra → leitura)
 // Saída: <SHOTS_DIR>/flows/<fluxo>/NN-nome.png
 import { chromium } from "playwright";
@@ -51,8 +52,9 @@ if (which === "admin") {
   // reexecutável: se a leitura já existe, o botão vira "Gerar nova leitura" (mapa) ou some (Revolução Solar vale o ano todo)
   await step("mapa astral (leitura)", async () => {
     await page.goto(`${BASE}/app/mapa-astral`);
-    if (await page.locator('button:has-text("Ler o meu mapa")').count()) await clickAndWait("Ler o meu mapa", "text=Escrever uma nova leitura", 90000);
-    else await page.waitForSelector("text=Escrever uma nova leitura", { timeout: 15000 });
+    // o admin tem cota do mapa completo; se ainda não leu, lê agora
+    if (await page.locator('button:has-text("Ler o meu mapa completo")').count()) await clickAndWait("Ler o meu mapa completo", "text=As 12 casas", 90000);
+    else await page.waitForSelector("text=O seu mapa completo", { timeout: 15000 });
     await shot("mapa-astral");
   });
   await step("revolução solar", async () => {
@@ -257,6 +259,51 @@ if (which === "diario") {
     await addDream("O jardim", "Um jardim cheio de flores na frente de casa.", "calm", 0);
     await page.reload();
     await page.waitForSelector('button:has-text("Atualizar o relatório")', { timeout: 15000 });
+  });
+  await pool.end();
+}
+
+if (which === "mapa") {
+  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  await pool.query('DELETE FROM "RateLimit"');
+  const email = `mapa+${Date.now()}@oniria.test`;
+  const payOnCheckout = async (label) => {
+    await page.waitForURL((u) => u.port === "4020" || u.searchParams.has("status"), { timeout: 30000 });
+    if (page.url().includes(":4020/checkout/")) { await shot(`checkout-${label}`); await page.click("button.pay"); }
+    await page.waitForURL((u) => u.port === "3000" && u.searchParams.has("status"), { timeout: 30000 });
+    await page.click("text=Continuar de onde parei");
+  };
+  await step("cadastro grátis + dados de nascimento", async () => {
+    await page.goto(`${BASE}/cadastro`); await page.fill("input[name=name]", "Teste Mapa"); await page.fill("input[name=email]", email);
+    await page.fill("input[name=password]", "senha1234"); await page.check("input[name=terms]"); await page.click("form button[type=submit]");
+    await page.waitForURL(/\/app\/perfil/, { timeout: 30000 });
+    await pool.query('UPDATE "User" SET "birthDate"=\'1992-05-14\', "birthTime"=\'08:30\', "birthPlace"=\'São Paulo\', "birthLat"=-23.55, "birthLon"=-46.63, "birthTz"=\'America/Sao_Paulo\' WHERE email=$1', [email]);
+  });
+  await step("mapa: as duas profundidades e o combo", async () => {
+    await page.goto(`${BASE}/app/mapa-astral`);
+    await page.waitForSelector('button:has-text("Ler por R$ 14,90")', { timeout: 15000 });
+    await page.waitForSelector('button:has-text("Ler por R$ 29,90")', { timeout: 5000 });
+    await page.waitForSelector('button:has-text("por R$ 39,90")', { timeout: 5000 });
+    await shot("mapa-ofertas");
+  });
+  await step("mapa essencial: comprar e ler", async () => {
+    await page.click('button:has-text("Ler por R$ 14,90")');
+    await payOnCheckout("essencial");
+    await clickAndWait("Ler o meu mapa essencial", "text=Sua essência", 60000);
+    await page.waitForSelector("text=Quer o mapa inteiro?", { timeout: 5000 });
+    await shot("mapa-essencial");
+  });
+  await step("combo: comprar e ler o mapa completo", async () => {
+    await page.click('button:has-text("por R$ 39,90")');
+    await payOnCheckout("combo");
+    await clickAndWait("Ler o meu mapa completo", "text=As 12 casas", 90000);
+    await page.waitForSelector("text=Os aspectos do seu mapa", { timeout: 5000 });
+    await shot("mapa-completo");
+  });
+  await step("combo: o crédito do Seu ano veio junto", async () => {
+    await page.goto(`${BASE}/app/seu-ano`);
+    await clickAndWait("Ler o meu", "text=mês a mês", 90000);
+    await shot("combo-seu-ano");
   });
   await pool.end();
 }

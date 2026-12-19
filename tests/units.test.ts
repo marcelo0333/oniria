@@ -121,13 +121,18 @@ describe("descadastro de e-mail", async () => {
 describe("reembolso self-service", async () => {
   const { purchaseRefundable, guaranteeEligible, REFUND_WINDOW_MS } = await import("@/lib/refunds");
   const now = Date.now();
-  const paid = { status: "PAID" as const, paidAt: new Date(now - 86400e3), stripePaymentIntentId: "pi_1", quantity: 5 };
+  const paid = { status: "PAID" as const, paidAt: new Date(now - 86400e3), stripePaymentIntentId: "pi_1", productId: "sonhos-5", kind: "DREAM" as const, quantity: 5 };
   it("consulta: só PAID, dentro de 7 dias e com todos os créditos da compra ainda disponíveis", () => {
-    expect(purchaseRefundable(paid, 5, now)).toBe(true);
-    expect(purchaseRefundable(paid, 4, now)).toBe(false); // pacote parcialmente usado
-    expect(purchaseRefundable({ ...paid, paidAt: new Date(now - REFUND_WINDOW_MS - 1000) }, 5, now)).toBe(false);
-    expect(purchaseRefundable({ ...paid, status: "REFUNDED" }, 5, now)).toBe(false);
-    expect(purchaseRefundable({ ...paid, stripePaymentIntentId: null }, 5, now)).toBe(false);
+    expect(purchaseRefundable(paid, { DREAM: 5 }, now)).toBe(true);
+    expect(purchaseRefundable(paid, { DREAM: 4 }, now)).toBe(false); // pacote parcialmente usado
+    expect(purchaseRefundable({ ...paid, paidAt: new Date(now - REFUND_WINDOW_MS - 1000) }, { DREAM: 5 }, now)).toBe(false);
+    expect(purchaseRefundable({ ...paid, status: "REFUNDED" }, { DREAM: 5 }, now)).toBe(false);
+    expect(purchaseRefundable({ ...paid, stripePaymentIntentId: null }, { DREAM: 5 }, now)).toBe(false);
+  });
+  it("combo: reembolsável só com os créditos de todos os tipos ainda disponíveis", () => {
+    const combo = { ...paid, productId: "mapa-e-ano", kind: "ASTRAL_FULL" as const, quantity: 1 };
+    expect(purchaseRefundable(combo, { ASTRAL_FULL: 1, YEAR_FORECAST: 1 }, now)).toBe(true);
+    expect(purchaseRefundable(combo, { ASTRAL_FULL: 1, YEAR_FORECAST: 0 }, now)).toBe(false); // já usou o Seu ano
   });
   it("garantia: assinatura ativa, 1ª cobrança há até 7 dias, uma vez por pessoa", () => {
     const u = { plan: "MISTICO", subscriptionStatus: "active", currentPeriodEnd: new Date(now + 20 * 86400e3), stripeSubscriptionId: "sub_1", stripeCustomerId: "cus_1", guaranteeUsedAt: null, subscriptionPaidAt: new Date(now - 2 * 86400e3) } as unknown as Parameters<typeof guaranteeEligible>[0];

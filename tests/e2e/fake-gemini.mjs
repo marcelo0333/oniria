@@ -22,6 +22,22 @@ const ASTRAL = {
   dreams: "Com Netuno forte e a Lua em Peixes, seus sonhos costumam ser vívidos e simbólicos. Manter um diário de sonhos pode trazer muitas respostas.",
   challenges: "A quadratura entre Marte e Saturno pede paciência consigo: nem tudo precisa ser resolvido de uma vez. Pequenos passos constantes são o seu superpoder.",
 };
+function astralFull(prompt) {
+  const houses = [...prompt.matchAll(/Casa (\d+) \(/g)].map((m) => ({ house: Number(m[1]), text: `Na casa ${m[1]}, este assunto pede presença e escolhas feitas com calma; é onde a sua energia rende mais quando você confia no próprio ritmo.` }));
+  const aspects = (prompt.match(/Aspectos: (.*)/)?.[1] ?? "").split("; ").filter(Boolean).slice(0, 16)
+    .map((name) => ({ name, text: `${name} mostra uma conversa entre duas partes suas que, bem integradas, viram talento.` }));
+  return {
+    ...ASTRAL,
+    mind: "Mercúrio mostra uma mente que aprende fazendo: você entende melhor quando pode tocar, testar e conversar.",
+    growth: "Júpiter abre portas pelo estudo e pelas viagens. Quanto mais você aprende, mais a vida se expande.",
+    lessons: "Saturno pede paciência com o tempo das coisas. O que você constrói devagar fica de pé por muitos anos.",
+    nodes: "O nodo sul mostra uma facilidade antiga para cuidar dos outros; o nodo norte chama você a também se colocar em primeiro lugar.",
+    balance: "Muita terra e água: você é concreta e sensível. Falta um pouco de ar, que vem com conversas e novos pontos de vista.",
+    houses,
+    aspects,
+  };
+}
+
 const SOLAR = {
   theme: "O ano de florescer nas parcerias",
   overview: "Este ano solar coloca os relacionamentos e as colaborações no centro do palco. Encontros importantes — profissionais e afetivos — tendem a acelerar seus planos.\n\nAo mesmo tempo, há um chamado para organizar a rotina e cuidar da energia: o que for construído com constância agora rende frutos por muito tempo.",
@@ -146,6 +162,7 @@ function tarot(prompt) {
 }
 
 function respond(system, prompt) {
+  if (system.includes("mapa astral completo")) return astralFull(prompt);
   if (system.includes("\"Seu dia\"")) return PERSONAL_DAY;
   if (system.includes("relatório mensal de sonhos")) return DREAM_REPORT;
   if (system.includes("tarot sim ou não")) return YES_NO;

@@ -4,7 +4,7 @@ import { prisma } from "./prisma";
 import { env } from "./env";
 import type { CurrentUser } from "./auth";
 import { ensureCustomer, getStripe } from "./stripe";
-import { PRODUCT_BY_ID, formatCents, priceFor } from "./products";
+import { PRODUCT_BY_ID, formatCents, grantsOf, priceFor } from "./products";
 import { safeNext } from "./safe-next";
 import { rewardReferrer } from "./referrals";
 import { logger } from "./logger";
@@ -59,11 +59,13 @@ export async function fulfillCheckoutSession(session: Stripe.Checkout.Session): 
     if (count === 0) return null;
     const p = await tx.purchase.findUniqueOrThrow({ where: { id: purchaseId } });
     if (!p.userId) return null;
-    await tx.creditBalance.upsert({
-      where: { userId_kind: { userId: p.userId, kind: p.kind } },
-      create: { userId: p.userId, kind: p.kind, balance: p.quantity },
-      update: { balance: { increment: p.quantity } },
-    });
+    for (const grant of grantsOf(p)) {
+      await tx.creditBalance.upsert({
+        where: { userId_kind: { userId: p.userId, kind: grant.kind } },
+        create: { userId: p.userId, kind: grant.kind, balance: grant.quantity },
+        update: { balance: { increment: grant.quantity } },
+      });
+    }
     return p;
   });
   if (!result) return "already";
@@ -88,10 +90,12 @@ export async function refundByPaymentIntent(paymentIntentId: string) {
     if (!p || p.status !== "PAID") return;
     await tx.purchase.update({ where: { id: p.id }, data: { status: "REFUNDED", refundedAt: new Date() } });
     if (!p.userId) return;
-    const bal = await tx.creditBalance.findUnique({ where: { userId_kind: { userId: p.userId, kind: p.kind } } });
-    const remove = Math.min(bal?.balance ?? 0, p.quantity);
-    if (remove > 0) await tx.creditBalance.update({ where: { userId_kind: { userId: p.userId, kind: p.kind } }, data: { balance: { decrement: remove } } });
-    logger.info("Compra avulsa reembolsada", { purchaseId: p.id, creditsRemoved: remove, alreadyUsed: p.quantity - remove });
+    for (const grant of grantsOf(p)) {
+      const bal = await tx.creditBalance.findUnique({ where: { userId_kind: { userId: p.userId, kind: grant.kind } } });
+      const remove = Math.min(bal?.balance ?? 0, grant.quantity);
+      if (remove > 0) await tx.creditBalance.update({ where: { userId_kind: { userId: p.userId, kind: grant.kind } }, data: { balance: { decrement: remove } } });
+      logger.info("Compra avulsa reembolsada", { purchaseId: p.id, kind: grant.kind, creditsRemoved: remove, alreadyUsed: grant.quantity - remove });
+    }
   });
 }
 

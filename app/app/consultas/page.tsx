@@ -97,7 +97,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
                   <span className="text-zinc-500">{formatDateBR(p.createdAt, { dateStyle: "medium", timeStyle: "short" })}</span>
                   <span className="text-zinc-300">{formatCents(p.amount)}</span>
                   <Badge tone={STATUS[p.status].tone}>{STATUS[p.status].label}</Badge>
-                  {p.paidAt && purchaseRefundable(p, credits[p.kind] ?? 0) && (
+                  {p.paidAt && purchaseRefundable(p, credits) && (
                     <RefundButton
                       kind="purchase"
                       purchaseId={p.id}

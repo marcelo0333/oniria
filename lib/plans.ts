@@ -39,7 +39,7 @@ export const PLANS: Record<Plan, PlanInfo> = {
     priceMonthly: 0,
     priceYearly: 0,
     period: "lifetime",
-    limits: { DREAM: 1, ASTRAL: 0, TAROT_THREE: 0, COMPATIBILITY: 0, NUMEROLOGY: 0, SOLAR_RETURN: 0, YEAR_FORECAST: 0, LOVE_TAROT: 0, COUPLE_MAP: 0, COUPLE_IMAGES: 0, YES_NO_TAROT: 0, GYPSY_DECK: 0, imagesPerDream: 1, maxDreamsStored: 10, aiDailyCard: false, personalDay: false, dreamReport: false },
+    limits: { DREAM: 1, ASTRAL: 0, TAROT_THREE: 0, COMPATIBILITY: 0, NUMEROLOGY: 0, SOLAR_RETURN: 0, YEAR_FORECAST: 0, LOVE_TAROT: 0, COUPLE_MAP: 0, COUPLE_IMAGES: 0, YES_NO_TAROT: 0, GYPSY_DECK: 0, ASTRAL_FULL: 0, imagesPerDream: 1, maxDreamsStored: 10, aiDailyCard: false, personalDay: false, dreamReport: false },
     features: ["1 interpretação de sonho de boas-vindas", "Seus Sol, Lua e Ascendente calculados", "Horóscopo do dia e fase da Lua", "Carta do dia (significado tradicional)", "Diário com até 10 sonhos"],
     locked: ["Interpretação dos próximos sonhos", "Leitura do mapa astral", "Tarot, compatibilidade e numerologia"],
   },
@@ -50,10 +50,10 @@ export const PLANS: Record<Plan, PlanInfo> = {
     priceMonthly: 29.9,
     priceYearly: 239,
     period: "month",
-    limits: { DREAM: 40, ASTRAL: 2, TAROT_THREE: 20, COMPATIBILITY: 10, NUMEROLOGY: 3, SOLAR_RETURN: 0, YEAR_FORECAST: 0, LOVE_TAROT: 10, COUPLE_MAP: 1, COUPLE_IMAGES: 0, YES_NO_TAROT: 30, GYPSY_DECK: 10, imagesPerDream: 2, maxDreamsStored: Infinity, aiDailyCard: true, personalDay: true, dreamReport: true },
+    limits: { DREAM: 40, ASTRAL: 2, TAROT_THREE: 20, COMPATIBILITY: 10, NUMEROLOGY: 3, SOLAR_RETURN: 0, YEAR_FORECAST: 0, LOVE_TAROT: 10, COUPLE_MAP: 1, COUPLE_IMAGES: 0, YES_NO_TAROT: 30, GYPSY_DECK: 10, ASTRAL_FULL: 1, imagesPerDream: 2, maxDreamsStored: Infinity, aiDailyCard: true, personalDay: true, dreamReport: true },
     features: [
       "Até 40 sonhos interpretados por mês, com 2 imagens",
-      "Leitura completa do mapa astral",
+      "Mapa astral completo, com as 12 casas e todos os aspectos",
       "Seu dia: o horóscopo lido no seu mapa, todos os dias",
       "Carta do dia com mensagem personalizada",
       "Tarot de 3 cartas, sim ou não, baralho cigano, compatibilidade e numerologia",
@@ -67,7 +67,7 @@ export const PLANS: Record<Plan, PlanInfo> = {
 };
 
 /** Limites durante o teste grátis do plano (evita abuso de custo antes da 1ª cobrança). */
-export const TRIAL_LIMITS: Record<UsageKind, number> = { DREAM: 3, ASTRAL: 1, TAROT_THREE: 2, COMPATIBILITY: 1, NUMEROLOGY: 1, SOLAR_RETURN: 0, YEAR_FORECAST: 0, LOVE_TAROT: 1, COUPLE_MAP: 1, COUPLE_IMAGES: 0, YES_NO_TAROT: 2, GYPSY_DECK: 1 };
+export const TRIAL_LIMITS: Record<UsageKind, number> = { DREAM: 3, ASTRAL: 1, TAROT_THREE: 2, COMPATIBILITY: 1, NUMEROLOGY: 1, SOLAR_RETURN: 0, YEAR_FORECAST: 0, LOVE_TAROT: 1, COUPLE_MAP: 1, COUPLE_IMAGES: 0, YES_NO_TAROT: 2, GYPSY_DECK: 1, ASTRAL_FULL: 0 };
 
 export const PAID_PLANS: Plan[] = ["MISTICO"];
 
@@ -87,6 +87,7 @@ export const USAGE_LABEL: Record<UsageKind, string> = {
   COUPLE_IMAGES: "imagens do casal",
   YES_NO_TAROT: "perguntas de sim ou não",
   GYPSY_DECK: "tiragens do baralho cigano",
+  ASTRAL_FULL: "mapas astrais completos",
 };
 
 export const USAGE_LABEL_ONE: Record<UsageKind, string> = {
@@ -102,6 +103,7 @@ export const USAGE_LABEL_ONE: Record<UsageKind, string> = {
   COUPLE_IMAGES: "imagem do casal",
   YES_NO_TAROT: "pergunta de sim ou não",
   GYPSY_DECK: "tiragem do baralho cigano",
+  ASTRAL_FULL: "mapa astral completo",
 };
 
 type BillingState = { plan: Plan; subscriptionStatus: string | null; currentPeriodEnd: Date | null };

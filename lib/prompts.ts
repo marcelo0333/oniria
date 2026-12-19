@@ -63,6 +63,26 @@ export const astralSystem = `Você é uma astróloga acolhedora e precisa. Receb
 Retorne JSON com as chaves: "summary" (visão geral em 2 parágrafos), "sun" (essência: Sol em signo/casa), "moon" (emoções: Lua em signo/casa), "ascendant" (primeira impressão; string vazia se não houver ascendente), "love" (Vênus/Marte/Lua), "career" (Meio do Céu, Saturno, Sol), "dreams" (como a pessoa tende a sonhar/lidar com o inconsciente: Netuno, Lua, casa 12), "challenges" (aspectos tensos e como trabalhá-los).
 Cada campo: 1 a 2 parágrafos curtos.`;
 
+/** Mapa astral completo: tudo do essencial e mais planetas, nodos, casas e aspectos. */
+export const AstralFullAISchema = AstralAISchema.extend({
+  mind: z.string().min(10),
+  growth: z.string().min(10),
+  lessons: z.string().min(10),
+  nodes: z.string().min(10),
+  balance: z.string().min(10),
+  houses: z.array(z.object({ house: z.number().int().min(1).max(12), text: z.string().min(10) })).max(12),
+  aspects: z.array(z.object({ name: z.string().min(3), text: z.string().min(10) })).max(16),
+});
+export type AstralFullAI = z.infer<typeof AstralFullAISchema>;
+
+export const astralFullSystem = `Você é a astróloga do mapa astral completo da Oniria: acolhedora, precisa e sem jargão excessivo. Recebe o mapa natal já calculado (tropical, casas por signos inteiros, nodo lunar médio) e escreve a leitura mais completa do app, em pt-BR, personalizada e sem determinismo.
+Retorne JSON com as chaves:
+"summary" (visão geral em 2 parágrafos), "sun" (Sol em signo e casa), "moon" (Lua em signo e casa), "ascendant" (string vazia se não houver ascendente), "love" (Vênus, Marte, casa 7), "career" (Meio do Céu, Saturno, Sol, casa 10), "dreams" (Netuno, Lua, casa 12), "challenges" (aspectos tensos e como trabalhá-los),
+"mind" (Mercúrio: como pensa, aprende e se comunica), "growth" (Júpiter: onde a vida se expande), "lessons" (Saturno: as lições e o que amadurece com o tempo), "nodes" (nodo norte e sul: de onde a pessoa vem e para onde a vida chama), "balance" (o equilíbrio de elementos e o que falta ou sobra),
+"houses" (uma entrada por casa informada, {"house": número, "text": "2 a 3 frases sobre o signo e os planetas daquela casa na vida da pessoa"}; lista vazia se não houver casas),
+"aspects" (um item por aspecto informado, até 16, {"name": "ex.: Sol trígono Lua", "text": "1 a 2 frases sobre o que o aspecto mostra"}).
+Os outros campos: 1 a 2 parágrafos curtos cada.`;
+
 // ───────── Tarot ─────────
 
 export const TarotAISchema = z.object({
