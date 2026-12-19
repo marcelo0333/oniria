@@ -18,13 +18,14 @@ export default function Paywall({ user, kind, title, subtitle, preview, next }: 
   const includedInPlan = PLANS.MISTICO.limits[kind] > 0;
   const trial = trialDaysFor(user);
   return (
-    <div className="surface relative overflow-hidden rounded-2xl">
+    // prévia e oferta ocupam a mesma célula do grid: a caixa cresce até a mais alta das duas, sem cortar a oferta
+    <div className="surface grid overflow-hidden rounded-2xl">
       {preview && (
-        <div aria-hidden className="pointer-events-none select-none p-6 blur-[6px] opacity-60">
+        <div aria-hidden className="pointer-events-none select-none p-6 blur-[6px] opacity-60 [grid-area:1/1]">
           {preview}
         </div>
       )}
-      <div className={`${preview ? "absolute inset-0" : ""} flex items-center justify-center bg-[#151a36]/80 p-6`}>
+      <div className="relative flex items-center justify-center bg-[#151a36]/80 p-6 [grid-area:1/1]">
         <div className="max-w-md text-center">
           <Lock className="mx-auto mb-3 h-5 w-5 text-apricot" aria-hidden />
           <h3 className="text-2xl text-zinc-50">{title}</h3>

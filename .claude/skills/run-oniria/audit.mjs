@@ -19,7 +19,7 @@ if (!pass) throw new Error(`senha de ${EMAIL} não encontrada em .admin-local.tx
 const PUBLIC = ["/", "/precos", "/signos", "/signos/escorpiao", "/lua", "/simbolos", "/simbolos/agua", "/consultas", "/compatibilidade",
   "/compatibilidade/touro/escorpiao", "/contato", "/termos", "/privacidade", "/entrar", "/cadastro", "/recuperar-senha", "/seu-ano", "/tarot-do-amor"];
 const PRIVATE = ["/app", "/app/sonhos", "/app/sonhos/novo", "/app/mapa-astral", "/app/revolucao-solar", "/app/tarot", "/app/compatibilidade",
-  "/app/numerologia", "/app/consultas", "/app/indique", "/app/assinatura", "/app/perfil", "/app/conteudo", "/app/seu-ano", "/app/tarot-do-amor", "/app/mapa-do-casal",
+  "/app/numerologia", "/app/consultas", "/app/indique", "/app/assinatura", "/app/perfil", "/app/conteudo", "/app/seu-ano", "/app/tarot-do-amor", "/app/mapa-do-casal", "/app/baralho-cigano",
   "/admin", "/admin/financeiro", "/admin/ia", "/admin/uso", "/admin/compartilhamentos", "/admin/usuarios", "/admin/custos", "/admin/premissas"];
 const only = process.env.ONLY?.split(",");
 const pick = (l) => (only ? l.filter((r) => only.includes(r)) : l);

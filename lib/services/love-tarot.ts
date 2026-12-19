@@ -10,6 +10,7 @@ import { drawCards, type DrawnCard } from "@/lib/mystic/tarot";
 import { LOVE_SPREAD_BY_SLUG, loveMeaning } from "@/lib/mystic/love-tarot";
 import { skyOfTheMoment } from "@/lib/mystic/astro";
 import { UserFacingError } from "./errors";
+import { lockedDrawsToday, saveOpenedReading } from "./locked-reading";
 
 /**
  * Tarot do amor em duas etapas:
@@ -27,9 +28,7 @@ export async function drawLoveTarot(user: CurrentUser, spreadSlug: string, name?
   const rl = await rateLimit(`love-draw:${user.id}`, 6, 60);
   if (!rl.ok) throw new UserFacingError("Muitas tiragens seguidas. Respire e tente de novo em um minuto.");
   // evita “re-tirar até sair o que quer”: no máximo 5 tiragens fechadas por dia
-  const since = new Date(Date.now() - 86400e3);
-  const recentLocked = await prisma.reading.count({ where: { userId: user.id, kind: "LOVE_TAROT", createdAt: { gte: since }, output: { path: ["reading"], equals: Prisma.JsonNull } } });
-  if (recentLocked >= 5) throw new UserFacingError("Você já tirou várias cartas hoje. As cartas pedem calma: abra uma das tiragens que já fez ou volte amanhã.");
+  if ((await lockedDrawsToday(user.id, "LOVE_TAROT")) >= 5) throw new UserFacingError("Você já tirou várias cartas hoje. As cartas pedem calma: abra uma das tiragens que já fez ou volte amanhã.");
   const cards = drawCards(`love:${user.id}:${Date.now()}:${Math.random()}`, 3, spread.positions);
   const clean = name?.replace(/[^\p{L}\p{M} '-]/gu, "").trim().slice(0, 40) || null;
   return prisma.reading.create({
@@ -60,10 +59,7 @@ export async function unlockLoveTarot(user: CurrentUser, readingId: string): Pro
         ...out.cards.map((d) => `${d.position}: ${d.card.name}${d.reversed ? " (invertida)" : ""} — no amor: ${loveMeaning(d.card.id, d.reversed)}`),
       ].join("\n"),
     });
-    // duas abas desbloqueando ao mesmo tempo: só a primeira grava; a outra devolve o uso
-    const { count } = await prisma.reading.updateMany({ where: { id: r.id, output: { path: ["reading"], equals: Prisma.JsonNull } }, data: { output: json({ cards: out.cards, reading } satisfies LoveTarotOutput) } });
-    if (count === 0) await refundUsage(usageId);
-    return (await prisma.reading.findUnique({ where: { id: r.id } }))!;
+    return await saveOpenedReading(r.id, usageId, { cards: out.cards, reading } satisfies LoveTarotOutput);
   } catch (error) {
     await refundUsage(usageId);
     throw error;

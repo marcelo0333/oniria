@@ -6,6 +6,8 @@ import { generateSolarReturn } from "@/lib/services/solar-return";
 import { generateAstralReading, generateCompatibility, generateNumerology, generateThreeCardTarot, getDailyTarot } from "@/lib/services/readings";
 import { generateYearForecast } from "@/lib/services/year-forecast";
 import { drawLoveTarot, unlockLoveTarot } from "@/lib/services/love-tarot";
+import { drawYesNo, openYesNo } from "@/lib/services/yes-no-tarot";
+import { drawGypsy, openGypsy } from "@/lib/services/gypsy-deck";
 import { FORECAST_YEAR } from "@/lib/mystic/year";
 
 export async function astralAction(): Promise<ReadingResult> {
@@ -51,4 +53,24 @@ export async function drawLoveTarotAction(spread: string, name: string): Promise
 export async function unlockLoveTarotAction(id: string): Promise<ReadingResult> {
   const user = await requireUser();
   return runReading("tarot-amor-abrir", () => unlockLoveTarot(user, id), "/app/tarot-do-amor");
+}
+
+export async function drawYesNoAction(question: string): Promise<ReadingResult> {
+  const user = await requireUser();
+  return runReading("sim-ou-nao-tirar", () => drawYesNo(user, question), "/app/tarot");
+}
+
+export async function openYesNoAction(id: string): Promise<ReadingResult> {
+  const user = await requireUser();
+  return runReading("sim-ou-nao-abrir", () => openYesNo(user, id), "/app/tarot");
+}
+
+export async function drawGypsyAction(question: string): Promise<ReadingResult> {
+  const user = await requireUser();
+  return runReading("cigano-tirar", () => drawGypsy(user, question), "/app/baralho-cigano");
+}
+
+export async function openGypsyAction(id: string): Promise<ReadingResult> {
+  const user = await requireUser();
+  return runReading("cigano-abrir", () => openGypsy(user, id), "/app/baralho-cigano");
 }

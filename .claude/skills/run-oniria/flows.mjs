@@ -2,6 +2,7 @@
 //   node .claude/skills/run-oniria/flows.mjs admin    # admin liberado: sonho, mapa, revolução solar, tarot, compat, numerologia, admin
 //   node .claude/skills/run-oniria/flows.mjs compra   # conta nova grátis: 1º sonho, paywall, compra avulsa e assinatura (Stripe falso)
 //   node .claude/skills/run-oniria/flows.mjs casal    # conta nova: convite por link → a outra pessoa preenche sem conta → compra e leitura do mapa do casal → imagens
+//   node .claude/skills/run-oniria/flows.mjs cartas   # conta nova grátis: tarot sim ou não e baralho cigano (carta grátis → compra → leitura)
 //   node .claude/skills/run-oniria/flows.mjs amor     # conta nova grátis: tarot do amor (1ª carta grátis → compra → leitura) e Seu 20XX (prévia → compra → leitura)
 // Saída: <SHOTS_DIR>/flows/<fluxo>/NN-nome.png
 import { chromium } from "playwright";
@@ -161,6 +162,53 @@ if (which === "amor") {
     await page.goto(`${BASE}/app/seu-ano`);
     await clickAndWait("Ler o meu", "text=mês a mês", 90000);
     await shot("ano-leitura");
+  });
+  await pool.end();
+}
+
+if (which === "cartas") {
+  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  await pool.query('DELETE FROM "RateLimit"');
+  const email = `cartas+${Date.now()}@oniria.test`;
+  const payOnCheckout = async (label) => {
+    await page.waitForURL((u) => u.port === "4020" || u.searchParams.has("status"), { timeout: 30000 });
+    if (page.url().includes(":4020/checkout/")) { await shot(`checkout-${label}`); await page.click("button.pay"); }
+    await page.waitForURL((u) => u.port === "3000" && u.searchParams.has("status"), { timeout: 30000 });
+    await page.click("text=Continuar de onde parei");
+  };
+  await step("cadastro grátis", async () => {
+    await page.goto(`${BASE}/cadastro`); await page.fill("input[name=name]", "Teste Cartas"); await page.fill("input[name=email]", email);
+    await page.fill("input[name=password]", "senha1234"); await page.check("input[name=terms]"); await page.click("form button[type=submit]");
+    await page.waitForURL(/\/app\/perfil/, { timeout: 30000 });
+  });
+  await step("sim ou não: carta e resposta grátis", async () => {
+    await page.goto(`${BASE}/app/tarot#sim-ou-nao`);
+    await page.fill("#sim-ou-nao input[name=question]", "Devo aceitar a proposta de trabalho?");
+    await page.click('#sim-ou-nao button:has-text("Tirar uma carta")');
+    await page.waitForURL(/sn=/, { timeout: 30000 });
+    await page.waitForSelector("text=/^(Sim|Não|Talvez)\\.$/", { timeout: 15000 });
+    await page.waitForTimeout(1300); await shot("sim-ou-nao-resposta");
+  });
+  await step("sim ou não: comprar e entender a resposta", async () => {
+    await page.locator('#sim-ou-nao button:has-text("Desbloquear")').first().click();
+    await payOnCheckout("sim-ou-nao");
+    await page.waitForSelector('button:has-text("Entender a resposta")', { timeout: 15000 });
+    await clickAndWait("Entender a resposta", "text=O que fazer agora:", 60000);
+    await shot("sim-ou-nao-leitura");
+  });
+  await step("baralho cigano: primeira carta grátis", async () => {
+    await page.goto(`${BASE}/app/baralho-cigano`);
+    await page.fill("input[name=question]", "O que esperar deste novo trabalho?");
+    await page.click('button:has-text("Tirar as três cartas")');
+    await page.waitForURL(/r=/, { timeout: 30000 });
+    await page.waitForTimeout(1500); await shot("cigano-primeira-carta");
+  });
+  await step("baralho cigano: comprar e revelar", async () => {
+    await page.locator('button:has-text("Desbloquear")').first().click();
+    await payOnCheckout("cigano");
+    await page.waitForSelector('button:has-text("Revelar as outras duas cartas")', { timeout: 15000 });
+    await clickAndWait("Revelar as outras duas cartas", "text=Conselho:", 60000);
+    await page.waitForTimeout(1800); await shot("cigano-leitura");
   });
   await pool.end();
 }

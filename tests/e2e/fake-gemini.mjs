@@ -85,6 +85,21 @@ function loveTarot(prompt) {
   };
 }
 
+const YES_NO = {
+  why: "A carta fala de um momento em que você já tem o que precisa para seguir. A resposta vem da sua clareza, e não de esperar um sinal de fora.",
+  advice: "Dê o primeiro passo ainda esta semana, pequeno e concreto.",
+};
+
+function gypsy(prompt) {
+  const names = [...prompt.matchAll(/(?:^|\n)[^:\n]+: \d+\. ([^(\n]+?) \(/g)].map((m) => m[1].trim());
+  return {
+    verdict: "Sim, com um pouco de paciência",
+    overview: "As três cartas juntas contam uma história de chegada: algo se move, encontra um obstáculo pequeno e termina num lugar mais firme do que o de agora.",
+    cards: names.map((name) => ({ name, message: `${name} mostra, nesta posição, o que está em movimento. Observe sem pressa.` })),
+    advice: "Mantenha o rumo e converse com quem está envolvido. O que é seu chega pelo caminho mais simples.",
+  };
+}
+
 const COUPLE = {
   title: "Fogo que aquece, não que queima",
   overview: "Vocês se encontram num ponto raro: a atração é forte e, ao mesmo tempo, há um acolhimento que deixa os dois à vontade. A Vênus de um conversa com o Marte do outro de um jeito fluido, e isso aparece no desejo e no carinho do dia a dia.\n\nO desafio é o ritmo: um decide rápido, o outro precisa de tempo. Quando isso vira conversa, e não cobrança, a relação ganha chão.",
@@ -112,6 +127,8 @@ function tarot(prompt) {
 }
 
 function respond(system, prompt) {
+  if (system.includes("tarot sim ou não")) return YES_NO;
+  if (system.includes("baralho cigano")) return gypsy(prompt);
   if (system.includes("sinastria")) return COUPLE;
   if (system.includes("ilustrações simbólicas")) return COUPLE_IMAGES;
   if (system.includes("previsão anual")) return YEAR;

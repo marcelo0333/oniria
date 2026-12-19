@@ -107,6 +107,30 @@ export const PRODUCTS: Product[] = [
     href: "/app/tarot-do-amor",
   },
   {
+    id: "tarot-sim-ou-nao",
+    kind: "YES_NO_TAROT",
+    quantity: 1,
+    amount: 290,
+    name: "Tarot sim ou não",
+    short: "Uma pergunta, uma carta, uma resposta",
+    description: "A carta e a resposta (sim, não ou talvez) saem de graça. A leitura explica o porquê para a sua pergunta e o que fazer agora.",
+    bullets: ["A carta e a resposta são grátis", "O porquê, para a sua pergunta", "O que fazer agora"],
+    icon: "🌗",
+    href: "/app/tarot#sim-ou-nao",
+  },
+  {
+    id: "baralho-cigano",
+    kind: "GYPSY_DECK",
+    quantity: 1,
+    amount: 690,
+    name: "Baralho cigano",
+    short: "Três cartas lidas como uma frase",
+    description: "As 36 cartas do baralho cigano. Três saem para a sua pergunta: a primeira você vê de graça; a leitura junta as três numa resposta só.",
+    bullets: ["A primeira carta é grátis", "As três cartas lidas juntas", "Resposta direta e conselho"],
+    icon: "🍀",
+    href: "/app/baralho-cigano",
+  },
+  {
     id: "mapa-do-casal",
     kind: "COUPLE_MAP",
     quantity: 1,
@@ -170,5 +194,8 @@ type Buyer = Parameters<typeof effectivePlan>[0];
 export function priceFor(product: Product, user: Buyer | null): number {
   if (!user || effectivePlan(user) === "FREE") return product.amount;
   const discounted = Math.round(product.amount * (1 - SUBSCRIBER_DISCOUNT));
-  return Math.max(190, Math.floor(discounted / 100) * 100 + 90);
+  const endingIn90 = Math.floor(discounted / 100) * 100 + 90;
+  // em preços baixos, subir para ,90 anularia o desconto (R$ 2,90 → 2,03 → 2,90): usa o ,90 de baixo
+  const price = endingIn90 < product.amount ? endingIn90 : endingIn90 - 100;
+  return Math.max(190, price);
 }

@@ -35,7 +35,7 @@ export const MAJOR_ARCANA: TarotCard[] = [
 ];
 
 /** PRNG determinístico (mulberry32) a partir de uma semente textual. */
-function seeded(seed: string) {
+export function seeded(seed: string) {
   const h = createHash("sha256").update(seed).digest();
   let a = h.readUInt32LE(0);
   return () => {

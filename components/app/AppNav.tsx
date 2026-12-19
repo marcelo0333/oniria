@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { CalendarHeart, CreditCard, Home, Moon, Orbit, WandSparkles, User, Hash, Sun, ShoppingBag, Gift, Megaphone, Ellipsis, X, ChartNoAxesColumn, Sparkles, Heart, HeartHandshake } from "lucide-react";
+import { CalendarHeart, CreditCard, Home, Moon, Orbit, WandSparkles, User, Hash, Sun, ShoppingBag, Gift, Megaphone, Ellipsis, X, ChartNoAxesColumn, Sparkles, Heart, HeartHandshake, Clover } from "lucide-react";
 import { FORECAST_YEAR } from "@/lib/mystic/year";
 
 type Item = { href: string; label: string; icon: typeof Home; exact?: boolean };
@@ -17,6 +17,7 @@ const ITEMS: Item[] = [
   { href: "/app/mapa-astral", label: "Mapa astral", icon: Orbit },
   { href: "/app/revolucao-solar", label: "Revolução Solar", icon: Sun },
   { href: "/app/tarot", label: "Tarot", icon: WandSparkles },
+  { href: "/app/baralho-cigano", label: "Baralho cigano", icon: Clover },
   { href: "/app/compatibilidade", label: "Compatibilidade", icon: CalendarHeart },
   { href: "/app/numerologia", label: "Numerologia", icon: Hash },
   { href: "/app/consultas", label: "Consultas avulsas", icon: ShoppingBag },

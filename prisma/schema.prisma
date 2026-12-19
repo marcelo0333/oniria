@@ -32,6 +32,8 @@ enum UsageKind {
   LOVE_TAROT
   COUPLE_MAP
   COUPLE_IMAGES
+  YES_NO_TAROT
+  GYPSY_DECK
 }
 
 enum UsageSource {
@@ -57,6 +59,10 @@ enum ReadingKind {
   YEAR_FORECAST
   LOVE_TAROT
   COUPLE_MAP
+  YES_NO_TAROT
+  GYPSY_DECK
+  PERSONAL_DAY // horóscopo do dia calculado pelo mapa da pessoa (assinantes)
+  DREAM_REPORT // relatório mensal dos sonhos (assinantes)
 }
 
 model User {

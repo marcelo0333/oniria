@@ -38,6 +38,8 @@ describe("planos", () => {
     expect(priceFor(solar, { plan: "FREE", subscriptionStatus: null, currentPeriodEnd: null })).toBe(2990);
     expect(priceFor(solar, base)).toBe(2090);
     expect(priceFor(PRODUCT_BY_ID["sonho"], base)).toBe(390);
+    // preço baixo: o arredondamento para ,90 não pode anular o desconto
+    expect(priceFor(PRODUCT_BY_ID["tarot-sim-ou-nao"], base)).toBe(190);
   });
   it("início do mês em UTC", () => expect(monthStart(new Date("2026-03-17T10:00:00Z")).toISOString()).toBe("2026-03-01T00:00:00.000Z"));
 });
