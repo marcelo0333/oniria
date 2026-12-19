@@ -2,6 +2,7 @@ import "server-only";
 import { jwtVerify, SignJWT } from "jose";
 import { cookies } from "next/headers";
 import type { SessionPayload } from "./definitions";
+import { appUrl } from "./site";
 
 export const SESSION_COOKIE = "oniria_session";
 const SESSION_DAYS = 14;
@@ -36,7 +37,9 @@ export async function createSession(user: SessionPayload) {
   const store = await cookies();
   store.set(SESSION_COOKIE, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    // Cookie "secure" só quando o site é servido em HTTPS. Na rede local (http://192.168...) o
+    // navegador descartaria um cookie seguro e ninguém conseguiria entrar.
+    secure: appUrl().startsWith("https://"),
     sameSite: "lax",
     path: "/",
     maxAge: SESSION_DAYS * 24 * 60 * 60,

@@ -27,7 +27,8 @@ const redirect = (res, url) => { res.writeHead(303, { Location: url }); res.end(
 const WEBHOOK_URL = process.env.WEBHOOK_URL;
 const WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET ?? "whsec_test";
 const CHECKOUT_PAGE = process.env.FAKE_CHECKOUT_PAGE === "1";
-const SELF = `http://localhost:${process.env.PORT ?? 4020}`;
+// PUBLIC_URL: endereço que o navegador usa para abrir o checkout (o IP do PC quando o app roda na rede local)
+const SELF = process.env.PUBLIC_URL ?? `http://localhost:${process.env.PORT ?? 4020}`;
 const pending = new Map();
 const subscriptions = new Map();
 
