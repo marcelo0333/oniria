@@ -1,40 +1,49 @@
 "use server";
 
-import { DreamInfos } from "@/actions/interfaces/DreamInfos";
-import { BuildDreamPrompt } from "@/utils/build-dream-prompt";
-import { buildPollinationsImage } from "@/utils/build-image";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { requireUser } from "@/lib/auth";
+import { DreamInputSchema, createDream, unlockDream } from "@/lib/services/dream";
+import { revalidatePath } from "next/cache";
+import { QuotaError } from "@/lib/usage";
+import { AIError } from "@/lib/ai";
+import { UserFacingError } from "@/lib/services/errors";
+import { logger } from "@/lib/logger";
+import { formatCents, productForKind } from "@/lib/products";
 
-const genAi = new GoogleGenerativeAI(process.env.GOOGLE_GENAI_API_KEY!);
-const model = genAi.getGenerativeModel({ model: "gemini-2.5-flash" });
+export type CreateDreamResult = { ok: true; id: string; locked?: boolean } | { ok: false; error: string; upgrade?: boolean; offer?: { id: string; name: string; price: string }; fieldErrors?: Record<string, string[] | undefined> };
 
-export async function ProcessDreamAction(infos: DreamInfos){
-    const {userPrompt, systemPrompt, negativeSuffix} = BuildDreamPrompt(infos);
-
-    try {
-        const result = await model.generateContent([systemPrompt, userPrompt]);
-        const response = await result.response;
-        const text = response.text().replace(/```json|```/g, '').replace(/```/g, "").trim();
-        const dreamPrompt = JSON.parse(text);
-
-        console.info(dreamPrompt)
-
-        const finalScenePrompt = encodeURIComponent(dreamPrompt.imagePromptLiteral + ", POV shot from the eyes, highly detailed photograph, cinematic lighting, realistic " + negativeSuffix)
-        const finalEmotionPrompt = encodeURIComponent(dreamPrompt.imagePromptAbstract + ", POV shot from the eyes, surrealism, highly textured, emotional, vivid colors" + negativeSuffix)
-
-        const finalSceneImageUrl = buildPollinationsImage(finalScenePrompt);
-        const finalEmotionImageUrl = buildPollinationsImage(finalEmotionPrompt);
-
-      return {
-        title: dreamPrompt.title as string,
-        interpretation: dreamPrompt.interpretation as string,
-        keySymbolism: dreamPrompt.symbolism as string,
-        warnings: dreamPrompt.warnings as string,
-        luckNumbers: dreamPrompt.luck_numbers as string,
-        imagesPrompts: {finalSceneImageUrl, finalEmotionImageUrl}
-      };
-    }catch (error) {
-        console.error("Error interpreting dream:", error);
-        throw new Error("Failed to interpret dream.");
+/** Cria e interpreta um sonho (consome 1 da cota mensal; devolve se a IA falhar). */
+export async function createDreamAction(input: unknown): Promise<CreateDreamResult> {
+  const user = await requireUser();
+  const parsed = DreamInputSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Revise os campos do sonho.", fieldErrors: parsed.error.flatten().fieldErrors };
+  try {
+    const { dream, locked } = await createDream(user, parsed.data);
+    return { ok: true, id: dream.id, locked };
+  } catch (error) {
+    if (error instanceof QuotaError) {
+      const p = productForKind(error.kind);
+      return { ok: false, error: error.message, upgrade: true, offer: p && { id: p.id, name: p.name, price: formatCents(p.amount) } };
     }
+    if (error instanceof UserFacingError || error instanceof AIError) return { ok: false, error: error.message };
+    logger.error("Erro ao criar sonho", error, { userId: user.id });
+    return { ok: false, error: "Algo deu errado ao interpretar seu sonho. Sua cota não foi consumida." };
+  }
+}
+
+/** Desbloqueia um sonho salvo (consome 1 da cota ou 1 crédito avulso). */
+export async function unlockDreamAction(dreamId: string): Promise<CreateDreamResult> {
+  const user = await requireUser();
+  try {
+    const dream = await unlockDream(user, dreamId);
+    revalidatePath(`/app/sonhos/${dream.id}`);
+    return { ok: true, id: dream.id };
+  } catch (error) {
+    if (error instanceof QuotaError) {
+      const p = productForKind(error.kind);
+      return { ok: false, error: error.message, upgrade: true, offer: p && { id: p.id, name: p.name, price: formatCents(p.amount) } };
+    }
+    if (error instanceof UserFacingError || error instanceof AIError) return { ok: false, error: error.message };
+    logger.error("Erro ao desbloquear sonho", error, { userId: user.id });
+    return { ok: false, error: "Algo deu errado ao interpretar seu sonho. Seu crédito não foi consumido." };
+  }
 }
