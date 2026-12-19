@@ -19,8 +19,7 @@ export default function DreamImage({ src, title }: { src: string; title: string 
   }, [attempt]);
 
   return (
-    <figure className="flex flex-col items-center">
-      <figcaption className="mb-2 text-sm font-semibold text-zinc-200">{title}</figcaption>
+    <figure className="flex flex-col">
       <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-white/10 bg-white/5">
         {state === "loading" && <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs text-zinc-400"><Loader /><span>Pintando sua imagem…</span></div>}
         {state === "error" && (
@@ -38,9 +37,10 @@ export default function DreamImage({ src, title }: { src: string; title: string 
           onLoad={() => setState("ready")}
           onError={() => setState("error")}
           onClick={() => state === "ready" && setOpen(true)}
-          className={`h-full w-full object-cover transition ${state === "ready" ? "cursor-zoom-in opacity-100 hover:opacity-90" : "opacity-0"}`}
+          className={`h-full w-full object-cover transition duration-700 ${state === "ready" ? "cursor-zoom-in opacity-100 hover:scale-[1.03]" : "scale-105 opacity-0"}`}
         />
       </div>
+      <figcaption className="mt-3 text-sm text-zinc-400">{title}</figcaption>
       {open && <ImageFull img={src} title={title} onClose={() => setOpen(false)} />}
     </figure>
   );

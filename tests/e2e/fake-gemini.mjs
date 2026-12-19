@@ -61,6 +61,30 @@ const HORO = {
   luckyColor: "lilás",
 };
 
+const MONTH_TITLES = ["Plantar intenções", "Conversas que destravam", "Pé no freio", "Portas se abrindo", "Encontros", "Rever acordos", "Coragem", "Brilho próprio", "Organizar a casa", "Colheita", "Mergulho", "Celebrar"];
+const YEAR = {
+  theme: "O ano de abrir as janelas",
+  word: "Expansão",
+  overview: "Este é um ano de arejar a vida: Júpiter passa por pontos importantes do seu mapa e convida a dizer sim ao que é novo, enquanto Saturno pede que você escolha com maturidade onde colocar energia.\n\nO primeiro semestre favorece planejamento e conversas; o segundo traz movimento, encontros e a sensação de colher o que foi plantado.",
+  love: "Com Júpiter tocando a sua Vênus, o amor ganha leveza e generosidade. Para quem está só, encontros por meio de amigos e viagens; para quem está junto, um ano de renovar acordos e planos.",
+  career: "Projetos que exigem constância rendem mais do que apostas rápidas. Um convite no segundo semestre pode mudar o rumo do trabalho.",
+  money: "Bom ano para organizar as finanças e investir em formação. Evite decisões impulsivas durante Mercúrio retrógrado.",
+  wellbeing: "Sua energia responde bem à rotina: sono regular e movimento leve sustentam o ritmo intenso do ano.",
+  growth: "A grande lição é confiar no próprio tempo, sem se comparar.",
+  months: MONTH_TITLES.map((title, i) => ({ title, text: `Em ${["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"][i]}, o céu pede atenção a ${title.toLowerCase()}. Aproveite a energia do mês para dar um passo concreto.` })),
+  bestMonths: { love: [5, 9, 10], career: [4, 8], care: [3, 6] },
+  advice: "Abra espaço para o novo sem largar o que já é seu. O que você cultivar com calma este ano cresce além do esperado.",
+};
+function loveTarot(prompt) {
+  const names = [...prompt.matchAll(/(?:^|\n)[^:\n]+: ((?:O|A|Os|As) [^—\n(]+?)(?: \(invertida\))? —/g)].map((m) => m[1].trim());
+  return {
+    verdict: "Sim, mas no tempo certo",
+    overview: "As cartas mostram um sentimento verdadeiro, ainda guardado. Há interesse, mas também cautela: a outra pessoa observa antes de agir, e a sua clareza é o que vai mover a história.",
+    cards: names.map((name) => ({ name, message: `${name} mostra que, nesta posição, o sentimento existe e pede paciência e conversas sinceras.` })),
+    advice: "Seja direta sobre o que você quer, sem correr atrás. Quem sente, se aproxima quando encontra espaço seguro.",
+  };
+}
+
 function tarot(prompt) {
   const names = [...prompt.matchAll(/(?:^|\n)(?:[^:\n]+: )?((?:O|A|Os|As) [^—\n(]+?)(?: \(invertida\))? —/g)].map((m) => m[1].trim());
   return {
@@ -71,6 +95,8 @@ function tarot(prompt) {
 }
 
 function respond(system, prompt) {
+  if (system.includes("previsão anual")) return YEAR;
+  if (system.includes("tarot do amor")) return loveTarot(prompt);
   if (system.includes("analista de sonhos")) return DREAM;
   if (system.includes("Revolução Solar")) return SOLAR;
   if (system.includes("astróloga acolhedora")) return ASTRAL;
@@ -103,7 +129,10 @@ http.createServer((req, res) => {
       system = j.systemInstruction?.parts?.map((p) => p.text).join(" ") ?? JSON.stringify(j.systemInstruction ?? "");
       prompt = j.contents?.map((c) => c.parts?.map((p) => p.text).join(" ")).join("\n") ?? "";
     } catch {}
-    const payload = { candidates: [{ content: { role: "model", parts: [{ text: JSON.stringify(respond(system, prompt)) }] }, finishReason: "STOP", index: 0 }] };
+    const text = JSON.stringify(respond(system, prompt));
+    // contagem aproximada de tokens (~4 caracteres por token), como o Gemini devolve em usageMetadata
+    const usageMetadata = { promptTokenCount: Math.ceil((system.length + prompt.length) / 4), candidatesTokenCount: Math.ceil(text.length / 4), thoughtsTokenCount: 0 };
+    const payload = { candidates: [{ content: { role: "model", parts: [{ text }] }, finishReason: "STOP", index: 0 }], usageMetadata };
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify(payload));
   });

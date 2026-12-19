@@ -110,6 +110,8 @@ export async function syncSubscription(sub: Stripe.Subscription) {
       // 1ª cobrança paga (início da garantia de 7 dias): assinatura ativa pela primeira vez
       ...(sub.status === "active" && !user.subscriptionPaidAt ? { subscriptionPaidAt: new Date() } : {}),
       cancelAtPeriodEnd: !ended && (sub.cancel_at_period_end || !!sub.cancel_at),
+      // churn: data em que a assinatura terminou (zera se a pessoa voltar a assinar)
+      ...(ended ? (user.canceledAt && !wasPaid ? {} : { canceledAt: new Date() }) : { canceledAt: null }),
     },
   });
   if (sub.status === "active" && !user.subscriptionPaidAt) await rewardReferrer(user.id); // 1º pagamento da assinatura

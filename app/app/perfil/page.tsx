@@ -13,11 +13,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
   const { welcome } = await searchParams;
   const sign = getSign(user.sunSign);
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="max-w-2xl space-y-6">
       <header>
-        <h1 className="text-3xl font-semibold">{welcome ? "Bem-vindo(a) à Oniria ✨" : "Seu perfil"}</h1>
+        <h1 className="text-5xl">{welcome ? "Bem-vindo(a) à Oniria" : "Seu perfil"}</h1>
         <p className="mt-1 text-zinc-400">{welcome ? "Complete seus dados de nascimento para destravar o mapa astral e o horóscopo personalizado — ou pule e registre seu primeiro sonho." : user.email}</p>
-        {sign && <p className="mt-2 text-sm text-purple-200">Seu signo solar: {sign.glyph} {sign.name}</p>}
+        {sign && <p className="mt-2 text-zinc-300">Signo solar: <span className="text-apricot">{sign.glyph}{"\uFE0E"}</span> {sign.name}</p>}
       </header>
       <Card>
         <ProfileForm today={todayBR()} user={{ name: user.name, birthDate: user.birthDate, birthTime: user.birthTime, birthPlace: user.birthPlace, birthLat: user.birthLat, birthLon: user.birthLon, birthTz: user.birthTz, dailyEmail: user.dailyEmail }} />

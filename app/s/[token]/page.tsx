@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SiteShell, { PageContainer } from "@/components/layout/SiteShell";
 import DreamComponent from "@/components/ui/DreamComponent";
-import Card from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import { prisma } from "@/lib/prisma";
 import { signedImageUrl } from "@/lib/image-url";
@@ -31,13 +30,14 @@ export default async function Page({ params }: { params: Promise<{ token: string
   return (
     <SiteShell>
       <PageContainer narrow>
-        <p className="mb-6 text-center text-sm text-zinc-500">Sonho compartilhado · {formatDateBR(dream.createdAt, { dateStyle: "long" })}</p>
+        <p className="mb-6 text-zinc-400">Um sonho compartilhado em {formatDateBR(dream.createdAt, { dateStyle: "long" })}</p>
         <DreamComponent dream={{ ...dream, luckNumbers: null, images }} />
-        <Card className="mt-12 text-center">
-          <h2 className="text-2xl font-semibold">E o seu sonho, o que quer dizer?</h2>
-          <p className="mx-auto mt-2 max-w-md text-zinc-400">Interprete seus sonhos com IA, mapa astral e a Lua do dia. Grátis para começar.</p>
-          <div className="mt-4"><ButtonLink href="/cadastro">Interpretar meu sonho</ButtonLink></div>
-        </Card>
+        <section className="mt-16">
+          <hr className="horizon-rule mb-8" />
+          <h2 className="text-3xl">E o seu sonho, o que quis dizer?</h2>
+          <p className="mt-2 max-w-md text-zinc-300">Conte o que sonhou e receba uma leitura feita para você, com imagens e a Lua daquela noite. O primeiro é grátis.</p>
+          <div className="mt-6"><ButtonLink href="/cadastro">Contar meu sonho</ButtonLink></div>
+        </section>
       </PageContainer>
     </SiteShell>
   );

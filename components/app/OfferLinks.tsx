@@ -7,8 +7,8 @@ export default function OfferLinks({ offer }: { offer?: OfferInfo }) {
   return (
     <span className="mt-2 flex flex-wrap gap-2">
       {offer && (
-        <Link href={`/consultas?comprar=${offer.id}`} className="rounded-full bg-linear-to-r from-purple-500 to-indigo-500 px-4 py-1.5 text-xs font-semibold text-white">
-          Comprar {offer.name} · {offer.price}
+        <Link href={`/consultas?comprar=${offer.id}`} className="rounded-full bg-apricot px-4 py-1.5 text-xs font-semibold text-[#1a2042]">
+          Comprar {offer.name} por {offer.price}
         </Link>
       )}
       <Link href="/precos" className="rounded-full border border-white/20 px-4 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-white/10">Ver planos</Link>

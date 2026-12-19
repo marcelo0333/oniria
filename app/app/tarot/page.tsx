@@ -35,10 +35,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
 
   return (
     <div className="space-y-10">
-      <header><h1 className="text-3xl font-semibold">Tarot</h1><p className="mt-1 text-zinc-400">Os Arcanos Maiores para iluminar o seu dia.</p></header>
+      <header><h1 className="text-5xl">Tarot</h1><p className="mt-2 text-lg text-zinc-300">Os 22 Arcanos Maiores, uma carta por dia ou três para uma pergunta.</p></header>
 
       <section>
-        <SectionTitle sub="Gratuita e estável: a mesma carta o dia inteiro.">Carta do dia · {formatDateBR(date, { dateStyle: "long" })}</SectionTitle>
+        <SectionTitle sub={`${formatDateBR(date, { dateStyle: "long" })}. Grátis, e a mesma o dia inteiro.`}>Carta do dia</SectionTitle>
         {daily && <div className="mb-3 flex justify-end"><ShareButton kind="tarot" params={{ id: daily.id }} user={user} label="Postar minha carta" /></div>}
         {daily ? (
           <TarotView
@@ -49,7 +49,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
       </section>
 
       <section className="space-y-4">
-        <SectionTitle sub="Passado, presente e futuro — com interpretação personalizada.">Tiragem de 3 cartas</SectionTitle>
+        <SectionTitle sub="Passado, presente e futuro, com uma leitura feita para a sua pergunta.">Tiragem de três cartas</SectionTitle>
         {quota.available > 0 ? (
           <Card className="space-y-4">
             {isPaid(user) && <UsageMeter label={quota.label} used={quota.used} limit={quota.limit} credits={quota.credits} period={quota.period} />}

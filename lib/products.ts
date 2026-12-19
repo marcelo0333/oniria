@@ -1,5 +1,6 @@
 import type { UsageKind } from "@prisma/client";
 import { effectivePlan, SUBSCRIBER_DISCOUNT } from "./plans";
+import { FORECAST_YEAR } from "./mystic/year";
 
 /** Catálogo de consultas avulsas (pagamento único, Pix ou cartão). Preços em centavos (BRL). */
 export type Product = {
@@ -19,6 +20,20 @@ export type Product = {
 
 export const PRODUCTS: Product[] = [
   {
+    id: "seu-ano",
+    kind: "YEAR_FORECAST",
+    quantity: 1,
+    amount: 2490,
+    name: `Seu ${FORECAST_YEAR}`,
+    short: `Previsões para o seu ${FORECAST_YEAR}, mês a mês`,
+    description: `O céu de ${FORECAST_YEAR} cruzado com o seu mapa: os trânsitos de Júpiter, Saturno e dos planetas lentos sobre os seus planetas, os eclipses e o seu ano pessoal na numerologia.`,
+    bullets: ["12 meses, um a um", "Melhores meses para amor e carreira", "Eclipses e trânsitos do seu mapa", "Palavra do ano e ano pessoal"],
+    icon: "🎆",
+    href: "/app/seu-ano",
+    highlight: true,
+    exclusive: true,
+  },
+  {
     id: "revolucao-solar",
     kind: "SOLAR_RETURN",
     quantity: 1,
@@ -29,7 +44,6 @@ export const PRODUCTS: Product[] = [
     bullets: ["Mapa da Revolução Solar calculado", "Amor, carreira e dinheiro no ano", "Temas por trimestre e conselho do ano", "Fica salvo para sempre no seu painel"],
     icon: "☀️",
     href: "/app/revolucao-solar",
-    highlight: true,
     exclusive: true,
   },
   {
@@ -79,6 +93,18 @@ export const PRODUCTS: Product[] = [
     bullets: ["Sua pergunta ou tema", "3 cartas interpretadas", "Conselho final"],
     icon: "🔮",
     href: "/app/tarot",
+  },
+  {
+    id: "tarot-amor",
+    kind: "LOVE_TAROT",
+    quantity: 1,
+    amount: 590,
+    name: "Tarot do amor",
+    short: "Ele pensa em mim? Vamos voltar? Tem futuro?",
+    description: "Três cartas para a sua pergunta do coração. A primeira é grátis; desbloqueie as outras duas e a leitura completa feita para a sua história.",
+    bullets: ["A primeira carta é grátis", "Leitura feita para a sua pergunta", "Resposta direta e conselho"],
+    icon: "💌",
+    href: "/app/tarot-do-amor",
   },
   {
     id: "compatibilidade",

@@ -24,7 +24,7 @@ export default function ProfileForm({ user, today }: Props & { today: string }) 
       <Input label="Nome" name="name" defaultValue={user.name} required error={state?.errors?.name} />
 
       <fieldset className="space-y-4 rounded-xl border border-white/10 p-4">
-        <legend className="px-2 text-sm font-semibold text-purple-200">Dados de nascimento (mapa astral)</legend>
+        <legend className="px-2 font-display text-zinc-100">Dados de nascimento (mapa astral)</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label="Data de nascimento" name="birthDate" type="date" defaultValue={user.birthDate ?? ""} max={today} error={state?.errors?.birthDate} />
           <Input label="Hora de nascimento (opcional)" name="birthTime" type="time" defaultValue={user.birthTime ?? ""} hint="Necessária para ascendente e casas." error={state?.errors?.birthTime} />

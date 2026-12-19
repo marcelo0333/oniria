@@ -28,6 +28,8 @@ enum UsageKind {
   COMPATIBILITY
   NUMEROLOGY
   SOLAR_RETURN
+  YEAR_FORECAST
+  LOVE_TAROT
 }
 
 enum UsageSource {
@@ -50,6 +52,8 @@ enum ReadingKind {
   COMPATIBILITY
   NUMEROLOGY
   SOLAR_RETURN
+  YEAR_FORECAST
+  LOVE_TAROT
 }
 
 model User {
@@ -92,16 +96,22 @@ model User {
   signupSource       String? // ex.: "share:dream", "share:compat" (de onde veio o cadastro)
   referralRewardedAt DateTime? // quem indicou já foi recompensado por este usuário
 
+  lastSeenAt DateTime? // última vez que abriu o app (atualizado no máximo a cada 10 min)
+  canceledAt DateTime? // quando a assinatura terminou (churn)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  dreams    Dream[]
-  readings  Reading[]
-  usage     UsageEvent[]
-  tokens    AuthToken[]
-  credits   CreditBalance[]
-  purchases Purchase[]
-  shares    ShareEvent[]
+  dreams               Dream[]
+  readings             Reading[]
+  usage                UsageEvent[]
+  tokens               AuthToken[]
+  credits              CreditBalance[]
+  purchases            Purchase[]
+  shares               ShareEvent[]
+  aiCalls              AiCall[]
+  subscriptionPayments SubscriptionPayment[]
+  activeDays           ActiveDay[]
 }
 
 model Dream {
@@ -239,4 +249,71 @@ model ShareEvent {
   user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([kind, createdAt])
+}
+
+/// Chamada a um provedor de IA (texto ou imagem), para medir custo por função e por usuário.
+model AiCall {
+  id           String   @id @default(uuid())
+  feature      String // dream, astral, tarot_daily, tarot_three, compatibility, numerology, solar_return, horoscope, image
+  provider     String // gemini | pollinations
+  model        String
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  costUsd      Float    @default(0) // custo estimado no momento da chamada (preços das premissas)
+  durationMs   Int      @default(0)
+  ok           Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([feature, createdAt])
+  @@index([userId, createdAt])
+}
+
+/// Cobrança paga da assinatura (fatura do Stripe com valor > 0).
+model SubscriptionPayment {
+  id                    String    @id // id da fatura no Stripe
+  amount                Int // centavos (BRL)
+  interval              String    @default("month") // month | year
+  stripePaymentIntentId String?   @unique
+  paidAt                DateTime
+  refundedAt            DateTime?
+  createdAt             DateTime  @default(now())
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([paidAt])
+  @@index([userId, paidAt])
+}
+
+/// Um registro por usuário por dia em que abriu o app (usuários ativos por dia/semana/mês).
+model ActiveDay {
+  userId String
+  day    String // YYYY-MM-DD (America/Sao_Paulo)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@index([day])
+}
+
+/// Custo operacional lançado no painel admin (hospedagem, domínio, e-mail, ferramentas...).
+model Expense {
+  id        String   @id @default(uuid())
+  name      String
+  category  String // infraestrutura, ferramentas, marketing, impostos, outros
+  amount    Int // centavos (BRL)
+  recurring Boolean  @default(true) // true = todo mês a partir de startsOn
+  startsOn  String // YYYY-MM-DD
+  endsOn    String? // YYYY-MM-DD (só recorrentes)
+  createdAt DateTime @default(now())
+}
+
+/// Premissas editáveis no painel admin (câmbio, preços da IA, taxas, imposto).
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }

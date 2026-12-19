@@ -31,7 +31,7 @@ function withAttribution(req: NextRequest, res: NextResponse) {
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (pathname.startsWith("/app") && !(await isAuthenticated(req))) {
+  if ((pathname.startsWith("/app") || pathname.startsWith("/admin")) && !(await isAuthenticated(req))) {
     const url = new URL("/entrar", req.url);
     url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);

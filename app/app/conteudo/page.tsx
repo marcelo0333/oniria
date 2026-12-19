@@ -44,7 +44,7 @@ export default async function Page() {
   return (
     <div className="space-y-10">
       <header>
-        <h1 className="text-3xl font-semibold">Kit de conteúdo · {formatDateBR(date, { dateStyle: "long" })}</h1>
+        <h1 className="text-5xl">Kit de conteúdo</h1><p className="mt-2 text-zinc-400">{formatDateBR(date, { dateStyle: "long" })}</p>
         <p className="mt-1 text-zinc-400">Imagens prontas para Stories, Reels e TikTok (9:16). Para o feed, troque <code>format=story</code> por <code>format=feed</code> no endereço da imagem.</p>
       </header>
       <section>

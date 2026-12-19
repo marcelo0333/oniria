@@ -4,14 +4,14 @@ import Footer from "@/components/ui/Footer";
 import { Starfield } from "@/components/background/Starfield";
 import { NightGradient } from "@/components/background/NightGradient";
 
-export default function SiteShell({ children, stars = true }: { children: ReactNode; stars?: boolean }) {
+export default function SiteShell({ children, stars = true, bottomNav = false }: { children: ReactNode; stars?: boolean; bottomNav?: boolean }) {
   return (
     <div className="relative min-h-screen">
       <NightGradient />
       {stars && <Starfield />}
       <Header />
       <main className="relative z-10 pt-14">{children}</main>
-      <Footer />
+      <Footer bottomNav={bottomNav} />
     </div>
   );
 }

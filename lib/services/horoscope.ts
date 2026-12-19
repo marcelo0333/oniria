@@ -30,6 +30,7 @@ export async function getHoroscope(sign: string, date: string): Promise<Horoscop
     const sky = skyOfTheMoment(new Date(`${date}T15:00:00Z`));
     content = await generateJSON({
       system: horoscopeSystem,
+      track: { feature: "horoscope" },
       schema: HoroscopeAISchema,
       prompt: `Signo: ${SIGN_BY_SLUG[sign].name}\nData: ${date}\nClima astral: ${sky.text}${sky.retro.length ? ` Retrógrados: ${sky.retro.join(", ")}.` : ""}`,
       retries: 1,

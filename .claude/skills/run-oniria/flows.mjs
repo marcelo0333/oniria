@@ -1,0 +1,144 @@
+// Fluxos ponta a ponta com screenshots (precisa do dev.sh no ar — IA e Stripe falsos — e da conta admin).
+//   node .claude/skills/run-oniria/flows.mjs admin    # admin liberado: sonho, mapa, revolução solar, tarot, compat, numerologia, admin
+//   node .claude/skills/run-oniria/flows.mjs compra   # conta nova grátis: 1º sonho, paywall, compra avulsa e assinatura (Stripe falso)
+//   node .claude/skills/run-oniria/flows.mjs amor     # conta nova grátis: tarot do amor (1ª carta grátis → compra → leitura) e Seu 20XX (prévia → compra → leitura)
+// Saída: <SHOTS_DIR>/flows/<fluxo>/NN-nome.png
+import { chromium } from "playwright";
+import pg from "pg";
+import "dotenv/config";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const which = process.argv[2] ?? "admin";
+const OUT = path.join(process.env.SHOTS_DIR ?? path.join(os.tmpdir(), "oniria-shots"), "flows", which);
+fs.mkdirSync(OUT, { recursive: true });
+
+const browser = await (async () => {
+  if (process.env.CHROMIUM_PATH) return chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ["--no-sandbox"] });
+  try { return await chromium.launch({ channel: "chrome" }); } catch { return chromium.launch({ args: ["--no-sandbox"] }); }
+})();
+const page = await (await browser.newContext({ viewport: { width: 1366, height: 768 } })).newPage();
+const problems = [];
+page.on("pageerror", (e) => problems.push(`JS ${page.url().replace(BASE, "")}: ${e.message.slice(0, 160)}`));
+page.on("response", (r) => r.status() >= 500 && problems.push(`HTTP ${r.status()} ${r.url().replace(BASE, "")}`));
+let n = 0;
+const shot = async (name) => { await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {}); const f = path.join(OUT, `${String(++n).padStart(2, "0")}-${name}.png`); await page.screenshot({ path: f, fullPage: true }); console.log("  📸", f); };
+const step = async (name, fn) => {
+  try { await fn(); console.log("✔", name); }
+  catch (e) { console.log("✘", name, "—", e.message.split("\n")[0].slice(0, 200)); problems.push(`${name}: ${e.message.split("\n")[0].slice(0, 160)}`); await shot("FALHA-" + name.replace(/\W+/g, "_")).catch(() => {}); }
+};
+const clickAndWait = async (text, waitFor, timeout = 60000) => { await page.click(`button:has-text("${text}")`); await page.waitForSelector(waitFor, { timeout }); };
+
+if (which === "admin") {
+  const email = process.env.ADMIN_EMAIL ?? "admin@oniria.local";
+  const pass = fs.readFileSync(".admin-local.txt", "utf8").trim().split("\n").filter((l) => l.includes(` ${email} `)).pop().split("senha: ")[1];
+  await step("login admin", async () => {
+    await page.goto(`${BASE}/entrar`); await page.fill("input[name=email]", email); await page.fill("input[name=password]", pass);
+    await page.click("form button[type=submit]"); await page.waitForURL(/\/app/, { timeout: 30000 });
+  });
+  await step("sonho interpretado", async () => {
+    await page.goto(`${BASE}/app/sonhos/novo`);
+    await page.fill("textarea[name=description]", "Eu estava num farol à beira de um mar escuro, e a lua cheia iluminava as ondas.");
+    await page.click('button:has-text("Interpretar meu sonho")');
+    await page.waitForURL(/\/app\/sonhos\/[0-9a-f-]{36}/, { timeout: 90000 });
+    await shot("sonho");
+  });
+  // reexecutável: se a leitura já existe, o botão vira "Gerar nova leitura" (mapa) ou some (Revolução Solar vale o ano todo)
+  await step("mapa astral (leitura)", async () => {
+    await page.goto(`${BASE}/app/mapa-astral`);
+    if (await page.locator('button:has-text("Ler o meu mapa")').count()) await clickAndWait("Ler o meu mapa", "text=Escrever uma nova leitura", 90000);
+    else await page.waitForSelector("text=Escrever uma nova leitura", { timeout: 15000 });
+    await shot("mapa-astral");
+  });
+  await step("revolução solar", async () => {
+    await page.goto(`${BASE}/app/revolucao-solar`);
+    if (await page.locator('button:has-text("Calcular minha Revolução Solar")').count()) await clickAndWait("Calcular minha Revolução Solar", "text=trimestre", 90000);
+    else await page.waitForSelector("text=trimestre", { timeout: 15000 });
+    await shot("revolucao-solar");
+  });
+  await step("carta do dia", async () => { await page.goto(`${BASE}/app/tarot`); await clickAndWait("Revelar minha carta do dia", "text=Carta do dia", 60000).catch(() => {}); await shot("carta-do-dia"); });
+  await step("tarot 3 cartas", async () => { await page.goto(`${BASE}/app/tarot`); await page.click('button:has-text("cartas")'); await page.waitForURL(/r=/, { timeout: 90000 }); await shot("tarot-3"); });
+  await step("compatibilidade", async () => { await page.goto(`${BASE}/app/compatibilidade?a=touro&b=escorpiao`); await page.click('button:has-text("leitura")'); await page.waitForURL(/r=/, { timeout: 90000 }); await shot("compat"); });
+  await step("numerologia", async () => { await page.goto(`${BASE}/app/numerologia?nome=Maria%20da%20Silva&data=1990-05-15`); await page.click('main button:has-text("leitura")'); await page.waitForURL(/r=/, { timeout: 90000 }); await shot("numerologia"); });
+  await step("admin: conteúdo do dia", async () => { await page.goto(`${BASE}/app/conteudo`); await shot("admin-conteudo"); });
+}
+
+if (which === "amor") {
+  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  await pool.query('DELETE FROM "RateLimit"');
+  const email = `amor+${Date.now()}@oniria.test`;
+  const payOnCheckout = async (label) => {
+    await page.waitForURL((u) => u.port === "4020" || u.searchParams.has("status"), { timeout: 30000 });
+    if (page.url().includes(":4020/checkout/")) { await shot(`checkout-${label}`); await page.click("button.pay"); }
+    await page.waitForURL((u) => u.port === "3000" && u.searchParams.has("status"), { timeout: 30000 });
+  };
+  await step("cadastro grátis", async () => {
+    await page.goto(`${BASE}/cadastro`); await page.fill("input[name=name]", "Teste Amor"); await page.fill("input[name=email]", email);
+    await page.fill("input[name=password]", "senha1234"); await page.check("input[name=terms]"); await page.click("form button[type=submit]");
+    await page.waitForURL(/\/app\/perfil/, { timeout: 30000 });
+    await pool.query('UPDATE "User" SET "birthDate"=\'1992-05-14\', "birthTime"=\'08:30\', "birthPlace"=\'São Paulo\', "birthLat"=-23.55, "birthLon"=-46.63, "birthTz"=\'America/Sao_Paulo\' WHERE email=$1', [email]);
+  });
+  await step("tarot do amor: escolher pergunta", async () => { await page.goto(`${BASE}/app/tarot-do-amor`); await page.fill("input[name=name]", "Rafa"); await shot("amor-escolha"); });
+  await step("tarot do amor: 1ª carta grátis", async () => {
+    await page.click('button:has-text("Tirar as três cartas")'); await page.waitForURL(/r=/, { timeout: 30000 }); await page.waitForTimeout(1500); await shot("amor-primeira-carta");
+  });
+  await step("tarot do amor: comprar e revelar", async () => {
+    await page.locator('button:has-text("Desbloquear")').first().click();
+    await payOnCheckout("amor");
+    await page.click("text=Continuar de onde parei");
+    await page.waitForSelector('button:has-text("Revelar as outras duas cartas")', { timeout: 15000 });
+    await clickAndWait("Revelar as outras duas cartas", "text=Conselho:", 60000);
+    await page.waitForTimeout(1800); await shot("amor-leitura");
+  });
+  await step("seu ano: prévia calculada + paywall", async () => { await page.goto(`${BASE}/app/seu-ano`); await shot("ano-previa"); });
+  await step("seu ano: comprar e ler", async () => {
+    await page.locator('button:has-text("Desbloquear")').first().click();
+    await payOnCheckout("ano");
+    await page.goto(`${BASE}/app/seu-ano`);
+    await clickAndWait("Ler o meu", "text=mês a mês", 90000);
+    await shot("ano-leitura");
+  });
+  await pool.end();
+}
+
+if (which === "compra") {
+  { const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL }); await pool.query('DELETE FROM "RateLimit"'); await pool.end(); }
+  const email = `comprador+${Date.now()}@oniria.test`;
+  await step("cadastro grátis", async () => {
+    await page.goto(`${BASE}/cadastro`); await page.fill("input[name=name]", "Comprador Teste"); await page.fill("input[name=email]", email);
+    await page.fill("input[name=password]", "senha1234"); await page.check("input[name=terms]"); await page.click("form button[type=submit]");
+    await page.waitForURL(/\/app\/perfil/, { timeout: 30000 });
+  });
+  await step("paywall do mapa astral", async () => { await page.goto(`${BASE}/app/mapa-astral`); await shot("paywall-mapa"); });
+  await step("página de consultas avulsas", async () => { await page.goto(`${BASE}/app/consultas`); await shot("consultas"); });
+  // Com FAKE_CHECKOUT_PAGE=1 (dev.sh) o Stripe falso mostra uma página de checkout em :4020 antes de aprovar.
+  const payOnCheckout = async (label) => {
+    // espera sair da página atual: ou para o checkout simulado (:4020) ou direto para o retorno (?status=...)
+    await page.waitForURL((u) => u.port === "4020" || u.searchParams.has("status"), { timeout: 30000 });
+    if (page.url().includes(":4020/checkout/")) { await shot(`checkout-${label}`); await page.click("button.pay"); }
+    await page.waitForURL((u) => u.port === "3000" && u.searchParams.has("status"), { timeout: 30000 });
+  };
+  await step("comprar avulsa (Stripe falso)", async () => {
+    await page.goto(`${BASE}/app/consultas`);
+    await page.locator('button:has-text("Comprar")').first().click();
+    await payOnCheckout("avulsa");
+    await page.waitForSelector("text=Pagamento confirmado", { timeout: 15000 });
+    await shot("apos-compra-avulsa");
+  });
+  await step("página de assinatura", async () => { await page.goto(`${BASE}/app/assinatura`); await shot("assinatura"); });
+  await step("assinar Místico com teste grátis (Stripe falso)", async () => {
+    await page.goto(`${BASE}/precos`);
+    await page.locator('form button:has-text("grátis")').first().click();
+    await payOnCheckout("assinatura");
+    await page.waitForTimeout(1500); // webhook chega em paralelo ao redirecionamento
+    await page.reload();
+    await page.waitForSelector("text=Místico", { timeout: 15000 });
+    await shot("apos-assinar");
+  });
+  await step("painel depois da compra", async () => { await page.goto(`${BASE}/app`); await shot("painel-depois"); });
+}
+
+await browser.close();
+console.log(problems.length ? "\nPROBLEMAS:\n- " + problems.join("\n- ") : "\nsem erros de JS / HTTP 5xx");

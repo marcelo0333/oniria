@@ -13,7 +13,7 @@ export function TarotThreeForm() {
   return (
     <div className="space-y-3">
       <Textarea label="Sua pergunta ou tema (opcional)" name="question" maxLength={300} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Ex.: o que preciso saber sobre minha carreira neste momento?" className="min-h-20" />
-      <ActionButton action={() => threeCardTarotAction(question)} pendingText="Embaralhando e interpretando…" onDone={(id) => router.push(`/app/tarot?r=${id}`)}>🔮 Tirar 3 cartas</ActionButton>
+      <ActionButton action={() => threeCardTarotAction(question)} pendingText="Embaralhando e interpretando…" onDone={(id) => router.push(`/app/tarot?r=${id}`)}>Tirar três cartas</ActionButton>
     </div>
   );
 }
@@ -42,7 +42,7 @@ export function NumerologyReadingButton({ name, date }: { name: string; date: st
 export function UnlockDreamButton({ dreamId }: { dreamId: string }) {
   return (
     <ActionButton action={() => unlockDreamAction(dreamId)} pendingText="Os astros leem o seu sonho…">
-      🔮 Interpretar este sonho
+      Interpretar este sonho
     </ActionButton>
   );
 }

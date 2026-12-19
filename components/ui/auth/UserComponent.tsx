@@ -29,7 +29,7 @@ export default function UserComponent({ user }: Props) {
       {open && (
         <div role="menu" className="absolute right-0 mt-2 w-64 rounded-xl border border-white/10 bg-zinc-950/95 shadow-xl backdrop-blur z-50">
           <div className="p-4 text-sm">
-            <p className="font-semibold text-zinc-100 truncate">{user.name}</p>
+            <p className="font-display text-zinc-100 truncate">{user.name}</p>
             <p className="text-xs text-zinc-500 truncate">{user.email}</p>
           </div>
           <div className="border-t border-white/10 p-2 flex flex-col text-sm">

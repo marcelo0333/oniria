@@ -54,7 +54,7 @@ if (appUrl.startsWith("https://")) {
     console.log("✔ Portal do cliente configurado");
   } catch (e) { console.warn("! Portal não configurado automaticamente:", e.message); }
 
-  const EVENTS = ["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "checkout.session.expired", "charge.refunded", "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted"];
+  const EVENTS = ["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "checkout.session.expired", "charge.refunded", "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted", "invoice.paid"];
   const endpoints = await stripe.webhookEndpoints.list({ limit: 100 });
   const url = `${appUrl}/api/stripe/webhook`;
   const existing = endpoints.data.find((w) => w.url === url);

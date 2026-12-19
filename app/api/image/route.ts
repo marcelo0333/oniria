@@ -4,6 +4,8 @@ import { env } from "@/lib/env";
 import { IMAGE_SUFFIX_ABSTRACT, IMAGE_SUFFIX_SCENE } from "@/lib/prompts";
 import { rateLimit } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
+import { recordAiCall } from "@/lib/ai-usage";
+import { getSession } from "@/lib/session";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -27,16 +29,22 @@ export async function GET(req: Request) {
   // POLLINATIONS_BASE_URL só é usado em testes (servidor falso); em produção fica vazio.
   const base = process.env.POLLINATIONS_BASE_URL || "https://gen.pollinations.ai";
   const upstream = `${base}/image/${encodeURIComponent(params.prompt + suffix)}?${query}`;
+  const started = Date.now();
+  const track = { feature: "image" as const, userId: (await getSession().catch(() => null))?.userId ?? null };
   try {
     const res = await fetch(upstream, { headers: key ? { Authorization: `Bearer ${key}` } : {}, signal: AbortSignal.timeout(55_000) });
     if (!res.ok) throw new Error(`upstream ${res.status}`);
-    return new NextResponse(await res.arrayBuffer(), {
+    const body = await res.arrayBuffer();
+    // só chega aqui quando a imagem não estava no cache da CDN: cada chamada é uma geração no provedor
+    await recordAiCall(track, { provider: "pollinations", model: "flux", images: 1, durationMs: Date.now() - started, ok: true });
+    return new NextResponse(body, {
       headers: {
         "Content-Type": res.headers.get("content-type") ?? "image/jpeg",
         "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
       },
     });
   } catch (error) {
+    await recordAiCall(track, { provider: "pollinations", model: "flux", durationMs: Date.now() - started, ok: false });
     logger.warn("Falha ao gerar imagem", { error: error instanceof Error ? error.message : String(error) });
     return NextResponse.json({ error: "Imagem indisponível" }, { status: 502, headers: { "Cache-Control": "no-store" } });
   }

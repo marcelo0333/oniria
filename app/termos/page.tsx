@@ -34,7 +34,7 @@ export default function Page() {
             <li>Há um plano gratuito de degustação (com recursos limitados e uma interpretação de sonho de boas-vindas) e o plano pago Místico, em assinatura mensal ou anual.</li>
             <li><strong>Teste grátis:</strong> quando oferecido, o teste do plano Místico exige cartão e vale uma vez por pessoa. Se você não cancelar antes do fim do teste, a assinatura começa e é cobrada automaticamente. Durante o teste os limites de uso são reduzidos.</li>
             <li>Os pagamentos são processados pela Stripe. Não armazenamos dados completos de cartão.</li>
-            <li>A assinatura <strong>renova automaticamente</strong> ao fim de cada período até ser cancelada. Você pode cancelar a qualquer momento em <em>Assinatura → Gerenciar</em>; o acesso continua até o fim do período já pago.</li>
+            <li>A assinatura <strong>renova automaticamente</strong> ao fim de cada período até ser cancelada. Você pode cancelar a qualquer momento em <em>Assinatura › Gerenciar</em>; o acesso continua até o fim do período já pago.</li>
             <li>Limites mensais de uso do plano Místico (interpretações, leituras etc.) renovam no primeiro dia de cada mês. Os benefícios do plano gratuito não renovam.</li>
             <li>O atendimento é feito por e-mail, em até 3 dias úteis. Assinatura, cancelamento, exportação e exclusão de dados são feitos diretamente no aplicativo.</li>
             <li>Preços podem ser reajustados mediante aviso prévio; o reajuste não afeta o período já pago.</li>
@@ -57,8 +57,8 @@ export default function Page() {
           <h2>5. Arrependimento e reembolso</h2>
           <p>Em contratações online, você pode desistir em até <strong>7 dias</strong> corridos (art. 49 do Código de Defesa do Consumidor), com reembolso integral, <strong>diretamente no aplicativo</strong>:</p>
           <ul>
-            <li><strong>Assinatura:</strong> em <em>Assinatura → Cancelar e receber reembolso</em>, em até 7 dias após a 1ª cobrança (uma vez por pessoa). A assinatura é encerrada na hora.</li>
-            <li><strong>Consultas avulsas:</strong> em <em>Minhas consultas → Pedir reembolso</em>, em até 7 dias após a compra, enquanto a consulta não tiver sido utilizada.</li>
+            <li><strong>Assinatura:</strong> em <em>Assinatura › Cancelar e receber reembolso</em>, em até 7 dias após a 1ª cobrança (uma vez por pessoa). A assinatura é encerrada na hora.</li>
+            <li><strong>Consultas avulsas:</strong> em <em>Minhas consultas › Pedir reembolso</em>, em até 7 dias após a compra, enquanto a consulta não tiver sido utilizada.</li>
           </ul>
           <p>Se não conseguir pelo aplicativo, escreva para <a href={`mailto:${env.supportEmail()}`}>{env.supportEmail()}</a>. Para consultas avulsas, o reembolso em 7 dias se aplica aos créditos ainda <strong>não utilizados</strong>, já que o conteúdo digital é entregue imediatamente ao ser usado (ao reembolsar, os créditos restantes são removidos). Após esse prazo, o cancelamento interrompe renovações futuras, sem reembolso proporcional do período em curso, salvo obrigação legal.</p>
 

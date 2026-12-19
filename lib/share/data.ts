@@ -8,26 +8,33 @@ import { NUMBER_MEANING } from "@/lib/mystic/numerology";
 import { getHoroscope } from "@/lib/services/horoscope";
 import { userChart, type NumerologyOutput, type TarotOutput } from "@/lib/services/readings";
 import type { SolarReturnOutput } from "@/lib/services/solar-return";
+import type { YearForecastOutput } from "@/lib/services/year-forecast";
+import type { LoveTarotInput, LoveTarotOutput } from "@/lib/services/love-tarot";
+import { LOVE_SPREAD_BY_SLUG } from "@/lib/mystic/love-tarot";
+import { MONTHS_LONG } from "@/lib/mystic/transits";
 import { formatDateBR, todayBR } from "@/lib/dates";
 import { signedImageUrl } from "@/lib/image-url";
 import { env } from "@/lib/env";
 import { displayHost, ensureReferralCode, shareLink } from "@/lib/referrals";
 import { clip, type CardData } from "./card";
 
-export const SHARE_KINDS = ["dream", "big3", "tarot", "compat", "solar", "numerology", "horoscope", "symbol"] as const;
+export const SHARE_KINDS = ["dream", "big3", "tarot", "compat", "solar", "numerology", "horoscope", "symbol", "year", "love"] as const;
 export type ShareKind = (typeof SHARE_KINDS)[number];
 
 export type ShareCard = { card: CardData; link: string; title: string; text: string; isPublic: boolean };
 
+// hora azul: [cor do horizonte, destaque]. O destaque é sempre o damasco; o horizonte varia de leve por tipo.
 const ACCENT: Record<ShareKind, [string, string]> = {
-  dream: ["#3b1d7a", "#c4b5fd"],
-  big3: ["#1e3a8a", "#93c5fd"],
-  tarot: ["#4a044e", "#f0abfc"],
-  compat: ["#831843", "#f9a8d4"],
-  solar: ["#78350f", "#fcd34d"],
-  numerology: ["#134e4a", "#5eead4"],
-  horoscope: ["#312e81", "#a5b4fc"],
-  symbol: ["#3b0764", "#d8b4fe"],
+  dream: ["#3a3358", "#f0b48a"],
+  big3: ["#2f3560", "#f0b48a"],
+  tarot: ["#3d3159", "#f0b48a"],
+  compat: ["#45324f", "#f0b48a"],
+  solar: ["#4a3650", "#f0b48a"],
+  numerology: ["#2e3a5c", "#f0b48a"],
+  horoscope: ["#353660", "#f0b48a"],
+  symbol: ["#3a3358", "#f0b48a"],
+  year: ["#4a3650", "#f0b48a"],
+  love: ["#4d3150", "#f0b48a"],
 };
 
 async function dreamImageDataUri(prompt: string | null): Promise<string | null> {
@@ -55,7 +62,7 @@ export async function buildShareCard(kind: ShareKind, q: URLSearchParams, user: 
       if (!dream?.interpretation) return null;
       const symbols = [...(dream.keySymbolism ?? "").matchAll(/(?:^|[.;]\s*)([A-ZÀ-Ú][\wÀ-ú ]{1,22}):/g)].map((m) => m[1].trim()).slice(0, 3);
       return {
-        card: { ...base, kicker: dream.moonPhase ? `Meu sonho · ${dream.moonPhase}` : "Meu sonho interpretado", title: dream.title, body: clip(dream.interpretation, q.get("format") === "feed" ? 140 : 230), chips: symbols, image: opts.withImage === false ? null : await dreamImageDataUri(dream.imagePromptLiteral), cta: "Interprete o seu sonho em" },
+        card: { ...base, kicker: dream.moonPhase ? `Meu sonho, sob a ${dream.moonPhase}` : "Meu sonho interpretado", title: dream.title, body: clip(dream.interpretation, q.get("format") === "feed" ? 140 : 230), chips: symbols, image: opts.withImage === false ? null : await dreamImageDataUri(dream.imagePromptLiteral), cta: "Interprete o seu sonho em" },
         link: dream.shareToken ? shareLink(`/s/${dream.shareToken}`, code, "share:dream") : home,
         title: dream.title,
         text: `Meu sonho interpretado na Oniria: “${dream.title}”. E o seu, o que quer dizer?`,
@@ -86,8 +93,8 @@ export async function buildShareCard(kind: ShareKind, q: URLSearchParams, user: 
       const message = out.reading?.cards.find((c) => c.name === first.card.name)?.message ?? (first.reversed ? first.card.reversed : first.card.upright);
       return {
         card: multi
-          ? { ...base, kicker: "Minha tiragem de tarot", title: out.cards.map((c) => c.card.name).join(" · "), rows: out.cards.map((c) => ({ label: c.position ?? "", value: c.card.name })), body: out.reading ? clip(out.reading.advice, 200) : undefined, cta: "Tire as suas cartas em" }
-          : { ...base, kicker: `Minha carta do dia · ${formatDateBR(todayBR(), { day: "2-digit", month: "short" })}`, title: `${first.card.name}${first.reversed ? " (invertida)" : ""}`, chips: first.card.keywords, body: clip(message, 240), cta: "Tire a sua carta do dia em" },
+          ? { ...base, kicker: "Minha tiragem de tarot", title: out.cards.map((c) => c.card.name).join(", "), rows: out.cards.map((c) => ({ label: c.position ?? "", value: c.card.name })), body: out.reading ? clip(out.reading.advice, 200) : undefined, cta: "Tire as suas cartas em" }
+          : { ...base, kicker: `Minha carta do dia, ${formatDateBR(todayBR(), { day: "2-digit", month: "short" })}`, title: `${first.card.name}${first.reversed ? " (invertida)" : ""}`, chips: first.card.keywords, body: clip(message, 240), cta: "Tire a sua carta do dia em" },
         link: home,
         title: multi ? "Minha tiragem de tarot" : `Minha carta do dia: ${first.card.name}`,
         text: multi ? "Minha tiragem de 3 cartas na Oniria 🔮" : `Minha carta do dia é ${first.card.name}. Qual é a sua?`,
@@ -113,10 +120,44 @@ export async function buildShareCard(kind: ShareKind, q: URLSearchParams, user: 
       if (!r) return null;
       const out = r.output as unknown as SolarReturnOutput;
       return {
-        card: { ...base, kicker: `Meu ano astrológico · ${new Date(out.start).getUTCFullYear()}–${new Date(out.end).getUTCFullYear()}`, title: out.reading.theme, quote: clip(out.reading.advice, 170), cta: "Descubra o tema do seu ano em" },
+        card: { ...base, kicker: `Meu ano astrológico, ${new Date(out.start).getUTCFullYear()}–${new Date(out.end).getUTCFullYear()}`, title: out.reading.theme, quote: clip(out.reading.advice, 170), cta: "Descubra o tema do seu ano em" },
         link: home,
         title: out.reading.theme,
         text: `O tema do meu ano, segundo a minha Revolução Solar: “${out.reading.theme}” ☀️`,
+        isPublic: false,
+      };
+    }
+    case "year": {
+      if (!user) return null;
+      const r = await prisma.reading.findFirst({ where: { id: q.get("id") ?? "", userId: user.id, kind: "YEAR_FORECAST" } });
+      if (!r) return null;
+      const out = r.output as unknown as YearForecastOutput;
+      const months = (ns: number[]) => ns.map((n) => MONTHS_LONG[n - 1]).filter(Boolean).join(", ");
+      return {
+        card: {
+          ...base, kicker: `Meu ${out.year}, segundo o céu`, title: out.reading.theme,
+          rows: [{ label: "Palavra do ano", value: out.reading.word }, { label: "Meses do amor", value: months(out.reading.bestMonths.love) || "o ano todo" }, { label: "Meses da carreira", value: months(out.reading.bestMonths.career) || "o ano todo" }],
+          cta: `Descubra o seu ${out.year} em`,
+        },
+        link: shareLink("/seu-ano", code, "share:year"),
+        title: `Meu ${out.year}: ${out.reading.theme}`,
+        text: `O meu ${out.year} vai ser “${out.reading.theme}”. Palavra do ano: ${out.reading.word} ✨ Descubra o seu:`,
+        isPublic: false,
+      };
+    }
+    case "love": {
+      if (!user) return null;
+      const r = await prisma.reading.findFirst({ where: { id: q.get("id") ?? "", userId: user.id, kind: "LOVE_TAROT" } });
+      if (!r) return null;
+      const out = r.output as unknown as LoveTarotOutput;
+      if (!out.reading) return null;
+      const question = LOVE_SPREAD_BY_SLUG[(r.input as unknown as LoveTarotInput).spread]?.question ?? "Perguntei às cartas";
+      return {
+        // sem o nome da outra pessoa: ela não consentiu em aparecer num post
+        card: { ...base, kicker: `Perguntei às cartas: ${question}`, title: out.reading.verdict, rows: out.cards.map((c) => ({ label: c.position ?? "", value: c.card.name })), body: clip(out.reading.advice, 200), cta: "Pergunte às cartas em" },
+        link: shareLink("/tarot-do-amor", code, "share:love"),
+        title: `${question} ${out.reading.verdict}`,
+        text: `Perguntei ao tarot do amor: “${question}” e as cartas responderam: ${out.reading.verdict} 💌`,
         isPublic: false,
       };
     }
@@ -140,7 +181,7 @@ export async function buildShareCard(kind: ShareKind, q: URLSearchParams, user: 
       const date = todayBR();
       const h = await getHoroscope(sign.slug, date);
       return {
-        card: { ...base, kicker: `Horóscopo · ${formatDateBR(date, { day: "2-digit", month: "long" })}`, title: sign.name, body: clip(h.general, 240), quote: clip(h.mantra, 90), chips: [sign.element, ...(h.luckyColor ? [`Cor: ${h.luckyColor}`] : [])], cta: "Veja o seu signo em" },
+        card: { ...base, kicker: `Horóscopo de ${formatDateBR(date, { day: "2-digit", month: "long" })}`, title: sign.name, body: clip(h.general, 240), quote: clip(h.mantra, 90), chips: [sign.element, ...(h.luckyColor ? [`Cor: ${h.luckyColor}`] : [])], cta: "Veja o seu signo em" },
         link: shareLink(`/signos/${sign.slug}`, code, "share:horoscope"),
         title: `Horóscopo de ${sign.name} hoje`,
         text: `Horóscopo de ${sign.name} para hoje ✨`,

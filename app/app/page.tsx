@@ -12,16 +12,33 @@ import UpgradeBanner from "@/components/sections/UpgradeBanner";
 import ShareButton from "@/components/share/ShareButton";
 import { Lock } from "lucide-react";
 import type { TarotOutput } from "@/lib/services/readings";
-import MoonCard from "@/components/mystic/MoonCard";
+import MoonPhaseArt from "@/components/mystic/MoonPhaseArt";
+import { moonMood } from "@/components/mystic/moon-mood";
 import HoroscopeCard from "@/components/mystic/HoroscopeCard";
 import TarotView from "@/components/mystic/TarotView";
+import { TarotBack } from "@/components/mystic/TarotCard";
 import UsageMeter from "@/components/app/UsageMeter";
 import ActionButton from "@/components/app/ActionButton";
-import Card, { SectionTitle } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import { dailyTarotAction } from "@/actions/readings";
 
 export const metadata: Metadata = { title: "Meu painel" };
+
+function greeting(now: Date) {
+  const h = Number(new Intl.DateTimeFormat("pt-BR", { hour: "numeric", hourCycle: "h23", timeZone: "America/Sao_Paulo" }).format(now));
+  return h < 5 ? "Boa madrugada" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+}
+
+const Section = ({ title, aside, children }: { title: string; aside?: React.ReactNode; children: React.ReactNode }) => (
+  <section className="pt-10">
+    <hr className="horizon-rule mb-8" />
+    <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
+      <h2 className="text-3xl">{title}</h2>
+      {aside}
+    </div>
+    {children}
+  </section>
+);
 
 export default async function Dashboard() {
   const user = await requireUser();
@@ -31,96 +48,101 @@ export default async function Dashboard() {
     sign ? getHoroscope(sign.slug, date) : null,
     prisma.reading.findFirst({ where: { userId: user.id, kind: "TAROT_DAILY", input: { path: ["date"], equals: date } } }),
     usageSummary(user),
-    prisma.dream.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 3, select: { id: true, title: true, createdAt: true, moonPhase: true, interpretation: true } }),
+    prisma.dream.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 4, select: { id: true, title: true, createdAt: true, moonPhase: true, interpretation: true } }),
   ]);
-  const moon = moonInfo(new Date());
+  const now = new Date();
+  const moon = moonInfo(now);
   const plan = effectivePlan(user);
   const paid = isPaid(user);
   const dreamUsage = usage.find((u) => u.kind === "DREAM")!;
   const lockedDreams = recent.filter((d) => !d.interpretation).length;
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm text-zinc-500">{formatDateBR(new Date(), { dateStyle: "full" })}</p>
-          <h1 className="text-3xl font-semibold">Olá, {user.name.split(" ")[0]} ✨</h1>
+    <div>
+      <header className="flex flex-col-reverse items-start gap-8 pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="max-w-xl">
+          <p className="text-zinc-400 first-letter:uppercase">{formatDateBR(now, { dateStyle: "full" })}</p>
+          <h1 className="mt-2 text-5xl sm:text-6xl">{greeting(now)}, {user.name.split(" ")[0]}.</h1>
+          <p className="mt-4 text-lg text-zinc-300">{moon.phaseName} em {moon.signName}. {moonMood(moon.phaseName)}.</p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <ButtonLink href="/app/sonhos/novo" size="lg">Contar um sonho</ButtonLink>
+            <Link href="/app/tarot" className="text-zinc-200 underline decoration-zinc-500 underline-offset-4 hover:decoration-apricot">Tirar cartas de tarot</Link>
+          </div>
         </div>
-        <ButtonLink href="/app/sonhos/novo" size="lg">🌙 Registrar um sonho</ButtonLink>
+        <MoonPhaseArt phaseAngle={moon.phaseAngle} size={176} className="self-center sm:self-auto" />
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <MoonCard moon={moon} />
-        {paid ? (
-          <Card>
-            <SectionTitle sub={isTrialing(user) ? "Teste grátis · limites ampliam após a 1ª cobrança" : `Plano ${PLANS[plan].name} · renova todo mês`}>Seu uso este mês</SectionTitle>
-            <div className="space-y-3">{usage.filter((u) => u.limit > 0).slice(0, 3).map((u) => <UsageMeter key={u.kind} label={u.label} used={u.used} limit={u.limit} credits={u.credits} period={u.period} />)}</div>
-          </Card>
-        ) : (
-          <Card>
-            <SectionTitle sub="Plano Grátis">Sua conta</SectionTitle>
-            <ul className="space-y-2 text-sm">
-              <li className="flex justify-between"><span className="text-zinc-300">Interpretações disponíveis</span><span className={dreamUsage.available > 0 ? "text-emerald-300" : "text-amber-300"}>{dreamUsage.available}</span></li>
-              {lockedDreams > 0 && <li className="flex justify-between"><span className="text-zinc-300">Sonhos aguardando interpretação</span><span className="text-purple-200">🔒 {lockedDreams}</span></li>}
-              <li className="flex justify-between"><span className="text-zinc-300">Leitura do mapa astral</span><span className="text-zinc-500">🔒 Místico</span></li>
-              <li className="flex justify-between"><span className="text-zinc-300">Carta do dia personalizada</span><span className="text-zinc-500">🔒 Místico</span></li>
-            </ul>
-          </Card>
-        )}
+      {!paid && <div className="mt-8"><UpgradeBanner user={user} headline={lockedDreams > 0 ? `Você tem ${lockedDreams} sonho(s) esperando interpretação` : undefined} /></div>}
+
+      <div className="grid gap-x-12 xl:grid-cols-[1fr_17rem]">
+        <Section title="Seu dia" aside={sign && horoscope ? <ShareButton kind="horoscope" params={{ sign: sign.slug }} user={user} label="Postar meu horóscopo" /> : undefined}>
+          {sign && horoscope ? (
+            <HoroscopeCard sign={sign} content={horoscope} title={sign.name} />
+          ) : (
+            <p className="text-zinc-300">Informe sua data de nascimento para receber o horóscopo do seu signo todos os dias. <Link href="/app/perfil" className="text-apricot underline underline-offset-4">Completar perfil</Link></p>
+          )}
+        </Section>
+
+        <aside className="space-y-10 pt-10 xl:pt-[6.5rem]">
+          <div>
+            <h2 className="mb-1 text-xl">{paid ? "Este mês" : "Sua conta"}</h2>
+            <p className="mb-4 text-sm text-zinc-400">{paid ? (isTrialing(user) ? "Teste grátis. Os limites aumentam após a primeira cobrança." : `Plano ${PLANS[plan].name}, renova todo mês.`) : "Plano Grátis"}</p>
+            {paid ? (
+              <div className="space-y-4">{usage.filter((u) => u.limit > 0).slice(0, 3).map((u) => <UsageMeter key={u.kind} label={u.label} used={u.used} limit={u.limit} credits={u.credits} period={u.period} />)}</div>
+            ) : (
+              <ul className="space-y-2 text-sm text-zinc-300">
+                <li>{dreamUsage.available > 0 ? `${dreamUsage.available} interpretação(ões) disponível(is)` : "Nenhuma interpretação disponível"}</li>
+                {lockedDreams > 0 && <li>{lockedDreams} sonho(s) aguardando interpretação</li>}
+                <li className="text-zinc-400">Mapa astral e carta do dia personalizada fazem parte do plano Místico.</li>
+              </ul>
+            )}
+          </div>
+          <div>
+            <h2 className="mb-1 text-xl">Revolução Solar</h2>
+            <p className="text-sm leading-relaxed text-zinc-300">O que o céu reserva para você até o próximo aniversário.</p>
+            <Link href="/app/revolucao-solar" className="mt-2 inline-block text-sm text-apricot underline underline-offset-4">Ver minha Revolução Solar</Link>
+          </div>
+        </aside>
       </div>
 
-      {!paid && <UpgradeBanner user={user} headline={lockedDreams > 0 ? `Você tem ${lockedDreams} sonho(s) esperando para serem interpretados` : undefined} />}
-
-      <Link href="/app/revolucao-solar" className="block rounded-2xl border border-amber-300/30 bg-linear-to-r from-amber-500/10 via-pink-500/10 to-purple-500/10 p-5 transition hover:border-amber-300/60">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-xs uppercase tracking-widest text-amber-300">Novo · consulta exclusiva</p>
-            <p className="text-lg font-semibold text-zinc-50">☀️ Revolução Solar: o que os astros reservam para o seu ano</p>
-          </div>
-          <span className="text-sm text-amber-200">Ver minha Revolução →</span>
-        </div>
-      </Link>
-
-      {sign && horoscope ? (
-        <div className="space-y-3">
-          <HoroscopeCard sign={sign} content={horoscope} title={`Seu horóscopo de hoje · ${sign.name}`} />
-          <div className="flex justify-end"><ShareButton kind="horoscope" params={{ sign: sign.slug }} user={user} label="Postar meu horóscopo" /></div>
-        </div>
-      ) : (
-        <Card className="text-center">
-          <p className="mb-3 text-zinc-300">Informe sua data de nascimento para receber o horóscopo do seu signo todos os dias.</p>
-          <ButtonLink href="/app/perfil" variant="outline">Completar perfil</ButtonLink>
-        </Card>
-      )}
-
-      <section>
-        <SectionTitle sub="Uma carta, uma mensagem para o seu dia.">Carta do dia</SectionTitle>
-        {daily && <div className="mb-3 flex justify-end"><ShareButton kind="tarot" params={{ id: daily.id }} user={user} label="Postar minha carta" /></div>}
+      <Section title="Carta do dia" aside={daily ? <ShareButton kind="tarot" params={{ id: daily.id }} user={user} label="Postar minha carta" /> : undefined}>
         {daily ? (
           <TarotView
             output={daily.output as unknown as TarotOutput}
-            lockedNote={!paid && <Link href="/precos" className="mx-auto flex max-w-md items-center justify-center gap-2 rounded-xl border border-purple-400/30 bg-purple-500/10 px-4 py-3 text-sm text-purple-100 hover:bg-purple-500/20"><Lock className="h-4 w-4" /> A mensagem personalizada desta carta para você é exclusiva do plano Místico</Link>}
+            lockedNote={!paid && <Link href="/precos" className="inline-flex items-center gap-2 text-sm text-apricot underline underline-offset-4"><Lock className="h-4 w-4" aria-hidden /> A mensagem personalizada desta carta faz parte do plano Místico</Link>}
           />
-        ) : <ActionButton action={dailyTarotAction} pendingText="Embaralhando…">🃏 Revelar minha carta do dia</ActionButton>}
-      </section>
-
-      <section>
-        <SectionTitle>Sonhos recentes</SectionTitle>
-        {recent.length === 0 ? (
-          <Card className="text-center text-zinc-400">Seu diário está vazio. Que tal registrar o sonho de ontem à noite?</Card>
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-3">
+          <div className="flex flex-col items-center gap-8 sm:flex-row">
+            <div className="relative h-44 w-28 shrink-0">
+              {[-8, 0, 8].map((r, i) => <div key={r} className="absolute inset-0" style={{ transform: `rotate(${r}deg) translateX(${(i - 1) * 10}px)` }}><TarotBack /></div>)}
+            </div>
+            <div className="max-w-md text-center sm:text-left">
+              <p className="font-display text-2xl text-zinc-50">Uma carta para hoje</p>
+              <p className="mt-1 mb-5 text-zinc-400">Pense numa intenção e vire a carta. Ela fica a mesma o dia inteiro.</p>
+              <ActionButton action={dailyTarotAction} pendingText="Embaralhando…">Virar a carta do dia</ActionButton>
+            </div>
+          </div>
+        )}
+      </Section>
+
+      <Section title="Últimos sonhos" aside={recent.length > 0 ? <Link href="/app/sonhos" className="text-sm text-zinc-300 underline underline-offset-4 hover:text-zinc-50">Ver o diário</Link> : undefined}>
+        {recent.length === 0 ? (
+          <p className="text-zinc-300">Seu diário está vazio. <Link href="/app/sonhos/novo" className="text-apricot underline underline-offset-4">Conte o sonho de ontem à noite</Link> enquanto ainda lembra.</p>
+        ) : (
+          <ul className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
             {recent.map((d) => (
               <li key={d.id}>
-                <Link href={`/app/sonhos/${d.id}`} className="block h-full rounded-xl border border-white/10 bg-white/5 p-4 transition hover:border-purple-400/40">
-                  <p className="font-semibold text-zinc-100">{!d.interpretation && "🔒 "}{d.title}</p>
-                  <p className="mt-1 text-xs text-zinc-500">{formatDateBR(d.createdAt, { dateStyle: "medium" })}{d.moonPhase ? ` · ${d.moonPhase}` : ""}</p>
+                <Link href={`/app/sonhos/${d.id}`} className="group flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4">
+                  <span className="flex items-center gap-2 font-display text-xl text-zinc-50 group-hover:text-apricot">
+                    {!d.interpretation && <Lock className="h-4 w-4 text-zinc-400" aria-label="Aguardando interpretação" />}{d.title}
+                  </span>
+                  <span className="text-sm text-zinc-400">{formatDateBR(d.createdAt, { dateStyle: "long" })}{d.moonPhase ? `, ${d.moonPhase}` : ""}</span>
                 </Link>
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </Section>
     </div>
   );
 }

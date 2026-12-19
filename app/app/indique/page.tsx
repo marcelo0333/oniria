@@ -17,19 +17,19 @@ export default async function Page() {
   ]);
   const link = shareLink("/", code, "share:invite");
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="max-w-2xl space-y-6">
       <header>
-        <h1 className="text-3xl font-semibold">Indique e ganhe 🎁</h1>
+        <h1 className="text-5xl">Indique e ganhe 🎁</h1>
         <p className="mt-1 text-zinc-400">Cada pessoa que chegar pelo seu link e virar assinante (ou comprar uma consulta) te dá <strong className="text-zinc-100">{REFERRAL_REWARD.credits} interpretações de sonho</strong> grátis.</p>
       </header>
       <Card className="space-y-4">
         <SectionTitle sub="Todas as imagens que você posta pela Oniria já levam o seu link">Seu link</SectionTitle>
-        <CopyLink link={link} text="Conheci um app que interpreta sonhos com a Lua e o mapa astral ✨ Teu primeiro sonho é grátis:" />
+        <CopyLink link={link} text="Conheci um app que interpreta sonhos com a Lua e o mapa astral Teu primeiro sonho é grátis:" />
       </Card>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="text-center"><p className="gradient-text text-4xl font-bold">{shares}</p><p className="text-sm text-zinc-400">imagens compartilhadas</p></Card>
-        <Card className="text-center"><p className="gradient-text text-4xl font-bold">{signups}</p><p className="text-sm text-zinc-400">cadastros pelo seu link</p></Card>
-        <Card className="text-center"><p className="gradient-text text-4xl font-bold">{rewarded * REFERRAL_REWARD.credits}</p><p className="text-sm text-zinc-400">interpretações ganhas</p></Card>
+        <Card className="text-center"><p className="font-display text-5xl text-apricot">{shares}</p><p className="text-sm text-zinc-400">imagens compartilhadas</p></Card>
+        <Card className="text-center"><p className="font-display text-5xl text-apricot">{signups}</p><p className="text-sm text-zinc-400">cadastros pelo seu link</p></Card>
+        <Card className="text-center"><p className="font-display text-5xl text-apricot">{rewarded * REFERRAL_REWARD.credits}</p><p className="text-sm text-zinc-400">interpretações ganhas</p></Card>
       </div>
       <Card>
         <SectionTitle>Como funciona</SectionTitle>

@@ -24,7 +24,7 @@ export default function RefundButton(props: Props) {
           if (!confirm(props.confirmText)) return;
           start(async () => {
             const res = props.kind === "purchase" ? await refundPurchaseAction(props.purchaseId) : await refundGuaranteeAction();
-            setMsg(res.ok ? { ok: true, text: "Reembolso solicitado ✔ O valor volta pelo mesmo meio de pagamento (Pix: na hora; cartão: até 2 faturas)." } : { ok: false, text: res.error });
+            setMsg(res.ok ? { ok: true, text: "Reembolso solicitado. O valor volta pelo mesmo meio de pagamento (Pix: na hora; cartão: até 2 faturas)." } : { ok: false, text: res.error });
             if (res.ok) router.replace(`${pathname}?reembolso=${props.kind}`); // aviso persistente na página
           });
         }}

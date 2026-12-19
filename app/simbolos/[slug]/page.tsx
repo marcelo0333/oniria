@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteShell, { PageContainer } from "@/components/layout/SiteShell";
-import Card from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import { DREAM_SYMBOLS, SYMBOL_BY_SLUG } from "@/lib/mystic/symbols";
 import { appUrl } from "@/lib/site";
@@ -35,21 +34,22 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     <SiteShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <PageContainer narrow>
-        <nav className="mb-4 text-sm"><Link href="/simbolos" className="text-zinc-500 hover:text-zinc-300">← Significado dos sonhos</Link></nav>
-        <h1 className="text-4xl font-semibold sm:text-5xl">{s.title}</h1>
-        <p className="mt-3 text-lg text-zinc-300">{s.summary}</p>
-        <div className="mt-4"><ShareButton kind="symbol" params={{ slug: s.slug }} user={await getCurrentUser()} label="Compartilhar" /></div>
-        <div className="mt-8 space-y-6">
-          <Card><h2 className="mb-3 text-xl font-semibold">O que pode significar</h2><ul className="list-disc space-y-2 pl-5 text-zinc-300">{s.meanings.map((m) => <li key={m}>{m}</li>)}</ul></Card>
-          <Card><h2 className="mb-3 text-xl font-semibold">Olhar psicológico</h2><p className="leading-relaxed text-zinc-300">{s.psychological}</p></Card>
-          <Card><h2 className="mb-3 text-xl font-semibold">Perguntas para refletir</h2><ul className="list-disc space-y-2 pl-5 text-zinc-300">{s.ask.map((q) => <li key={q}>{q}</li>)}</ul></Card>
-          <Card className="text-center">
-            <h2 className="text-2xl font-semibold">Quer a interpretação do seu sonho?</h2>
-            <p className="mx-auto mt-2 max-w-md text-zinc-400">Cada sonho é único. Conte o seu e receba uma leitura personalizada, com imagens e o clima astral da noite.</p>
-            <div className="mt-4"><ButtonLink href="/cadastro">Interpretar meu sonho grátis</ButtonLink></div>
-          </Card>
-        </div>
-        <section className="mt-10"><h2 className="mb-3 text-lg font-semibold">Veja também</h2><ul className="flex flex-wrap gap-2">{others.map((o) => <li key={o.slug}><Link href={`/simbolos/${o.slug}`} className="rounded-full border border-white/15 px-3 py-1 text-sm text-zinc-300 hover:border-purple-400/50">{o.title}</Link></li>)}</ul></section>
+        <nav className="mb-6 text-zinc-400"><Link href="/simbolos" className="underline underline-offset-4 hover:text-zinc-100">Todos os símbolos</Link></nav>
+        <h1 className="text-5xl sm:text-6xl">{s.title}</h1>
+        <p className="mt-4 text-xl leading-relaxed text-zinc-200">{s.summary}</p>
+        <div className="mt-5"><ShareButton kind="symbol" params={{ slug: s.slug }} user={await getCurrentUser()} label="Compartilhar" /></div>
+        <article className="mt-12 space-y-12">
+          <section><hr className="horizon-rule mb-8" /><h2 className="mb-4 text-3xl">O que pode significar</h2><ul className="space-y-3 text-lg leading-relaxed text-zinc-300">{s.meanings.map((m) => <li key={m}>{m}</li>)}</ul></section>
+          <section><h2 className="mb-4 text-3xl">O olhar da psicologia</h2><p className="text-lg leading-relaxed text-zinc-300">{s.psychological}</p></section>
+          <section><h2 className="mb-4 text-3xl">Para pensar</h2><ul className="space-y-2 font-display text-xl text-zinc-100">{s.ask.map((q) => <li key={q}>{q}</li>)}</ul></section>
+          <section>
+            <hr className="horizon-rule mb-8" />
+            <h2 className="text-3xl">E o seu sonho, o que quis dizer?</h2>
+            <p className="mt-2 max-w-lg text-zinc-300">Cada sonho é único. Conte o seu e receba uma leitura feita para ele, com imagens e a Lua daquela noite.</p>
+            <div className="mt-6"><ButtonLink href="/cadastro">Contar meu sonho</ButtonLink></div>
+          </section>
+        </article>
+        <section className="mt-14"><h2 className="mb-3 text-xl">Veja também</h2><p className="leading-loose text-zinc-300">{others.map((o, i) => <span key={o.slug}>{i > 0 && ", "}<Link href={`/simbolos/${o.slug}`} className="underline decoration-zinc-600 underline-offset-4 hover:text-zinc-50 hover:decoration-apricot">{o.title}</Link></span>)}</p></section>
         <p className="mt-8 text-xs text-zinc-500">Conteúdo para entretenimento e autoconhecimento.</p>
       </PageContainer>
     </SiteShell>

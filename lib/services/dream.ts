@@ -39,6 +39,7 @@ async function interpret(user: CurrentUser, input: DreamInput) {
   const sky = skyOfTheMoment(new Date());
   const ai = await generateJSON({
     system: dreamSystem,
+    track: { feature: "dream", userId: user.id },
     schema: DreamAISchema,
     prompt: dreamPrompt({ ...input, sky: sky.text, sunSign: getSign(user.sunSign)?.name, chartSummary: chartSummary(user) }),
   });

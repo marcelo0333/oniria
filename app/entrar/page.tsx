@@ -13,7 +13,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
   const next = safeNext(rawNext) ?? undefined;
   if (await getCurrentUser()) redirect(next ?? "/app");
   return (
-    <AuthShell title="Entrar na sua conta" subtitle="Seus sonhos e astros estão te esperando" footer={<>Ainda não tem conta? <Link href={next ? `/cadastro?next=${encodeURIComponent(next)}` : "/cadastro"} className="text-purple-300 hover:underline">Criar conta grátis</Link></>}>
+    <AuthShell title="Entrar na sua conta" subtitle="Seus sonhos e astros estão te esperando" footer={<>Ainda não tem conta? <Link href={next ? `/cadastro?next=${encodeURIComponent(next)}` : "/cadastro"} className="text-apricot hover:underline">Criar conta grátis</Link></>}>
       {reset && <p className="mb-4 rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-2.5 text-sm text-emerald-200">Senha alterada! Entre com a nova senha.</p>}
       <SignInForm next={next} />
     </AuthShell>

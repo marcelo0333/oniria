@@ -5,6 +5,7 @@ import { fulfillCheckoutSession, markSessionStatus, refundByPaymentIntent } from
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
+import { markSubscriptionRefund, recordInvoicePaid } from "@/lib/subscription-payments";
 
 export const runtime = "nodejs";
 
@@ -53,7 +54,14 @@ export async function POST(req: Request) {
       case "charge.refunded": {
         const charge = event.data.object as Stripe.Charge;
         const pi = typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id;
-        if (pi && charge.refunded) await refundByPaymentIntent(pi); // só reembolso total remove créditos
+        if (pi && charge.refunded) {
+          await refundByPaymentIntent(pi); // só reembolso total remove créditos
+          await markSubscriptionRefund(pi); // se for cobrança da assinatura, sai da receita
+        }
+        break;
+      }
+      case "invoice.paid": {
+        await recordInvoicePaid(event.data.object as Stripe.Invoice);
         break;
       }
       case "customer.subscription.created":

@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Interprete seus sonhos, descubra seu mapa astral, tarot e horóscopo diário.",
     start_url: "/app",
     display: "standalone",
-    background_color: "#05010d",
+    background_color: "#11152d",
     theme_color: "#7b5cfa",
     lang: "pt-BR",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],

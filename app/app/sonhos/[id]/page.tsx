@@ -15,7 +15,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!dream) notFound();
   const available = dream.interpretation ? false : (await usageSummary(user)).find((u) => u.kind === "DREAM")!.available > 0;
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-4xl">
       <Link href="/app/sonhos" className="mb-4 inline-block text-sm text-zinc-400 hover:text-zinc-200">← Diário de sonhos</Link>
       <DreamPage dream={dream} user={user} available={available} />
     </div>

@@ -46,20 +46,20 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   return (
     <div className="space-y-10">
       <header>
-        <h1 className="text-3xl font-semibold">Minhas consultas</h1>
+        <h1 className="text-5xl">Minhas consultas</h1>
         <p className="mt-1 text-zinc-400">Créditos de consultas avulsas: não expiram e somam com o seu plano.</p>
       </header>
 
 {reembolso && (
-        <p role="status" className="rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-3 text-emerald-200">
-          {reembolso === "guarantee" ? "Assinatura cancelada e reembolso integral solicitado ✔" : "Reembolso solicitado ✔"} O valor volta pelo mesmo meio de pagamento (Pix: em instantes; cartão: em até 2 faturas).
+        <p role="status" className="rounded-xl border border-emerald-300/25 bg-emerald-400/10 px-4 py-3 text-emerald-100">
+          {reembolso === "guarantee" ? "Assinatura cancelada e reembolso integral solicitado." : "Reembolso solicitado."} O valor volta pelo mesmo meio de pagamento (Pix: em instantes; cartão: em até 2 faturas).
         </p>
       )}
 
       {confirmation === "granted" || confirmation === "already" ? (
-        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-3 text-emerald-200">
-          <span>Pagamento confirmado! Seu crédito já está disponível ✨</span>
-          {next && <Link href={next} className="rounded-full bg-emerald-500 px-4 py-1.5 text-sm font-semibold text-black">Continuar de onde parei →</Link>}
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-300/25 bg-emerald-400/10 px-4 py-3 text-emerald-100">
+          <span>Pagamento confirmado! Seu crédito já está disponível</span>
+          {next && <Link href={next} className="rounded-full bg-emerald-500 px-4 py-1.5 text-sm font-semibold text-black">Continuar de onde parei</Link>}
         </div>
       ) : status === "success" || hasRecentPending(purchases) ? (
         <p role="status" className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-amber-100">Recebemos seu pedido. Se pagou com Pix, a confirmação chega em instantes — atualize esta página em alguns segundos.</p>
@@ -73,8 +73,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {owned.map(([kind, n]) => (
               <Card key={kind} className="flex items-center justify-between">
-                <div><p className="text-3xl font-bold gradient-text">{n}</p><p className="text-sm text-zinc-400 first-letter:uppercase">{USAGE_LABEL[kind]}</p></div>
-                <Link href={hrefFor(kind)} className="rounded-full bg-linear-to-r from-purple-500 to-indigo-500 px-4 py-2 text-sm font-semibold text-white">Usar</Link>
+                <div><p className="font-display text-4xl text-apricot">{n}</p><p className="text-sm text-zinc-400 first-letter:uppercase">{USAGE_LABEL[kind]}</p></div>
+                <Link href={hrefFor(kind)} className="rounded-full bg-apricot px-4 py-2 text-sm font-semibold text-[#1a2042]">Usar</Link>
               </Card>
             ))}
           </div>
@@ -82,7 +82,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       </section>
 
       <section>
-        <SectionTitle sub="Pix ou cartão · pagamento único">Comprar consultas</SectionTitle>
+        <SectionTitle sub="Pagamento único, no Pix ou no cartão.">Comprar consultas</SectionTitle>
         <ProductGrid user={user} />
       </section>
 

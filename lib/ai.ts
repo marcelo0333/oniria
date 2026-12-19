@@ -3,6 +3,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import type { ZodType } from "zod";
 import { env } from "./env";
 import { logger } from "./logger";
+import { recordAiCall, type AiTrack } from "./ai-usage";
 
 export class AIError extends Error {}
 
@@ -17,7 +18,7 @@ REGRAS OBRIGATÓRIAS:
 
 let client: GoogleGenerativeAI | null = null;
 
-export async function generateJSON<T>(opts: { system: string; prompt: string; schema: ZodType<T>; temperature?: number; retries?: number }): Promise<T> {
+export async function generateJSON<T>(opts: { system: string; prompt: string; schema: ZodType<T>; temperature?: number; retries?: number; track?: AiTrack }): Promise<T> {
   const key = env.geminiApiKey();
   if (!key) throw new AIError("Serviço de IA não configurado (GOOGLE_GENAI_API_KEY).");
   client ??= new GoogleGenerativeAI(key);
@@ -34,14 +35,20 @@ export async function generateJSON<T>(opts: { system: string; prompt: string; sc
   const attempts = (opts.retries ?? 2) + 1;
   let lastError: unknown;
   for (let i = 0; i < attempts; i++) {
+    const started = Date.now();
+    let usage: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number } | undefined;
     try {
       const result = await model.generateContent(opts.prompt, { timeout: 45_000 });
+      usage = result.response.usageMetadata as typeof usage;
       const raw = result.response.text().replace(/^```json|```$/g, "").trim();
       const parsed = opts.schema.safeParse(JSON.parse(raw));
       if (!parsed.success) throw new Error(`Resposta fora do formato: ${parsed.error.message.slice(0, 200)}`);
+      await recordAiCall(opts.track, { provider: "gemini", model: env.geminiModel(), inputTokens: usage?.promptTokenCount, outputTokens: (usage?.candidatesTokenCount ?? 0) + (usage?.thoughtsTokenCount ?? 0), durationMs: Date.now() - started, ok: true });
       return parsed.data;
     } catch (error) {
       lastError = error;
+      // tentativa que falhou também é cobrada pelo provedor quando houve resposta
+      await recordAiCall(opts.track, { provider: "gemini", model: env.geminiModel(), inputTokens: usage?.promptTokenCount, outputTokens: (usage?.candidatesTokenCount ?? 0) + (usage?.thoughtsTokenCount ?? 0), durationMs: Date.now() - started, ok: false });
       logger.warn("Falha na geração de IA", { attempt: i + 1, error: error instanceof Error ? error.message : String(error) });
       await new Promise((r) => setTimeout(r, 600 * (i + 1)));
     }

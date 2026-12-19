@@ -35,7 +35,7 @@ export const PLANS: Record<Plan, PlanInfo> = {
     priceMonthly: 0,
     priceYearly: 0,
     period: "lifetime",
-    limits: { DREAM: 1, ASTRAL: 0, TAROT_THREE: 0, COMPATIBILITY: 0, NUMEROLOGY: 0, SOLAR_RETURN: 0, imagesPerDream: 1, maxDreamsStored: 10, aiDailyCard: false },
+    limits: { DREAM: 1, ASTRAL: 0, TAROT_THREE: 0, COMPATIBILITY: 0, NUMEROLOGY: 0, SOLAR_RETURN: 0, YEAR_FORECAST: 0, LOVE_TAROT: 0, imagesPerDream: 1, maxDreamsStored: 10, aiDailyCard: false },
     features: ["1 interpretação de sonho de boas-vindas", "Seus Sol, Lua e Ascendente calculados", "Horóscopo do dia e fase da Lua", "Carta do dia (significado tradicional)", "Diário com até 10 sonhos"],
     locked: ["Interpretação dos próximos sonhos", "Leitura do mapa astral", "Tarot, compatibilidade e numerologia"],
   },
@@ -46,21 +46,22 @@ export const PLANS: Record<Plan, PlanInfo> = {
     priceMonthly: 29.9,
     priceYearly: 239,
     period: "month",
-    limits: { DREAM: 40, ASTRAL: 2, TAROT_THREE: 20, COMPATIBILITY: 10, NUMEROLOGY: 3, SOLAR_RETURN: 0, imagesPerDream: 2, maxDreamsStored: Infinity, aiDailyCard: true },
+    limits: { DREAM: 40, ASTRAL: 2, TAROT_THREE: 20, COMPATIBILITY: 10, NUMEROLOGY: 3, SOLAR_RETURN: 0, YEAR_FORECAST: 0, LOVE_TAROT: 10, imagesPerDream: 2, maxDreamsStored: Infinity, aiDailyCard: true },
     features: [
       "Até 40 sonhos interpretados por mês, com 2 imagens",
       "Leitura completa do mapa astral",
       "Carta do dia com mensagem personalizada",
       "Tarot de 3 cartas, compatibilidade e numerologia",
+      "10 tiragens do tarot do amor por mês",
       "Diário de sonhos ilimitado",
-      "30% de desconto nas consultas avulsas (ex.: Revolução Solar)",
+      "30% de desconto nas consultas avulsas (ex.: Seu 2027 e Revolução Solar)",
     ],
     highlight: true,
   },
 };
 
 /** Limites durante o teste grátis do plano (evita abuso de custo antes da 1ª cobrança). */
-export const TRIAL_LIMITS: Record<UsageKind, number> = { DREAM: 3, ASTRAL: 1, TAROT_THREE: 2, COMPATIBILITY: 1, NUMEROLOGY: 1, SOLAR_RETURN: 0 };
+export const TRIAL_LIMITS: Record<UsageKind, number> = { DREAM: 3, ASTRAL: 1, TAROT_THREE: 2, COMPATIBILITY: 1, NUMEROLOGY: 1, SOLAR_RETURN: 0, YEAR_FORECAST: 0, LOVE_TAROT: 1 };
 
 export const PAID_PLANS: Plan[] = ["MISTICO"];
 
@@ -74,6 +75,8 @@ export const USAGE_LABEL: Record<UsageKind, string> = {
   COMPATIBILITY: "análises de compatibilidade",
   NUMEROLOGY: "leituras de numerologia",
   SOLAR_RETURN: "revoluções solares",
+  YEAR_FORECAST: "previsões do ano",
+  LOVE_TAROT: "tiragens do tarot do amor",
 };
 
 export const USAGE_LABEL_ONE: Record<UsageKind, string> = {
@@ -83,6 +86,8 @@ export const USAGE_LABEL_ONE: Record<UsageKind, string> = {
   COMPATIBILITY: "análise de compatibilidade",
   NUMEROLOGY: "leitura de numerologia",
   SOLAR_RETURN: "revolução solar",
+  YEAR_FORECAST: "previsão do ano",
+  LOVE_TAROT: "tiragem do tarot do amor",
 };
 
 type BillingState = { plan: Plan; subscriptionStatus: string | null; currentPeriodEnd: Date | null };

@@ -5,6 +5,7 @@ import { getStripe } from "./stripe";
 import { isPaid } from "./plans";
 import type { CurrentUser } from "./auth";
 import { logger } from "./logger";
+import { markSubscriptionRefund } from "./subscription-payments";
 
 /** Prazo do direito de arrependimento (CDC, art. 49). */
 export const REFUND_WINDOW_MS = 7 * 86400e3;
@@ -81,6 +82,7 @@ export async function refundSubscriptionGuarantee(user: CurrentUser): Promise<Re
     const first = intents.data.filter((pi) => pi.status === "succeeded" && !pi.metadata?.purchaseId).sort((a, b) => a.created - b.created)[0];
     if (!first) throw new Error("Pagamento da assinatura não encontrado");
     await stripe.refunds.create({ payment_intent: first.id, reason: "requested_by_customer", metadata: { userId: user.id, type: "guarantee" } }, { idempotencyKey: `guarantee-${user.id}` });
+    await markSubscriptionRefund(first.id, user.id);
   } catch (error) {
     logger.error("Falha no reembolso da garantia", error, { userId: user.id });
     await prisma.user.update({ where: { id: user.id }, data: { guaranteeUsedAt: null } });
@@ -93,7 +95,7 @@ export async function refundSubscriptionGuarantee(user: CurrentUser): Promise<Re
     // reembolso já feito: registra para conferência; o acesso é encerrado localmente mesmo assim
     logger.error("Reembolso feito, mas o cancelamento da assinatura falhou — cancele no painel do Stripe", error, { userId: user.id });
   }
-  await prisma.user.update({ where: { id: user.id }, data: { plan: "FREE", subscriptionStatus: "canceled", stripeSubscriptionId: null, cancelAtPeriodEnd: false } });
+  await prisma.user.update({ where: { id: user.id }, data: { plan: "FREE", subscriptionStatus: "canceled", stripeSubscriptionId: null, cancelAtPeriodEnd: false, canceledAt: new Date() } });
   logger.info("Garantia de 7 dias: assinatura cancelada e reembolsada", { userId: user.id });
   return { ok: true };
 }

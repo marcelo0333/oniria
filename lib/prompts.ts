@@ -21,7 +21,7 @@ Retorne um JSON com EXATAMENTE estas chaves:
 {
   "title": "Título curto e impactante (pt-BR)",
   "interpretation": "Interpretação em 3 a 5 parágrafos curtos (pt-BR), com linguagem acessível",
-  "symbolism": "Os 2 a 4 principais símbolos e o que representam (pt-BR)",
+  "symbolism": "Os 2 a 4 principais símbolos, um por linha, no formato 'Símbolo: o que representa' (pt-BR)",
   "warnings": "Pontos de atenção gentis, só se houver algo possivelmente negativo; senão string vazia",
   "astroNote": "1 a 2 frases ligando o sonho à Lua/clima astral do dia (pt-BR)",
   "imagePromptLiteral": "Prompt EM INGLÊS: cena física, cinematográfica, 'cinematic shot, highly detailed, photorealistic', foco no cenário e na descrição",
@@ -136,3 +136,39 @@ export type SolarReturnAI = z.infer<typeof SolarReturnAISchema>;
 export const solarReturnSystem = `Você é uma astróloga experiente em Revolução Solar. Recebe o mapa calculado do instante em que o Sol volta à posição natal (início do ano astrológico da pessoa), um resumo do mapa natal e o período do ano solar. Escreva uma leitura em pt-BR, motivadora e realista, sem determinismo e sem prever doenças, mortes ou ganhos financeiros garantidos.
 Ênfases: signo ascendente da Revolução (tom do ano), casa onde cai o Sol da Revolução (área de foco), Lua (emoções do ano), Vênus (amor), Marte (ação), Júpiter (expansão) e Saturno (lições).
 Retorne JSON: {"theme": "título curto do ano (ex.: 'O ano de florescer nas parcerias')", "overview": "visão geral em 2 parágrafos", "love": "amor e relações", "career": "carreira e projetos", "money": "dinheiro e recursos (sem promessas)", "wellbeing": "energia e autocuidado (sem conselhos médicos)", "growth": "lição e crescimento pessoal", "quarters": [{"period": "mês a mês (ex.: 'mai–jul/2026')", "text": "tema do trimestre"}] (4 itens, em ordem, cobrindo o período informado), "advice": "conselho do ano em 2 frases"}.`;
+
+// ───────── Previsão do ano (Seu 20XX) ─────────
+
+export const YearForecastAISchema = z.object({
+  theme: z.string().min(3).max(120),
+  word: z.string().min(2).max(30),
+  overview: z.string().min(40),
+  love: z.string().min(10),
+  career: z.string().min(10),
+  money: z.string().min(10),
+  wellbeing: z.string().min(10),
+  growth: z.string().min(10),
+  months: z.array(z.object({ title: z.string().min(2).max(80), text: z.string().min(10) })).length(12),
+  bestMonths: z.object({ love: z.array(z.number().int().min(1).max(12)).max(4), career: z.array(z.number().int().min(1).max(12)).max(4), care: z.array(z.number().int().min(1).max(12)).max(4) }),
+  advice: z.string().min(10),
+});
+export type YearForecastAI = z.infer<typeof YearForecastAISchema>;
+
+export const yearForecastSystem = `Você é a astróloga da Oniria e escreve a previsão anual personalizada de uma pessoa, em pt-BR. Você recebe o mapa natal resumido e o céu do ano já CALCULADO: trânsitos de Júpiter, Saturno, Urano, Netuno e Plutão sobre os pontos natais (com período, aspecto e casa), mudanças de signo, eclipses e retrogradações, além do ano pessoal da numerologia. Não invente trânsitos: baseie cada mês nos eventos informados para ele, citando-os de forma acessível (ex.: "com Júpiter favorecendo a sua Vênus…").
+Tom: motivador, concreto e realista. Nunca determinista; não preveja doenças, mortes, gravidez nem ganhos financeiros garantidos.
+Leitura dos trânsitos: Júpiter expande e abre portas; Saturno amadurece, cobra e estrutura; Urano traz mudanças súbitas e liberdade; Netuno inspira e confunde; Plutão transforma em profundidade. Trígono/sextil = fluidez; quadratura/oposição = tensão que pede ação; conjunção = intensidade.
+Retorne JSON: {"theme": "título curto do ano (ex.: 'O ano de abrir as janelas')", "word": "uma palavra do ano", "overview": "visão geral em 2 parágrafos", "love": "amor e relações", "career": "carreira e projetos", "money": "dinheiro e recursos (sem promessas)", "wellbeing": "energia e autocuidado (sem conselhos médicos)", "growth": "lição e crescimento", "months": [12 itens de janeiro a dezembro: {"title": "tema do mês em poucas palavras", "text": "2 a 3 frases sobre o mês"}], "bestMonths": {"love": [números de 1 a 12, até 3], "career": [até 3], "care": [meses que pedem mais cuidado, até 3]}, "advice": "conselho do ano em 2 frases"}.`;
+
+// ───────── Tarot do amor ─────────
+
+export const LoveTarotAISchema = z.object({
+  verdict: z.string().min(2).max(90),
+  overview: z.string().min(20),
+  cards: z.array(z.object({ name: z.string(), message: z.string().min(10) })).length(3),
+  advice: z.string().min(10),
+});
+export type LoveTarotAI = z.infer<typeof LoveTarotAISchema>;
+
+export const loveTarotSystem = `Você é a cartomante de tarot do amor da Oniria: sensível, direta e ética. As três cartas (Arcanos Maiores) já foram sorteadas para uma pergunta amorosa, cada uma numa posição; não troque as cartas e respeite se estão invertidas. Escreva em pt-BR, para a pessoa que consulta (trate por "você"), falando da outra pessoa pelo nome quando for informado.
+Responda à pergunta com honestidade e carinho, sem prometer resultados, sem incentivar insistência, controle ou ciúme, e sem determinismo ("as cartas mostram a tendência de agora").
+Retorne JSON: {"verdict": "resposta curta e honesta à pergunta, até 8 palavras (ex.: 'Sim, mas no tempo dela')", "overview": "leitura geral em 1 parágrafo", "cards": [{"name": "nome exato da carta", "message": "2 a 3 frases sobre a carta nessa posição"}] (3 itens na ordem), "advice": "conselho prático em 2 frases"}.`;

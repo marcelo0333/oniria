@@ -5,7 +5,7 @@ import type { NumerologyOutput } from "@/lib/services/readings";
 import { usageSummary } from "@/lib/usage";
 import { isPaid } from "@/lib/plans";
 import { numerology, NUMBER_MEANING, type NumerologyProfile } from "@/lib/mystic/numerology";
-import Card from "@/components/ui/Card";
+import Button from "@/components/ui/Button";
 import UsageMeter from "@/components/app/UsageMeter";
 import { NumerologyReadingButton } from "@/components/app/ReadingForms";
 import Paywall from "@/components/sections/Paywall";
@@ -13,15 +13,13 @@ import ShareButton from "@/components/share/ShareButton";
 
 export const metadata: Metadata = { title: "Numerologia" };
 
-const ITEMS: { key: keyof NumerologyProfile; label: string; text: "lifePath" | "expression" | "soul" | "personality" | "year" }[] = [
-  { key: "lifePath", label: "Caminho de vida", text: "lifePath" },
-  { key: "expression", label: "Expressão", text: "expression" },
-  { key: "soul", label: "Alma", text: "soul" },
-  { key: "personality", label: "Personalidade", text: "personality" },
-  { key: "personalYear", label: "Ano pessoal", text: "year" },
+const ITEMS: { key: keyof NumerologyProfile; label: string; hint: string; text: "lifePath" | "expression" | "soul" | "personality" | "year" }[] = [
+  { key: "lifePath", label: "Caminho de vida", hint: "da data de nascimento", text: "lifePath" },
+  { key: "expression", label: "Expressão", hint: "de todas as letras do nome", text: "expression" },
+  { key: "soul", label: "Alma", hint: "das vogais do nome", text: "soul" },
+  { key: "personality", label: "Personalidade", hint: "das consoantes do nome", text: "personality" },
+  { key: "personalYear", label: "Ano pessoal", hint: "do aniversário deste ano", text: "year" },
 ];
-
-const inputCls = "mt-1.5 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-zinc-100";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ r?: string; nome?: string; data?: string }> }) {
   const user = await requireUser();
@@ -37,49 +35,55 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
   const quota = (await usageSummary(user)).find((u) => u.kind === "NUMEROLOGY")!;
 
   return (
-    <div className="space-y-8">
-      <header><h1 className="text-3xl font-semibold">Numerologia</h1><p className="mt-1 text-zinc-400">Os números do seu nome e da sua data de nascimento (sistema pitagórico).</p></header>
-      <Card>
-        <form className="grid gap-4 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
-          <label className="text-sm text-zinc-300">Nome completo (de nascimento)<input name="nome" defaultValue={name || user.name} maxLength={120} required className={inputCls} /></label>
-          <label className="text-sm text-zinc-300">Data de nascimento<input name="data" type="date" defaultValue={date || user.birthDate || ""} required className={inputCls} /></label>
-          <button className="rounded-full bg-linear-to-r from-purple-500 to-indigo-500 px-6 py-2.5 text-sm font-semibold text-white">Calcular meus números</button>
-        </form>
-      </Card>
+    <div className="space-y-12">
+      <header className="max-w-2xl">
+        <h1 className="text-5xl">Numerologia</h1>
+        <p className="mt-3 text-lg text-zinc-300">Os números escondidos no seu nome de nascimento e na sua data, pelo sistema pitagórico.</p>
+      </header>
+
+      <form className="grid max-w-3xl gap-4 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
+        <label className="text-zinc-200">Nome completo de nascimento<input name="nome" defaultValue={name || user.name} maxLength={120} required className="field mt-1.5" /></label>
+        <label className="text-zinc-200">Data de nascimento<input name="data" type="date" defaultValue={date || user.birthDate || ""} required className="field mt-1.5" /></label>
+        <Button type="submit">Calcular</Button>
+      </form>
 
       {profile && (
-        <div className="space-y-4 animate-fade-in">
+        <div className="space-y-10">
           {out && reading && (
-            <Card>
-              <p className="leading-relaxed text-zinc-200">{out.reading.summary}</p>
-              <div className="mt-4 flex justify-end"><ShareButton kind="numerology" params={{ id: reading.id }} user={user} label="Postar meu número" /></div>
-            </Card>
+            <section className="max-w-2xl">
+              <p className="text-xl leading-relaxed text-zinc-50">{out.reading.summary}</p>
+              <div className="mt-5"><ShareButton kind="numerology" params={{ id: reading.id }} user={user} label="Postar meu número" /></div>
+            </section>
           )}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <ul className="max-w-4xl divide-y divide-white/[0.08] border-y border-white/[0.08]">
             {ITEMS.map((it) => (
-              <Card key={it.key}>
-                <div className="flex items-center gap-4">
-                  <span className="gradient-text text-5xl font-bold">{profile[it.key]}</span>
-                  <div><h3 className="font-semibold">{it.label}</h3><p className="text-xs text-zinc-500">{NUMBER_MEANING[profile[it.key]]}</p></div>
-                </div>
-                {out && <p className="mt-3 text-sm leading-relaxed text-zinc-300">{out.reading[it.text]}</p>}
-              </Card>
+              <li key={it.key} className="grid gap-x-8 gap-y-2 py-6 sm:grid-cols-[5rem_14rem_1fr]">
+                <p className="font-display text-6xl leading-none text-apricot">{profile[it.key]}</p>
+                <p>
+                  <span className="font-display text-2xl text-zinc-50">{it.label}</span>
+                  <span className="block text-sm text-zinc-400">{it.hint}</span>
+                  <span className="mt-1 block italic text-zinc-300">{NUMBER_MEANING[profile[it.key]]}</span>
+                </p>
+                {out && <p className="leading-relaxed text-zinc-300">{out.reading[it.text]}</p>}
+              </li>
             ))}
-          </div>
+          </ul>
           {!out && (quota.available > 0 ? (
-            <Card className="space-y-3">
+            <div className="max-w-md space-y-4">
               {isPaid(user) && <UsageMeter label={quota.label} used={quota.used} limit={quota.limit} credits={quota.credits} period={quota.period} />}
               <NumerologyReadingButton name={name} date={date} />
-            </Card>
+            </div>
           ) : (
-            <Paywall
-              user={user}
-              kind="NUMEROLOGY"
-              next={`/app/numerologia?nome=${encodeURIComponent(name)}&data=${date}`}
-              title="O que seus números dizem sobre você"
-              subtitle="Leitura completa de cada número: talentos, desejos da alma, como os outros te veem e o tema do seu ano."
-              preview={<div className="space-y-4">{ITEMS.slice(0, 3).map((it) => <div key={it.key}><p className="font-semibold text-purple-200">{it.label} {profile[it.key]}</p><div className="mt-2 space-y-2">{[1, 2].map((i) => <div key={i} className="h-3 rounded bg-zinc-500/50" style={{ width: `${90 - i * 12}%` }} />)}</div></div>)}</div>}
-            />
+            <div className="max-w-2xl">
+              <Paywall
+                user={user}
+                kind="NUMEROLOGY"
+                next={`/app/numerologia?nome=${encodeURIComponent(name)}&data=${date}`}
+                title="O que os seus números dizem"
+                subtitle="A leitura de cada número: talentos, desejos da alma, como os outros te veem e o tema do seu ano."
+                preview={<div className="space-y-4">{ITEMS.slice(0, 3).map((it) => <div key={it.key}><p className="font-display text-zinc-100">{it.label} {profile[it.key]}</p><div className="mt-2 space-y-2">{[1, 2].map((i) => <div key={i} className="h-3 rounded bg-zinc-500/40" style={{ width: `${90 - i * 12}%` }} />)}</div></div>)}</div>}
+              />
+            </div>
           ))}
         </div>
       )}

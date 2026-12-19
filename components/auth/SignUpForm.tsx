@@ -18,7 +18,7 @@ export default function SignUpForm({ next }: { next?: string }) {
       <div>
         <label className="flex items-start gap-2 text-sm text-zinc-400">
           <input type="checkbox" name="terms" required className="mt-1 accent-purple-500" />
-          <span>Li e aceito os <Link href="/termos" target="_blank" className="text-purple-300 hover:underline">Termos de Uso</Link> e a <Link href="/privacidade" target="_blank" className="text-purple-300 hover:underline">Política de Privacidade</Link>.</span>
+          <span>Li e aceito os <Link href="/termos" target="_blank" className="text-apricot hover:underline">Termos de Uso</Link> e a <Link href="/privacidade" target="_blank" className="text-apricot hover:underline">Política de Privacidade</Link>.</span>
         </label>
         {state?.errors?.terms && <p className="mt-1 text-xs text-red-400" role="alert">{state.errors.terms[0]}</p>}
       </div>

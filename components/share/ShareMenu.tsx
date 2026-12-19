@@ -8,7 +8,7 @@ import Button from "@/components/ui/Button";
 export type ShareMenuProps = { imageUrl: string; link: string; title: string; text: string; kind: string; label?: string; variant?: "primary" | "outline" | "ghost"; size?: "sm" | "md" };
 
 const FORMATS = [
-  { id: "story", label: "Stories · TikTok · Reels", ratio: "9:16" },
+  { id: "story", label: "Stories, TikTok e Reels", ratio: "9:16" },
   { id: "feed", label: "Feed do Instagram", ratio: "4:5" },
 ] as const;
 
@@ -71,13 +71,13 @@ export default function ShareMenu({ imageUrl, link, title, text, kind, label = "
           </div>
           <div className="flex flex-col gap-4">
             <div>
-              <h2 className="text-xl font-semibold">Compartilhar</h2>
+              <h2 className="text-2xl">Compartilhar</h2>
               <p className="text-sm text-zinc-400">Imagem pronta para as redes, com o link da Oniria.</p>
             </div>
             <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Formato">
               {FORMATS.map((f) => (
-                <button key={f.id} role="radio" aria-checked={format === f.id} onClick={() => { setFormat(f.id); setLoaded(false); }} className={`rounded-xl border px-3 py-2 text-left text-sm transition ${format === f.id ? "border-purple-400 bg-purple-500/15 text-white" : "border-white/10 text-zinc-400 hover:border-white/30"}`}>
-                  <span className="block font-semibold">{f.ratio}</span>
+                <button key={f.id} role="radio" aria-checked={format === f.id} onClick={() => { setFormat(f.id); setLoaded(false); }} className={`rounded-xl border px-3 py-2 text-left text-sm transition ${format === f.id ? "border-apricot bg-apricot/10 text-zinc-50" : "border-white/10 text-zinc-400 hover:border-white/30"}`}>
+                  <span className="block font-medium">{f.ratio}</span>
                   <span className="text-xs">{f.label}</span>
                 </button>
               ))}
@@ -85,7 +85,7 @@ export default function ShareMenu({ imageUrl, link, title, text, kind, label = "
             <Button onClick={shareImage} disabled={busy} className="w-full">
               <Share2 className="h-4 w-4" /> {busy ? "Preparando…" : "Compartilhar imagem"}
             </Button>
-            <a href={src("&download=1")} download className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-2.5 text-sm font-semibold text-zinc-200 hover:border-purple-400/60">
+            <a href={src("&download=1")} download className="inline-flex items-center justify-center gap-2 rounded-full border border-zinc-100/25 px-6 py-2.5 text-sm font-medium text-zinc-100 hover:border-zinc-100/60">
               <Download className="h-4 w-4" /> Baixar imagem
             </a>
             <div className="grid grid-cols-4 gap-2 text-center text-xs">

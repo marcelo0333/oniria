@@ -45,3 +45,6 @@ next-env.d.ts
 # testes
 e2e-failure.png
 *.png.tmp
+
+# credenciais locais geradas por scripts/create-admin.mjs
+.admin-local.txt

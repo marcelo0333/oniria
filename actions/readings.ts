@@ -9,6 +9,9 @@ import { productForKind, formatCents } from "@/lib/products";
 import { generateAstralReading, generateCompatibility, generateNumerology, generateThreeCardTarot, getDailyTarot } from "@/lib/services/readings";
 import { revalidatePath } from "next/cache";
 import { logger } from "@/lib/logger";
+import { generateYearForecast } from "@/lib/services/year-forecast";
+import { drawLoveTarot, unlockLoveTarot } from "@/lib/services/love-tarot";
+import { FORECAST_YEAR } from "@/lib/mystic/year";
 
 export type Offer = { id: string; name: string; price: string };
 export type ReadingResult = { ok: true; id: string } | { ok: false; error: string; upgrade?: boolean; offer?: Offer };
@@ -59,4 +62,19 @@ export async function numerologyAction(fullName: string, birthDate: string): Pro
 export async function solarReturnAction(): Promise<ReadingResult> {
   const user = await requireUser();
   return run("revolucao-solar", () => generateSolarReturn(user), "/app/revolucao-solar");
+}
+
+export async function yearForecastAction(): Promise<ReadingResult> {
+  const user = await requireUser();
+  return run("seu-ano", () => generateYearForecast(user, FORECAST_YEAR), "/app/seu-ano");
+}
+
+export async function drawLoveTarotAction(spread: string, name: string): Promise<ReadingResult> {
+  const user = await requireUser();
+  return run("tarot-amor-tirar", () => drawLoveTarot(user, spread, name), "/app/tarot-do-amor");
+}
+
+export async function unlockLoveTarotAction(id: string): Promise<ReadingResult> {
+  const user = await requireUser();
+  return run("tarot-amor-abrir", () => unlockLoveTarot(user, id), "/app/tarot-do-amor");
 }

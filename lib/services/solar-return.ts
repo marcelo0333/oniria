@@ -36,6 +36,7 @@ export async function generateSolarReturn(user: CurrentUser): Promise<Reading> {
     const n = (k: string) => natal.planets.find((p) => p.key === k)!;
     const { chart } = preview;
     const reading = await generateJSON({
+      track: { feature: "solar_return", userId: user.id },
       system: solarReturnSystem,
       schema: SolarReturnAISchema,
       prompt: [

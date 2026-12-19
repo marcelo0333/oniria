@@ -4,7 +4,6 @@ import SiteShell from "@/components/layout/SiteShell";
 import Hero from "@/components/sections/Hero";
 import Pricing from "@/components/sections/Pricing";
 import ProductGrid from "@/components/sections/ProductGrid";
-import Card from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import { getCurrentUser } from "@/lib/auth";
 import { SIGNS } from "@/lib/mystic/signs";
@@ -18,22 +17,39 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const FEATURES = [
-  ["🌙", "Interpretação de sonhos", "Simbolismo, psicologia e astrologia. Cada sonho vira um texto personalizado e duas imagens únicas."],
-  ["🔭", "Sonho × Astros", "A leitura considera a fase da Lua, o signo lunar e o seu mapa astral no momento em que você sonhou."],
-  ["✨", "Mapa astral completo", "Sol, Lua, Ascendente, planetas, casas e aspectos — cálculo astronômico preciso + leitura por IA."],
-  ["🃏", "Tarot e carta do dia", "Uma carta gratuita por dia e tiragens de 3 cartas para as perguntas que importam."],
-  ["💞", "Compatibilidade", "Descubra a química entre quaisquer dois signos em amor, amizade, comunicação e paixão."],
-  ["🔢", "Numerologia", "Caminho de vida, expressão, alma e ano pessoal a partir do seu nome e data de nascimento."],
-  ["📓", "Diário de sonhos", "Guarde, busque e favorite seus sonhos. Veja os símbolos que se repetem na sua vida."],
-  ["☀️", "Revolução Solar", "As previsões do seu ano astrológico, calculadas no instante exato em que o Sol volta ao seu ponto de nascimento."],
+const FOR_DREAMS = [
+  ["Interpretação", "Um texto feito para o seu sonho, com os símbolos explicados um a um."],
+  ["Duas imagens", "A cena do sonho e a emoção dele, pintadas a partir do que você contou."],
+  ["A Lua da noite", "A leitura considera a fase e o signo da Lua quando você sonhou, e o seu mapa."],
+  ["Diário", "Seus sonhos guardados num lugar só, para ver os símbolos que se repetem."],
+];
+
+const FOR_SKY = [
+  ["Mapa astral", "Sol, Lua, Ascendente, planetas, casas e aspectos, com cálculo astronômico."],
+  ["Revolução Solar", "O seu ano astrológico, calculado no instante em que o Sol volta ao ponto do seu nascimento."],
+  ["Tarot", "Uma carta grátis por dia e tiragens de três cartas para as perguntas que importam."],
+  ["Compatibilidade e numerologia", "A química entre dois signos e os números do seu nome e da sua data."],
 ];
 
 const STEPS = [
-  ["1", "Conte seu sonho", "Descreva em poucas linhas o que viu e sentiu."],
-  ["2", "Os astros entram em cena", "Cruzamos o relato com a Lua do dia e o seu signo."],
-  ["3", "Receba sua revelação", "Interpretação, símbolos, imagens e pontos de atenção — em segundos."],
+  ["Conte o sonho", "Em poucas linhas, o que você viu e o que sentiu."],
+  ["O Oniria cruza com o céu", "O relato encontra a Lua daquela noite e o seu signo."],
+  ["Leia e guarde", "Interpretação, símbolos e imagens em segundos, salvos no seu diário."],
 ];
+
+const List = ({ title, items }: { title: string; items: string[][] }) => (
+  <div>
+    <h3 className="mb-4 text-2xl">{title}</h3>
+    <dl className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+      {items.map(([t, d]) => (
+        <div key={t} className="py-4">
+          <dt className="font-display text-lg text-zinc-50">{t}</dt>
+          <dd className="mt-1 text-zinc-400">{d}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+);
 
 export default async function Home() {
   const user = await getCurrentUser();
@@ -55,66 +71,62 @@ export default async function Home() {
   return (
     <SiteShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <Hero loggedIn={!!user} />
+      <Hero loggedIn={!!user} moonLabel={moon.label} />
 
-      <section className="mx-auto max-w-6xl px-4">
-        <Card className="mx-auto flex max-w-2xl items-center justify-center gap-4 text-center">
-          <span className="text-4xl" aria-hidden>{moon.emoji}</span>
-          <p className="text-zinc-300">Hoje: <strong className="text-zinc-50">{moon.label}</strong> · <Link href="/lua" className="text-purple-300 hover:underline">ver calendário lunar</Link></p>
-        </Card>
-      </section>
-
-      <section className="mx-auto mt-24 max-w-6xl px-4" aria-labelledby="como">
-        <h2 id="como" className="mb-10 text-center text-3xl font-semibold">Como funciona</h2>
-        <ol className="grid gap-6 md:grid-cols-3">
-          {STEPS.map(([n, t, d]) => (
-            <li key={n}><Card className="h-full text-center"><span className="gradient-text text-4xl font-bold">{n}</span><h3 className="mt-2 text-lg font-semibold">{t}</h3><p className="mt-1 text-sm text-zinc-400">{d}</p></Card></li>
+      <section className="mx-auto max-w-6xl px-4" aria-labelledby="como">
+        <hr className="horizon-rule mb-10" />
+        <h2 id="como" className="mb-8 text-4xl">Como funciona</h2>
+        <ol className="grid gap-8 md:grid-cols-3">
+          {STEPS.map(([t, d], i) => (
+            <li key={t} className="flex gap-4">
+              <span className="font-display text-4xl leading-none text-apricot" aria-hidden>{i + 1}</span>
+              <div><h3 className="text-xl">{t}</h3><p className="mt-1 text-zinc-400">{d}</p></div>
+            </li>
           ))}
         </ol>
       </section>
 
-      <section className="mx-auto mt-24 max-w-6xl px-4" aria-labelledby="recursos">
-        <h2 id="recursos" className="mb-2 text-center text-3xl font-semibold">Tudo do universo místico em um só lugar</h2>
-        <p className="mb-10 text-center text-zinc-400">Um santuário digital em português, feito para quem leva os sonhos a sério.</p>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map(([icon, t, d]) => (
-            <Card key={t} className="h-full"><p className="text-3xl" aria-hidden>{icon}</p><h3 className="mt-3 font-semibold">{t}</h3><p className="mt-1 text-sm text-zinc-400">{d}</p></Card>
-          ))}
+      <section className="mx-auto mt-28 max-w-6xl px-4" aria-labelledby="recursos">
+        <h2 id="recursos" className="max-w-2xl text-4xl">Para os seus sonhos, e para o céu que você carrega.</h2>
+        <div className="mt-10 grid gap-12 md:grid-cols-2">
+          <List title="Sonhos" items={FOR_DREAMS} />
+          <List title="Astrologia e oráculos" items={FOR_SKY} />
         </div>
       </section>
 
-      <section className="mx-auto mt-24 max-w-6xl px-4" aria-labelledby="signos">
-        <h2 id="signos" className="mb-2 text-center text-3xl font-semibold">Qual é o seu signo?</h2>
-        <p className="mb-8 text-center text-zinc-400">Horóscopo do dia, personalidade e compatibilidade para os 12 signos.</p>
-        <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+      <section className="mx-auto mt-28 max-w-6xl px-4" aria-labelledby="signos">
+        <h2 id="signos" className="text-4xl">Qual é o seu signo?</h2>
+        <p className="mt-2 text-zinc-400">Horóscopo do dia, personalidade e compatibilidade para os doze.</p>
+        <ul className="mt-8 grid grid-cols-2 border-t border-white/[0.08] sm:grid-cols-3 lg:grid-cols-6">
           {SIGNS.map((s) => (
-            <li key={s.slug}>
-              <Link href={`/signos/${s.slug}`} className="flex flex-col items-center rounded-xl border border-white/10 bg-white/5 p-4 transition hover:border-purple-400/50 hover:bg-purple-500/10">
-                <span className="text-3xl text-purple-300" aria-hidden>{s.glyph}</span>
-                <span className="mt-1 text-sm font-medium">{s.name}</span>
+            <li key={s.slug} className="border-b border-white/[0.08]">
+              <Link href={`/signos/${s.slug}`} className="group flex items-center gap-3 py-4 pr-2">
+                <span className="font-display text-2xl text-apricot" aria-hidden>{s.glyph}{"\uFE0E"}</span>
+                <span className="text-zinc-200 group-hover:text-zinc-50 group-hover:underline group-hover:underline-offset-4">{s.name}</span>
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="mx-auto mt-24 max-w-6xl px-4" aria-labelledby="planos">
-        <h2 id="planos" className="mb-2 text-center text-3xl font-semibold">Seu primeiro sonho é por nossa conta</h2>
-        <p className="mb-10 text-center text-zinc-400">Depois, desbloqueie tudo com o plano Místico — teste grátis, cancele em um clique.</p>
+      <section className="mx-auto mt-28 max-w-6xl px-4" aria-labelledby="planos">
+        <h2 id="planos" className="text-4xl">O primeiro sonho é por nossa conta</h2>
+        <p className="mt-2 mb-10 text-zinc-400">Depois, o plano Místico libera tudo. Dá para testar grátis e cancelar em um clique.</p>
         <Pricing user={user} />
       </section>
 
-      <section className="mx-auto mt-24 max-w-6xl px-4" aria-labelledby="avulsas">
-        <h2 id="avulsas" className="mb-2 text-center text-3xl font-semibold">Prefere sem assinatura?</h2>
-        <p className="mb-10 text-center text-zinc-400">Consultas avulsas com pagamento único no Pix ou cartão. O crédito não expira.</p>
+      <section className="mx-auto mt-28 max-w-6xl px-4" aria-labelledby="avulsas">
+        <h2 id="avulsas" className="text-4xl">Prefere sem assinatura?</h2>
+        <p className="mt-2 mb-10 text-zinc-400">Consultas avulsas, com pagamento único no Pix ou no cartão. O crédito não expira.</p>
         <ProductGrid compact user={user} />
-        <p className="mt-6 text-center"><Link href="/consultas" className="text-purple-300 hover:underline">Ver todas as consultas avulsas →</Link></p>
+        <p className="mt-6"><Link href="/consultas" className="text-zinc-200 underline underline-offset-4 hover:text-zinc-50">Ver todas as consultas avulsas</Link></p>
       </section>
 
-      <section className="mx-auto mt-24 max-w-3xl px-4 text-center">
-        <h2 className="text-3xl font-semibold">Seu próximo sonho merece ser entendido</h2>
-        <p className="mt-3 text-zinc-400">Crie sua conta em 30 segundos e interprete seu primeiro sonho agora — sem cartão.</p>
-        <div className="mt-6"><ButtonLink href={user ? "/app/sonhos/novo" : "/cadastro"} size="lg">✨ Começar agora</ButtonLink></div>
+      <section className="mx-auto mt-28 max-w-6xl px-4 pb-8">
+        <hr className="horizon-rule mb-10" />
+        <h2 className="max-w-xl text-4xl">Sonhou esta noite? Conte enquanto ainda lembra.</h2>
+        <p className="mt-3 text-zinc-400">A conta leva meio minuto e o primeiro sonho sai sem cartão.</p>
+        <div className="mt-7"><ButtonLink href={user ? "/app/sonhos/novo" : "/cadastro"} size="lg">Contar meu sonho</ButtonLink></div>
       </section>
     </SiteShell>
   );

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteShell, { PageContainer } from "@/components/layout/SiteShell";
-import Card from "@/components/ui/Card";
 import { SIGNS } from "@/lib/mystic/signs";
 
 export const metadata: Metadata = {
@@ -16,25 +15,23 @@ export default function Page() {
   return (
     <SiteShell>
       <PageContainer>
-        <header className="mb-10 text-center">
-          <h1 className="text-4xl font-semibold sm:text-5xl">Os 12 signos do zodíaco</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-zinc-400">Horóscopo do dia, personalidade, amor e carreira de cada signo.</p>
+        <header className="mb-10 max-w-2xl">
+          <h1 className="text-5xl sm:text-6xl">Os doze signos</h1>
+          <p className="mt-3 text-lg text-zinc-300">Horóscopo do dia, personalidade, amor e carreira de cada um.</p>
         </header>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {SIGNS.map((s, i) => {
-            const next = SIGNS[(i + 1) % 12];
-            void next;
-            return (
-              <li key={s.slug}>
-                <Link href={`/signos/${s.slug}`} className="block h-full">
-                  <Card className="h-full transition hover:border-purple-400/50">
-                    <div className="flex items-center gap-3"><span className="text-4xl text-purple-300" aria-hidden>{s.glyph}</span><div><h2 className="text-xl font-semibold">{s.name}</h2><p className="text-xs text-zinc-500">a partir de {fmt(s.start)} · {s.element}</p></div></div>
-                    <p className="mt-3 text-sm text-zinc-400">{s.description}</p>
-                  </Card>
-                </Link>
-              </li>
-            );
-          })}
+        <ul className="grid gap-x-12 border-t border-white/[0.08] md:grid-cols-2">
+          {SIGNS.map((s) => (
+            <li key={s.slug} className="border-b border-white/[0.08]">
+              <Link href={`/signos/${s.slug}`} className="group flex gap-5 py-6">
+                <span className="w-12 shrink-0 font-display text-5xl leading-none text-apricot" aria-hidden>{s.glyph}{"\uFE0E"}</span>
+                <span>
+                  <span className="block font-display text-2xl text-zinc-50 group-hover:text-apricot">{s.name}</span>
+                  <span className="block text-sm text-zinc-400">A partir de {fmt(s.start)}, signo de {s.element.toLowerCase()}</span>
+                  <span className="mt-2 block leading-relaxed text-zinc-300">{s.description}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
         </ul>
       </PageContainer>
     </SiteShell>

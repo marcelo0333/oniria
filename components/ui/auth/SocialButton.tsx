@@ -6,12 +6,12 @@ function SocialButton({ children }: { children: React.ReactNode }) {
         flex items-center justify-center
         h-12
         rounded-xl
-        bg-white/5
+        bg-[#11152d]/55
         border border-white/10
         backdrop-blur-md
         transition-all
         hover:bg-white/10
-        hover:border-purple-400/30
+        hover:border-zinc-100/40
       "
     >
       {children}

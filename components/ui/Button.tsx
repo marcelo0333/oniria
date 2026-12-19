@@ -3,10 +3,10 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 type Variant = "primary" | "outline" | "ghost" | "danger";
 
-const base = "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-2 focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98]";
+const base = "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-apricot focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a2042] disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98]";
 const variants: Record<Variant, string> = {
-  primary: "bg-linear-to-r from-purple-500 to-indigo-500 text-white shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 hover:brightness-110",
-  outline: "border border-white/20 text-zinc-200 hover:border-purple-400/60 hover:text-purple-200 bg-white/5",
+  primary: "bg-apricot text-[#1a2042] hover:bg-[#f5c39f]",
+  outline: "border border-zinc-100/25 text-zinc-100 hover:border-zinc-100/60",
   ghost: "text-zinc-300 hover:text-white hover:bg-white/10",
   danger: "bg-red-600/90 text-white hover:bg-red-500",
 };

@@ -11,6 +11,7 @@ import UsageMeter from "@/components/app/UsageMeter";
 import { openPortal } from "@/actions/billing";
 import { guaranteeEligible, refundDeadline } from "@/lib/refunds";
 import RefundButton from "@/components/app/RefundButton";
+import AutoRefresh from "@/components/app/AutoRefresh";
 
 export const metadata: Metadata = { title: "Assinatura" };
 
@@ -22,23 +23,31 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   const paid = plan !== "FREE";
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <h1 className="text-3xl font-semibold">Assinatura</h1>
+    <div className="max-w-2xl space-y-6">
+      <h1 className="text-5xl">Assinatura</h1>
       {reembolso && (
-        <p role="status" className="rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-3 text-emerald-200">
-          {reembolso === "guarantee" ? "Assinatura cancelada e reembolso integral solicitado ✔" : "Reembolso solicitado ✔"} O valor volta pelo mesmo meio de pagamento (Pix: em instantes; cartão: em até 2 faturas).
+        <p role="status" className="rounded-xl border border-emerald-300/25 bg-emerald-400/10 px-4 py-3 text-emerald-100">
+          {reembolso === "guarantee" ? "Assinatura cancelada e reembolso integral solicitado." : "Reembolso solicitado."} O valor volta pelo mesmo meio de pagamento (Pix: em instantes; cartão: em até 2 faturas).
         </p>
       )}
-      {status === "success" && <p role="status" className="rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-3 text-emerald-200">Pagamento recebido! Seu plano será ativado em instantes (atualize a página se ainda não aparecer).</p>}
-      {status === "erro" && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-500/15 px-4 py-3 text-red-200">Não foi possível abrir o portal agora. Tente novamente.</p>}
+      {status === "success" && (paid ? (
+        <p role="status" className="rounded-xl border border-emerald-300/25 bg-emerald-400/10 px-4 py-3 text-emerald-100">
+          {user.subscriptionStatus === "trialing" ? "Teste grátis ativado! Aproveite o plano Místico completo" : "Plano Místico ativado! Obrigado pela assinatura"}
+        </p>
+      ) : (
+        <p role="status" className="rounded-xl border border-emerald-300/25 bg-emerald-400/10 px-4 py-3 text-emerald-100">
+          Pagamento recebido! Ativando seu plano… <AutoRefresh />
+        </p>
+      ))}
+      {status === "erro" && <p role="alert" className="rounded-xl border border-rose-300/30 bg-rose-500/10 px-4 py-3 text-rose-100">Não foi possível abrir o portal agora. Tente novamente.</p>}
       <Card>
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm text-zinc-500">Plano atual</p>
-            <p className="text-2xl font-semibold">{PLANS[plan].name} {paid && <Badge tone={user.subscriptionStatus === "past_due" ? "amber" : "green"}>{user.subscriptionStatus === "past_due" ? "pagamento pendente" : user.subscriptionStatus === "trialing" ? "teste grátis" : "ativo"}</Badge>}</p>
+            <p className="font-display text-3xl">{PLANS[plan].name} {paid && <Badge tone={user.subscriptionStatus === "past_due" ? "amber" : "green"}>{user.subscriptionStatus === "past_due" ? "pagamento pendente" : user.subscriptionStatus === "trialing" ? "teste grátis" : "ativo"}</Badge>}</p>
             {paid && user.currentPeriodEnd && (
               <p className="mt-1 text-sm text-zinc-400">
-                {user.cancelAtPeriodEnd ? "Cancelamento agendado — acesso até " : user.subscriptionStatus === "trialing" ? "Fim do teste e 1ª cobrança: " : "Próxima renovação: "}
+                {user.cancelAtPeriodEnd ? "Cancelamento agendado, com acesso até " : user.subscriptionStatus === "trialing" ? "Fim do teste e 1ª cobrança: " : "Próxima renovação: "}
                 {formatDateBR(user.currentPeriodEnd, { dateStyle: "long" })}
               </p>
             )}
@@ -54,21 +63,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       {guaranteeEligible(user) && user.subscriptionPaidAt && (
         <Card className="flex flex-wrap items-center justify-between gap-3 border-emerald-400/20">
           <div>
-            <p className="font-semibold">Garantia de 7 dias</p>
+            <p className="font-display text-xl">Garantia de 7 dias</p>
             <p className="text-sm text-zinc-400">Não gostou? Até {formatDateBR(refundDeadline(user.subscriptionPaidAt), { dateStyle: "long" })} você cancela e recebe 100% da 1ª cobrança de volta.</p>
           </div>
           <RefundButton kind="guarantee" label="Cancelar e receber reembolso" confirmText="Cancelar a assinatura agora e receber o reembolso integral da 1ª cobrança? O acesso ao plano Místico termina imediatamente." />
         </Card>
       )}
       <Card className="flex flex-wrap items-center justify-between gap-3">
-        <div><p className="font-semibold">Consultas avulsas</p><p className="text-sm text-zinc-400">Revolução Solar, mapa, sonhos e mais — pagamento único, Pix ou cartão.</p></div>
+        <div><p className="font-display text-xl">Consultas avulsas</p><p className="text-sm text-zinc-400">Revolução Solar, mapa, sonhos e mais, com pagamento único no Pix ou no cartão.</p></div>
         <ButtonLink href="/app/consultas" variant="outline" size="sm">Ver minhas consultas</ButtonLink>
       </Card>
       <Card>
         <SectionTitle sub={paid ? "Os limites renovam no primeiro dia de cada mês; créditos avulsos não expiram" : "Benefícios de boas-vindas do plano Grátis (não renovam); créditos avulsos não expiram"}>{paid ? "Uso neste mês" : "Seu uso"}</SectionTitle>
         <div className="space-y-3">{usage.map((u) => <UsageMeter key={u.kind} label={u.label} used={u.used} limit={u.limit} credits={u.credits} period={u.period} />)}</div>
       </Card>
-      <p className="text-center text-xs text-zinc-500">Cancele quando quiser — o acesso segue até o fim do período pago. <Link href="/contato" className="underline">Dúvidas</Link>.</p>
+      <p className="text-sm text-zinc-400">Cancele quando quiser: o acesso segue até o fim do período pago. <Link href="/contato" className="underline">Dúvidas</Link>.</p>
     </div>
   );
 }

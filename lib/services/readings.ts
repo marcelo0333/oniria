@@ -3,6 +3,7 @@ import { Prisma, type Reading } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { CurrentUser } from "@/lib/auth";
 import { generateJSON } from "@/lib/ai";
+import type { AiTrack } from "@/lib/ai-usage";
 import {
   AstralAISchema, astralSystem, CompatAISchema, compatSystem, NumerologyAISchema, numerologySystem, TarotAISchema, tarotSystem,
   type AstralAI, type CompatAI, type NumerologyAI, type TarotAI,
@@ -43,6 +44,7 @@ export async function generateAstralReading(user: CurrentUser): Promise<Reading>
   try {
     const planets = chart.planets.map((p) => `${p.name} em ${p.signName} ${p.degree.toFixed(0)}°${p.retrograde ? " (R)" : ""}${p.house ? `, casa ${p.house}` : ""}`).join("\n");
     const reading = await generateJSON({
+      track: { feature: "astral", userId: user.id },
       system: astralSystem,
       schema: AstralAISchema,
       prompt: [
@@ -69,9 +71,10 @@ export const latestAstralReading = (userId: string) => prisma.reading.findFirst(
 
 export type TarotOutput = { cards: DrawnCard[]; reading: TarotAI | null };
 
-async function interpretTarot(drawn: DrawnCard[], question: string | undefined): Promise<TarotAI | null> {
+async function interpretTarot(drawn: DrawnCard[], question: string | undefined, track: AiTrack): Promise<TarotAI | null> {
   try {
     return await generateJSON({
+      track,
       system: tarotSystem,
       schema: TarotAISchema,
       retries: 1,
@@ -95,7 +98,7 @@ export async function getDailyTarot(user: CurrentUser): Promise<Reading> {
   if (existing) return existing;
   await guard(user, "tarot-daily", 5);
   const cards = drawCards(`${user.id}:${date}`, 1);
-  const reading = PLANS[effectivePlan(user)].limits.aiDailyCard ? await interpretTarot(cards, undefined) : null;
+  const reading = PLANS[effectivePlan(user)].limits.aiDailyCard ? await interpretTarot(cards, undefined, { feature: "tarot_daily", userId: user.id }) : null;
   return prisma.reading.create({ data: { userId: user.id, kind: "TAROT_DAILY", input: json({ date }), output: json({ cards, reading } satisfies TarotOutput) } });
 }
 
@@ -104,7 +107,7 @@ export async function generateThreeCardTarot(user: CurrentUser, question: string
   const usageId = await reserveUsage(user, "TAROT_THREE");
   try {
     const cards = drawCards(`${user.id}:${Date.now()}:${Math.random()}`, 3, THREE_POSITIONS);
-    const reading = await interpretTarot(cards, question);
+    const reading = await interpretTarot(cards, question, { feature: "tarot_three", userId: user.id });
     if (!reading) throw new UserFacingError("Não conseguimos consultar o oráculo agora. Tente novamente em instantes — sua cota não foi consumida.");
     return await prisma.reading.create({ data: { userId: user.id, kind: "TAROT_THREE", input: json({ question: question ?? null }), output: json({ cards, reading } satisfies TarotOutput) } });
   } catch (error) {
@@ -124,6 +127,7 @@ export async function generateCompatibility(user: CurrentUser, a: string, b: str
   try {
     const c = compatibility(a, b);
     const reading = await generateJSON({
+      track: { feature: "compatibility", userId: user.id },
       system: compatSystem,
       schema: CompatAISchema,
       prompt: `Signo 1: ${c.a.name} (${c.a.element}, ${c.a.modality}, regente ${c.a.ruler})\nSigno 2: ${c.b.name} (${c.b.element}, ${c.b.modality}, regente ${c.b.ruler})\nAspecto: ${c.aspect.name} — ${c.aspect.note}\nPontuação calculada: ${c.score}/100`,
@@ -149,6 +153,7 @@ export async function generateNumerology(user: CurrentUser, fullName: string, bi
     const profile = numerology(fullName, birthDate);
     const meanings = Object.fromEntries(Object.entries(profile).map(([k, v]) => [k, NUMBER_MEANING[v] ?? ""]));
     const reading = await generateJSON({
+      track: { feature: "numerology", userId: user.id },
       system: numerologySystem,
       schema: NumerologyAISchema,
       prompt: `${userData("Nome", fullName, 120)}\nNúmeros: caminho de vida ${profile.lifePath}, expressão ${profile.expression}, alma ${profile.soul}, personalidade ${profile.personality}, ano pessoal ${profile.personalYear}`,

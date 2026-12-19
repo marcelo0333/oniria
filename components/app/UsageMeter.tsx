@@ -4,7 +4,7 @@ export default function UsageMeter({ label, used, limit, credits = 0, period = "
     return (
       <div className="flex justify-between text-xs text-zinc-400">
         <span className="first-letter:uppercase">{label}</span>
-        <span className={credits > 0 ? "text-emerald-300" : ""}>{credits > 0 ? `${credits} consulta${credits > 1 ? "s" : ""} avulsa${credits > 1 ? "s" : ""}` : "não incluso no plano"}</span>
+        <span className={credits > 0 ? "text-zinc-300" : ""}>{credits > 0 ? `${credits} consulta${credits > 1 ? "s" : ""} avulsa${credits > 1 ? "s" : ""}` : "não incluso no plano"}</span>
       </div>
     );
   }
@@ -12,12 +12,12 @@ export default function UsageMeter({ label, used, limit, credits = 0, period = "
   const hot = pct >= 100 && credits === 0;
   return (
     <div>
-      <div className="mb-1 flex justify-between text-xs text-zinc-400">
+      <div className="mb-1 flex flex-wrap justify-between gap-x-3 text-xs text-zinc-400">
         <span className="first-letter:uppercase">{label}</span>
-        <span className={hot ? "text-amber-300" : ""}>{used}/{limit} {period === "month" ? "no mês" : "de boas-vindas"}<span className="text-emerald-300">{creditText}</span></span>
+        <span className={`whitespace-nowrap ${hot ? "text-amber-300" : ""}`}>{used}/{limit} {period === "month" ? "no mês" : "de boas-vindas"}<span className="text-zinc-300">{creditText}</span></span>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={used} aria-valuemin={0} aria-valuemax={limit} aria-label={label}>
-        <div className={`h-full rounded-full ${hot ? "bg-amber-400" : "bg-linear-to-r from-purple-500 to-indigo-400"}`} style={{ width: `${pct}%` }} />
+      <div className="h-1 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={used} aria-valuemin={0} aria-valuemax={limit} aria-label={label}>
+        <div className={`h-full rounded-full ${hot ? "bg-apricot" : "bg-zinc-200"}`} style={{ width: `${pct}%` }} />
       </div>
     </div>
   );

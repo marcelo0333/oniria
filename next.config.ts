@@ -11,6 +11,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   poweredByHeader: false,
+  // o botão flutuante "N" do modo dev cobria a barra de navegação do app no celular
+  devIndicators: false,
   serverExternalPackages: ["bcrypt", "pg"],
   // fontes lidas em tempo de execução pelas imagens de compartilhamento (necessário no build standalone)
   outputFileTracingIncludes: { "/api/share/[kind]": ["./assets/fonts/**"] },

@@ -1,4 +1,5 @@
 export const DREAM_TYPES = [
+  { value: "common", label: "Comum" },
   { value: "lucid", label: "Lúcido" },
   { value: "adventure", label: "Aventura" },
   { value: "fantasy", label: "Fantasia" },

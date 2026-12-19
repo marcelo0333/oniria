@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteShell, { PageContainer } from "@/components/layout/SiteShell";
-import Card from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/Button";
 import ShareButton from "@/components/share/ShareButton";
 import { getCurrentUser } from "@/lib/auth";
@@ -19,16 +18,17 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const c = compatibility(a, b);
   return {
     title: `Compatibilidade ${sa.name} e ${sb.name}: ${c.score}% no amor`,
-    description: `${sa.name} e ${sb.name} combinam? ${c.score}% de compatibilidade — amor, paixão, comunicação e amizade entre os dois signos.`,
+    description: `${sa.name} e ${sb.name} combinam? ${c.score}% de compatibilidade no amor, paixão, comunicação e amizade entre os dois signos.`,
     alternates: { canonical: `/compatibilidade/${a}/${b}` },
     openGraph: { images: [{ url: `/api/share/compat?a=${a}&b=${b}&format=feed&preview=1`, width: 1080, height: 1350 }] },
   };
 }
 
-const Bar = ({ label, value }: { label: string; value: number }) => (
-  <div>
-    <div className="mb-1 flex justify-between text-sm"><span className="text-zinc-300">{label}</span><span className="text-pink-200">{value}%</span></div>
-    <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-linear-to-r from-pink-500 to-purple-500" style={{ width: `${value}%` }} /></div>
+const Row = ({ label, value }: { label: string; value: number }) => (
+  <div className="grid grid-cols-[7.5rem_1fr_3rem] items-center gap-4">
+    <dt className="text-zinc-300">{label}</dt>
+    <dd className="h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-zinc-200" style={{ width: `${value}%` }} /></dd>
+    <dd className="text-right tabular-nums text-zinc-100">{value}%</dd>
   </div>
 );
 
@@ -42,30 +42,34 @@ export default async function Page({ params }: Params) {
   return (
     <SiteShell>
       <PageContainer narrow>
-        <nav className="mb-4 text-sm"><Link href="/compatibilidade" className="text-zinc-500 hover:text-zinc-300">← Testar outros signos</Link></nav>
-        <Card className="text-center">
-          <p className="text-sm uppercase tracking-widest text-pink-300">Compatibilidade amorosa</p>
-          <h1 className="mt-2 text-4xl font-semibold">{sa.name} + {sb.name}</h1>
-          <p className="gradient-text mt-2 text-7xl font-bold">{c.score}%</p>
-          <p className="mt-2 text-zinc-400">{c.aspect.name}: {c.aspect.note}.</p>
-          <div className="mt-5 flex justify-center"><ShareButton kind="compat" params={{ a, b }} user={user} label="Postar este resultado" variant="primary" size="md" /></div>
-        </Card>
-        <Card className="mt-6 space-y-3">
-          <Bar label="Amor" value={c.breakdown.love} />
-          <Bar label="Paixão" value={c.breakdown.passion} />
-          <Bar label="Comunicação" value={c.breakdown.communication} />
-          <Bar label="Amizade" value={c.breakdown.friendship} />
-        </Card>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <nav className="mb-6 text-zinc-400"><Link href="/compatibilidade" className="underline underline-offset-4 hover:text-zinc-100">Testar outros signos</Link></nav>
+        <header>
+          <h1 className="text-5xl sm:text-6xl">{sa.name} e {sb.name}</h1>
+          <p className="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-2"><span className="font-display text-8xl leading-none text-apricot">{c.score}%</span><span className="max-w-xs text-zinc-300">de afinidade no amor. {c.aspect.name}: {c.aspect.note}.</span></p>
+          <div className="mt-6"><ShareButton kind="compat" params={{ a, b }} user={user} label="Postar este resultado" variant="primary" size="md" /></div>
+        </header>
+        <hr className="horizon-rule my-10" />
+        <dl className="space-y-4">
+          <Row label="Amor" value={c.breakdown.love} />
+          <Row label="Paixão" value={c.breakdown.passion} />
+          <Row label="Comunicação" value={c.breakdown.communication} />
+          <Row label="Amizade" value={c.breakdown.friendship} />
+        </dl>
+        <div className="mt-12 grid gap-10 sm:grid-cols-2">
           {[sa, sb].map((s) => (
-            <Card key={s.slug}><h2 className="mb-2 font-semibold"><Link href={`/signos/${s.slug}`} className="hover:text-purple-200">{s.name} no amor</Link></h2><p className="text-sm text-zinc-300">{s.love}</p><p className="mt-2 text-xs text-zinc-500">{s.element} · {s.modality} · regido por {s.ruler}</p></Card>
+            <section key={s.slug}>
+              <h2 className="mb-2 text-2xl"><Link href={`/signos/${s.slug}`} className="hover:text-apricot">{s.name} no amor</Link></h2>
+              <p className="text-zinc-300">{s.love}</p>
+              <p className="mt-3 text-sm text-zinc-400">Signo de {s.element.toLowerCase()}, {s.modality.toLowerCase()}, regido por {s.ruler}.</p>
+            </section>
           ))}
         </div>
-        <Card className="mt-8 text-center">
-          <h2 className="text-2xl font-semibold">Quer a leitura completa do casal?</h2>
-          <p className="mx-auto mt-2 max-w-md text-zinc-400">Pontos fortes, pontos de atrito e um conselho prático para a relação — interpretados para {sa.name} e {sb.name}.</p>
-          <div className="mt-4"><ButtonLink href={user ? `/app/compatibilidade?a=${a}&b=${b}` : `/cadastro?next=${encodeURIComponent(`/app/compatibilidade?a=${a}&b=${b}`)}`}>Ver a leitura completa</ButtonLink></div>
-        </Card>
+        <section className="mt-14">
+          <hr className="horizon-rule mb-8" />
+          <h2 className="text-3xl">A leitura completa do casal</h2>
+          <p className="mt-2 max-w-md text-zinc-300">Onde vocês se fortalecem, onde costumam se estranhar e um conselho prático para a relação, escrito para {sa.name} e {sb.name}.</p>
+          <div className="mt-6"><ButtonLink href={user ? `/app/compatibilidade?a=${a}&b=${b}` : `/cadastro?next=${encodeURIComponent(`/app/compatibilidade?a=${a}&b=${b}`)}`}>Ler a leitura completa</ButtonLink></div>
+        </section>
       </PageContainer>
     </SiteShell>
   );

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import SiteShell, { PageContainer } from "@/components/layout/SiteShell";
 import ProductGrid from "@/components/sections/ProductGrid";
-import { ButtonLink } from "@/components/ui/Button";
+import Link from "next/link";
 import { PRODUCT_BY_ID } from "@/lib/products";
 import { getCurrentUser } from "@/lib/auth";
 
@@ -24,28 +24,28 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   return (
     <SiteShell>
       <PageContainer>
-        <header className="mb-10 text-center">
-          <p className="mb-4 inline-block rounded-full border border-amber-300/30 bg-amber-400/10 px-4 py-1 text-xs tracking-widest text-amber-200">SEM ASSINATURA · PIX OU CARTÃO</p>
-          <h1 className="text-4xl font-semibold sm:text-5xl">Consultas avulsas</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-zinc-400">Pague só pela consulta que quiser. O crédito fica na sua conta e não expira.</p>
-          {selected && <p role="status" className="mx-auto mt-6 max-w-xl rounded-xl border border-amber-300/40 bg-amber-400/10 px-4 py-3 text-amber-100">Conta pronta ✨ Agora é só finalizar a compra de <strong>{selected.name}</strong>.</p>}
-          {status === "canceled" && <p className="mt-4 text-sm text-amber-300">Pagamento cancelado. Nada foi cobrado.</p>}
-          {status === "indisponivel" && <p className="mt-4 text-sm text-amber-300">Pagamentos ainda não estão disponíveis neste ambiente.</p>}
+        <header className="mb-12 max-w-2xl">
+          <h1 className="text-5xl sm:text-6xl">Uma consulta, sem assinatura</h1>
+          <p className="mt-4 text-lg text-zinc-300">Pague só pela leitura que quiser, no Pix ou no cartão. O crédito fica na sua conta e não expira.</p>
+          {selected && <p role="status" className="mt-6 rounded-xl border border-apricot/40 bg-apricot/10 px-4 py-3 text-zinc-100">Sua conta está pronta. Agora é só finalizar a compra de <strong>{selected.name}</strong>.</p>}
+          {status === "canceled" && <p className="mt-4 text-apricot">Pagamento cancelado. Nada foi cobrado.</p>}
+          {status === "indisponivel" && <p className="mt-4 text-apricot">Pagamentos ainda não estão disponíveis neste ambiente.</p>}
           {status === "erro" && <p className="mt-4 text-sm text-red-300">Não foi possível iniciar o pagamento. Tente novamente.</p>}
           {status === "limite" && <p className="mt-4 text-sm text-red-300">Muitas tentativas de compra. Aguarde alguns minutos.</p>}
         </header>
         <ProductGrid highlightId={selected?.id} user={user} />
-        <section className="mx-auto mt-16 max-w-3xl">
-          <h2 className="mb-6 text-center text-2xl font-semibold">Perguntas frequentes</h2>
-          <div className="space-y-3">
+        <section className="mt-24 max-w-3xl">
+          <hr className="horizon-rule mb-10" />
+          <h2 className="mb-6 text-3xl">Perguntas frequentes</h2>
+          <div className="divide-y divide-white/10 border-y border-white/10">
             {FAQ.map(([q, a]) => (
-              <details key={q} className="rounded-xl border border-white/10 bg-white/5 p-4">
-                <summary className="cursor-pointer font-medium text-zinc-100">{q}</summary>
-                <p className="mt-2 text-sm text-zinc-400">{a}</p>
+              <details key={q} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg text-zinc-100 [&::-webkit-details-marker]:hidden">{q}<span aria-hidden className="text-2xl leading-none text-apricot transition-transform group-open:rotate-45">+</span></summary>
+                <p className="mt-3 max-w-2xl text-zinc-300">{a}</p>
               </details>
             ))}
           </div>
-          <p className="mt-10 text-center text-zinc-400">Usa com frequência? <ButtonLink href="/precos" variant="ghost" size="sm">O plano Místico sai bem mais em conta →</ButtonLink></p>
+          <p className="mt-10 text-zinc-300">Usa com frequência? <Link href="/precos" className="text-apricot underline-offset-4 hover:underline">O plano Místico sai bem mais em conta</Link>.</p>
         </section>
       </PageContainer>
     </SiteShell>

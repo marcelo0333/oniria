@@ -24,16 +24,16 @@ function Input({
       className="
         w-full
         rounded-xl
-        bg-white/5
-        border border-white/10
+        bg-[#11152d]/55
+        border border-zinc-100/20
         px-4 py-3
         text-sm text-zinc-200
         placeholder:text-zinc-500
         backdrop-blur-md
         transition
         focus:outline-none
-        focus:border-purple-400/40
-        focus:bg-white/10
+        focus:border-apricot
+        
       "
     />
   );

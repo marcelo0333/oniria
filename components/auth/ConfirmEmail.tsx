@@ -9,7 +9,7 @@ export default function ConfirmEmail({ token }: { token: string }) {
   const [result, setResult] = useState<"idle" | "ok" | "fail">("idle");
   const [pending, start] = useTransition();
 
-  if (result === "ok") return (<div className="space-y-4 text-center"><p className="text-emerald-300">E-mail confirmado ✨ Sua conta está verificada.</p><ButtonLink href="/app">Ir para o meu painel</ButtonLink></div>);
+  if (result === "ok") return (<div className="space-y-4 text-center"><p className="text-emerald-300">E-mail confirmado. Sua conta está verificada.</p><ButtonLink href="/app">Ir para o meu painel</ButtonLink></div>);
   if (result === "fail") return (<div className="space-y-4 text-center"><p className="text-red-300">O link expirou ou já foi usado.</p><ButtonLink href="/app" variant="outline">Voltar</ButtonLink></div>);
   return (
     <div className="flex justify-center">

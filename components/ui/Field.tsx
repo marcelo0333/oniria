@@ -1,14 +1,14 @@
 import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes, ReactNode } from "react";
 
-const control = "w-full rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-purple-400/60 focus:ring-2 focus:ring-purple-500/30 transition";
+const control = "field";
 
 export function Field({ label, error, hint, children, htmlFor }: { label: string; error?: string[] | string; hint?: string; children: ReactNode; htmlFor?: string }) {
   const err = Array.isArray(error) ? error[0] : error;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={htmlFor} className="text-sm font-medium text-zinc-300">{label}</label>
+      <label htmlFor={htmlFor} className="text-zinc-200">{label}</label>
       {children}
-      {hint && !err && <p className="text-xs text-zinc-500">{hint}</p>}
+      {hint && !err && <p className="text-sm text-zinc-400">{hint}</p>}
       {err && <p className="text-xs text-red-400" role="alert">{err}</p>}
     </div>
   );
