@@ -1,9 +1,13 @@
 import Link from "next/link";
+import NightScene from "@/components/home/NightScene";
+import Glyph, { type GlyphName } from "@/components/mystic/Glyph";
+import Chevron from "@/components/ui/Chevron";
 import { FORECAST_YEAR } from "@/lib/mystic/year";
 import { PRODUCTS, formatCents } from "@/lib/products";
 
 type Question = {
   question: string;
+  glyph: GlyphName;
   /** o que a pessoa recebe de graça ao clicar */
   freePart: string;
   hrefLoggedIn: string;
@@ -13,18 +17,21 @@ type Question = {
 const QUESTIONS: Question[] = [
   {
     question: `O que ${FORECAST_YEAR} guarda para mim?`,
+    glyph: "ano",
     freePart: "A prévia do seu céu é grátis",
     hrefLoggedIn: "/app/seu-ano",
     hrefVisitor: "/seu-ano",
   },
   {
     question: "Essa pessoa pensa em mim?",
+    glyph: "amor",
     freePart: "A primeira carta é grátis",
     hrefLoggedIn: "/app/tarot-do-amor",
     hrefVisitor: "/tarot-do-amor",
   },
   {
     question: "O que o meu sonho quis dizer?",
+    glyph: "sonho",
     freePart: "O primeiro sonho é grátis",
     hrefLoggedIn: "/app/sonhos/novo",
     hrefVisitor: "/cadastro",
@@ -35,36 +42,43 @@ const QUESTIONS: Question[] = [
 const cheapestPrice = formatCents(Math.min(...PRODUCTS.map((p) => p.amount)));
 
 /**
- * Abertura do site: as perguntas que as pessoas trazem, grandes, cada uma levando direto ao produto que responde.
- * É o único elemento chamativo da página; o resto fica quieto.
+ * Abertura do site: a Lua desta noite sobre o mar e as perguntas que as pessoas trazem,
+ * cada uma levando direto ao produto que responde.
  */
-export default function QuestionHero({ loggedIn, moonLabel }: { loggedIn: boolean; moonLabel: string }) {
+export default function QuestionHero({ loggedIn, moon }: { loggedIn: boolean; moon: { label: string; phaseAngle: number } }) {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-14 pb-20 sm:pt-20">
+    <section className="mx-auto grid max-w-6xl items-center gap-2 px-4 pt-4 pb-14 sm:pt-12 sm:pb-20 lg:grid-cols-[1.3fr_1fr] lg:gap-12">
       <h1 className="sr-only">Oniria: previsões {FORECAST_YEAR}, tarot do amor e interpretação de sonhos</h1>
 
-      <ul className="border-b border-white/[0.08]">
-        {QUESTIONS.map((q) => (
-          <li key={q.question} className="border-t border-white/[0.08]">
-            <Link
-              href={loggedIn ? q.hrefLoggedIn : q.hrefVisitor}
-              className="group flex flex-col gap-2 py-7 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
-            >
-              <span className="font-display text-4xl leading-[1.1] text-zinc-50 decoration-apricot decoration-2 underline-offset-[10px] group-hover:underline sm:text-6xl">
-                {q.question}
-              </span>
-              <span className="shrink-0 text-zinc-400 group-hover:text-apricot">{q.freePart}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <figure className="lg:order-2">
+        <NightScene phaseAngle={moon.phaseAngle} />
+        <figcaption className="-mt-2 text-center text-sm text-zinc-400">
+          Esta noite: <Link href="/lua" className="text-zinc-200 underline underline-offset-4">{moon.label}</Link>
+        </figcaption>
+      </figure>
 
-      <p className="mt-8 max-w-2xl text-lg leading-relaxed text-zinc-300">
-        Tarot, astrologia e sonhos, lidos com o seu mapa astral. O começo é sempre grátis; o resto sai no Pix, a partir de {cheapestPrice}.
-      </p>
-      <p className="mt-3 text-sm text-zinc-400">
-        Esta noite: <Link href="/lua" className="text-zinc-200 underline underline-offset-4">{moonLabel}</Link>.
-      </p>
+      <div>
+        <ul className="mt-6 border-b border-white/[0.08] lg:mt-0">
+          {QUESTIONS.map((q) => (
+            <li key={q.question} className="border-t border-white/[0.08]">
+              <Link href={loggedIn ? q.hrefLoggedIn : q.hrefVisitor} className="group flex items-center gap-4 py-5 sm:gap-6 sm:py-7">
+                <Glyph name={q.glyph} className="h-10 w-10 shrink-0 text-apricot sm:h-14 sm:w-14" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-[1.65rem] leading-[1.15] text-zinc-50 decoration-apricot decoration-2 underline-offset-8 group-hover:underline sm:text-5xl">
+                    {q.question}
+                  </span>
+                  <span className="mt-1.5 block text-sm text-zinc-400 group-hover:text-apricot sm:text-base">{q.freePart}</span>
+                </span>
+                <Chevron className="text-zinc-500 group-hover:text-apricot" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-6 max-w-2xl leading-relaxed text-zinc-300 sm:mt-8 sm:text-lg">
+          Tarot, astrologia e sonhos, lidos com o seu mapa astral. O começo é sempre grátis; o resto sai no Pix, a partir de {cheapestPrice}.
+        </p>
+      </div>
     </section>
   );
 }

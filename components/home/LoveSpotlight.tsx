@@ -1,5 +1,6 @@
 import Link from "next/link";
 import TarotCard, { TarotBack } from "@/components/mystic/TarotCard";
+import Chevron from "@/components/ui/Chevron";
 import type { CurrentUser } from "@/lib/auth";
 import { LOVE_SPREADS } from "@/lib/mystic/love-tarot";
 import { PRODUCT_BY_ID, formatCents, priceFor } from "@/lib/products";
@@ -28,11 +29,14 @@ export default function LoveSpotlight({ user }: { user: CurrentUser | null }) {
         <ul className="mt-8 grid border-t border-white/[0.08] sm:grid-cols-2">
           {LOVE_SPREADS.map((spread) => (
             <li key={spread.slug} className="border-b border-white/[0.08]">
-              <Link href={linkFor(spread.slug)} className="group block py-4 pr-4">
-                <span className="block font-display text-xl text-zinc-50 group-hover:underline group-hover:decoration-apricot group-hover:underline-offset-4">
-                  {spread.question}
+              <Link href={linkFor(spread.slug)} className="group flex items-center gap-3 py-4 pr-2">
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-xl text-zinc-50 group-hover:underline group-hover:decoration-apricot group-hover:underline-offset-4">
+                    {spread.question}
+                  </span>
+                  <span className="text-sm text-zinc-400">{spread.short}</span>
                 </span>
-                <span className="text-sm text-zinc-400">{spread.short}</span>
+                <Chevron className="text-zinc-500 group-hover:text-apricot" />
               </Link>
             </li>
           ))}

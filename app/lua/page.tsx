@@ -3,10 +3,8 @@ import SiteShell, { PageContainer } from "@/components/layout/SiteShell";
 import MoonPhaseArt from "@/components/mystic/MoonPhaseArt";
 import { moonMood } from "@/components/mystic/moon-mood";
 import { ButtonLink } from "@/components/ui/Button";
-import { moonInfo, upcomingMoonPhases } from "@/lib/mystic/astro";
+import { moonInfo, phaseAngleOf, upcomingMoonPhases } from "@/lib/mystic/astro";
 import { formatDateBR } from "@/lib/dates";
-
-const PHASE_ANGLE: Record<string, number> = { "Lua Nova": 0, "Quarto Crescente": 90, "Lua Cheia": 180, "Quarto Minguante": 270 };
 
 export const metadata: Metadata = {
   title: "Fase da Lua hoje e calendário lunar",
@@ -35,7 +33,7 @@ export default function Page() {
           <ul className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
             {next.map((p) => (
               <li key={p.date.toISOString()} className="flex items-center justify-between gap-4 py-3">
-                <span className="flex items-center gap-4 font-display text-xl text-zinc-50"><MoonPhaseArt phaseAngle={PHASE_ANGLE[p.name] ?? 0} size={36} />{p.name}</span>
+                <span className="flex items-center gap-4 font-display text-xl text-zinc-50"><MoonPhaseArt phaseAngle={phaseAngleOf(p.name) ?? 0} size={36} />{p.name}</span>
                 <time dateTime={p.date.toISOString()} className="text-zinc-400">{formatDateBR(p.date, { dateStyle: "long", timeStyle: "short" })}</time>
               </li>
             ))}

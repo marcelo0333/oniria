@@ -134,6 +134,23 @@ export function moonPhaseName(angle: number): { name: string; emoji: string } {
   return { name: "Lua Minguante (final)", emoji: "🌘" };
 }
 
+/** Ângulo do meio de cada fase, para desenhar a Lua de uma fase guardada só pelo nome. */
+const PHASE_CENTER: Record<string, number> = {
+  "Lua Nova": 0,
+  "Lua Crescente (início)": 45,
+  "Quarto Crescente": 90,
+  "Crescente Gibosa": 135,
+  "Lua Cheia": 180,
+  "Minguante Gibosa": 225,
+  "Quarto Minguante": 270,
+  "Lua Minguante (final)": 315,
+};
+
+/** Aceita também o nome com o signo, como os sonhos guardam ("Quarto Crescente em Áries"). */
+export function phaseAngleOf(phaseName: string | null | undefined): number | undefined {
+  return phaseName ? PHASE_CENTER[phaseName.split(" em ")[0]] : undefined;
+}
+
 export function moonInfo(date: Date): MoonInfo {
   const phaseAngle = A.MoonPhase(date);
   const { name, emoji } = moonPhaseName(phaseAngle);

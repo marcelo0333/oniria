@@ -56,9 +56,10 @@ export default function YearSpotlight({ user }: { user: CurrentUser | null }) {
 
       <figure>
         <figcaption className="mb-6 text-zinc-400">Um exemplo: o {FORECAST_YEAR} de {EXAMPLE_LABEL}</figcaption>
-        <ol className="space-y-7">
+        <ol className="ml-1.5 space-y-8 border-l border-apricot/30 pl-6">
           {timeline.map(({ month, events }) => (
-            <li key={month} className="border-t border-white/[0.08] pt-4">
+            <li key={month} className="relative">
+              <span className="absolute top-2.5 -left-[1.95rem] h-3 w-3 rounded-full bg-apricot ring-4 ring-sky" aria-hidden />
               <p className="font-display text-2xl text-zinc-50">{month}</p>
               <ul className="mt-2 space-y-1">
                 {events.map((event) => (

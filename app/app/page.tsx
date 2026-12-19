@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { todayBR, formatDateBR } from "@/lib/dates";
-import { moonInfo } from "@/lib/mystic/astro";
+import { moonInfo, phaseAngleOf } from "@/lib/mystic/astro";
 import { getSign } from "@/lib/mystic/signs";
 import { getHoroscope } from "@/lib/services/horoscope";
 import { usageSummary } from "@/lib/usage";
@@ -13,6 +13,7 @@ import ShareButton from "@/components/share/ShareButton";
 import { Lock } from "lucide-react";
 import type { TarotOutput } from "@/lib/services/readings";
 import MoonPhaseArt from "@/components/mystic/MoonPhaseArt";
+import { CONSULTATIONS, HIGHLIGHTED, ConsultationRow } from "@/components/home/ConsultationDeck";
 import { moonMood } from "@/components/mystic/moon-mood";
 import HoroscopeCard from "@/components/mystic/HoroscopeCard";
 import TarotView from "@/components/mystic/TarotView";
@@ -20,6 +21,7 @@ import { TarotBack } from "@/components/mystic/TarotCard";
 import UsageMeter from "@/components/app/UsageMeter";
 import ActionButton from "@/components/app/ActionButton";
 import { ButtonLink } from "@/components/ui/Button";
+import Chevron from "@/components/ui/Chevron";
 import { dailyTarotAction, personalDayAction } from "@/actions/readings";
 import { userChart } from "@/lib/services/readings";
 import { findPersonalDay, type PersonalDayOutput } from "@/lib/services/personal-day";
@@ -66,18 +68,23 @@ export default async function Dashboard() {
 
   return (
     <div>
-      <header className="flex flex-col-reverse items-start gap-8 pb-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* no celular a Lua fica pequena ao lado da saudação, para os atalhos aparecerem já na primeira tela */}
+      <header className="relative pb-2 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:pb-4">
+        <MoonPhaseArt phaseAngle={moon.phaseAngle} size={176} className="absolute top-0 right-0 h-24 w-24 sm:static sm:order-2 sm:h-44 sm:w-44" />
         <div className="max-w-xl">
-          <p className="text-zinc-400 first-letter:uppercase">{formatDateBR(now, { dateStyle: "full" })}</p>
-          <h1 className="mt-2 text-5xl sm:text-6xl">{greeting(now)}, {user.name.split(" ")[0]}.</h1>
-          <p className="mt-4 text-lg text-zinc-300">{moon.phaseName} em {moon.signName}. {moonMood(moon.phaseName)}.</p>
-          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <p className="pr-28 text-zinc-400 first-letter:uppercase sm:pr-0">{formatDateBR(now, { dateStyle: "full" })}</p>
+          <h1 className="mt-2 pr-24 text-4xl sm:pr-0 sm:text-6xl">{greeting(now)}, {user.name.split(" ")[0]}.</h1>
+          <p className="mt-3 text-zinc-300 sm:mt-4 sm:text-lg">{moon.phaseName} em {moon.signName}. {moonMood(moon.phaseName)}.</p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 sm:mt-7">
             <ButtonLink href="/app/sonhos/novo" size="lg">Contar um sonho</ButtonLink>
             <Link href="/app/tarot" className="text-zinc-200 underline decoration-zinc-500 underline-offset-4 hover:decoration-apricot">Tirar cartas de tarot</Link>
           </div>
         </div>
-        <MoonPhaseArt phaseAngle={moon.phaseAngle} size={176} className="self-center sm:self-auto" />
       </header>
+
+      <nav aria-label="Consultas" className="mt-6">
+        <ConsultationRow items={[...HIGHLIGHTED, ...CONSULTATIONS]} />
+      </nav>
 
       {!paid && <div className="mt-8"><UpgradeBanner user={user} headline={lockedDreams > 0 ? `Você tem ${lockedDreams} sonho(s) esperando interpretação` : undefined} /></div>}
 
@@ -146,11 +153,17 @@ export default async function Dashboard() {
           <ul className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
             {recent.map((d) => (
               <li key={d.id}>
-                <Link href={`/app/sonhos/${d.id}`} className="group flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4">
-                  <span className="flex items-center gap-2 font-display text-xl text-zinc-50 group-hover:text-apricot">
-                    {!d.interpretation && <Lock className="h-4 w-4 text-zinc-400" aria-label="Aguardando interpretação" />}{d.title}
+                <Link href={`/app/sonhos/${d.id}`} className="group flex items-center gap-4 py-4">
+                  {/* a Lua da noite do sonho */}
+                  <MoonPhaseArt phaseAngle={phaseAngleOf(d.moonPhase) ?? moon.phaseAngle} size={40} className="shrink-0" />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2 font-display text-xl text-zinc-50 group-hover:text-apricot">
+                      {!d.interpretation && <Lock className="h-4 w-4 shrink-0 text-zinc-400" aria-label="Aguardando interpretação" />}
+                      <span className="truncate">{d.title}</span>
+                    </span>
+                    <span className="block text-sm text-zinc-400">{formatDateBR(d.createdAt, { dateStyle: "long" })}{d.moonPhase ? `, ${d.moonPhase}` : ""}</span>
                   </span>
-                  <span className="text-sm text-zinc-400">{formatDateBR(d.createdAt, { dateStyle: "long" })}{d.moonPhase ? `, ${d.moonPhase}` : ""}</span>
+                  <Chevron className="text-zinc-500 group-hover:text-apricot" />
                 </Link>
               </li>
             ))}
