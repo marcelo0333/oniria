@@ -3,6 +3,7 @@
 //   node .claude/skills/run-oniria/flows.mjs compra   # conta nova grátis: 1º sonho, paywall, compra avulsa e assinatura (Stripe falso)
 //   node .claude/skills/run-oniria/flows.mjs casal    # conta nova: convite por link → a outra pessoa preenche sem conta → compra e leitura do mapa do casal → imagens
 //   node .claude/skills/run-oniria/flows.mjs cartas   # conta nova grátis: tarot sim ou não e baralho cigano (carta grátis → compra → leitura)
+//   node .claude/skills/run-oniria/flows.mjs diario   # conta nova: "Seu dia" pelo mapa (grátis vê os trânsitos; assinante lê o dia) e relatório mensal dos sonhos
 //   node .claude/skills/run-oniria/flows.mjs amor     # conta nova grátis: tarot do amor (1ª carta grátis → compra → leitura) e Seu 20XX (prévia → compra → leitura)
 // Saída: <SHOTS_DIR>/flows/<fluxo>/NN-nome.png
 import { chromium } from "playwright";
@@ -209,6 +210,53 @@ if (which === "cartas") {
     await page.waitForSelector('button:has-text("Revelar as outras duas cartas")', { timeout: 15000 });
     await clickAndWait("Revelar as outras duas cartas", "text=Conselho:", 60000);
     await page.waitForTimeout(1800); await shot("cigano-leitura");
+  });
+  await pool.end();
+}
+
+if (which === "diario") {
+  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  await pool.query('DELETE FROM "RateLimit"');
+  const email = `diario+${Date.now()}@oniria.test`;
+  const addDream = (title, description, emotion, daysAgo = 0) => pool.query(
+    `INSERT INTO "Dream" (id, title, description, type, emotion, scenerie, intensity, "moonPhase", "createdAt", "userId")
+     SELECT gen_random_uuid(), $2, $3, 'common', $4, '', 5, 'Lua Cheia em Câncer', now() - ($5 || ' days')::interval, id FROM "User" WHERE email = $1`,
+    [email, title, description, emotion, String(daysAgo)]);
+  await step("cadastro grátis + dados de nascimento", async () => {
+    await page.goto(`${BASE}/cadastro`); await page.fill("input[name=name]", "Teste Diario"); await page.fill("input[name=email]", email);
+    await page.fill("input[name=password]", "senha1234"); await page.check("input[name=terms]"); await page.click("form button[type=submit]");
+    await page.waitForURL(/\/app\/perfil/, { timeout: 30000 });
+    await pool.query('UPDATE "User" SET "birthDate"=\'1992-05-14\', "birthTime"=\'08:30\', "birthPlace"=\'São Paulo\', "birthLat"=-23.55, "birthLon"=-46.63, "birthTz"=\'America/Sao_Paulo\', "sunSign"=\'touro\' WHERE email=$1', [email]);
+  });
+  await step("seu dia (grátis): trânsitos calculados + convite ao plano", async () => {
+    await page.goto(`${BASE}/app`);
+    await page.waitForSelector("text=No seu mapa hoje", { timeout: 15000 });
+    await page.waitForSelector("text=faz parte do plano Místico", { timeout: 5000 });
+    await shot("dia-gratis");
+  });
+  await step("relatório (grátis): números do mês + convite ao plano", async () => {
+    await addDream("A ponte sobre o rio", "Eu atravessava uma ponte sobre a água escura e tinha medo de cair.", "anxious", 0);
+    await addDream("A casa da avó", "Voltava para a casa da minha avó e a porta estava aberta.", "calm", 0);
+    await addDream("O mar calmo", "Nadava num mar calmo, a água era morna e clara.", "happy", 0);
+    await addDream("A estrada", "Dirigia numa estrada vazia à noite.", "wonder", 40);
+    await page.goto(`${BASE}/app/sonhos/relatorio`);
+    await page.waitForSelector("text=sonhos contados", { timeout: 15000 });
+    await page.waitForSelector("text=O relatório do mês é do plano Místico", { timeout: 5000 });
+    await shot("relatorio-gratis");
+  });
+  await pool.query(`UPDATE "User" SET plan='MISTICO', "subscriptionStatus"='active', "currentPeriodEnd"=now() + interval '30 days' WHERE email=$1`, [email]);
+  await step("seu dia (assinante): ler o dia pelo mapa", async () => {
+    await page.goto(`${BASE}/app`);
+    await clickAndWait("Ler o meu dia", "text=Lido no seu mapa", 60000);
+    await shot("dia-assinante");
+  });
+  await step("relatório (assinante): gerar e atualizar com sonho novo", async () => {
+    await page.goto(`${BASE}/app/sonhos/relatorio`);
+    await clickAndWait("Ler o relatório do mês", "text=A mensagem do mês", 60000);
+    await shot("relatorio-assinante");
+    await addDream("O jardim", "Um jardim cheio de flores na frente de casa.", "calm", 0);
+    await page.reload();
+    await page.waitForSelector('button:has-text("Atualizar o relatório")', { timeout: 15000 });
   });
   await pool.end();
 }

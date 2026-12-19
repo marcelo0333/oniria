@@ -20,7 +20,11 @@ import { TarotBack } from "@/components/mystic/TarotCard";
 import UsageMeter from "@/components/app/UsageMeter";
 import ActionButton from "@/components/app/ActionButton";
 import { ButtonLink } from "@/components/ui/Button";
-import { dailyTarotAction } from "@/actions/readings";
+import { dailyTarotAction, personalDayAction } from "@/actions/readings";
+import { userChart } from "@/lib/services/readings";
+import { findPersonalDay, type PersonalDayOutput } from "@/lib/services/personal-day";
+import { daySky, type DaySky } from "@/lib/mystic/daily-transits";
+import { DaySkyList, PersonalDayView, moonLine } from "@/components/mystic/PersonalDay";
 
 export const metadata: Metadata = { title: "Meu painel" };
 
@@ -44,8 +48,10 @@ export default async function Dashboard() {
   const user = await requireUser();
   const date = todayBR();
   const sign = getSign(user.sunSign);
-  const [horoscope, daily, usage, recent] = await Promise.all([
+  const chart = userChart(user);
+  const [horoscope, personalDay, daily, usage, recent] = await Promise.all([
     sign ? getHoroscope(sign.slug, date) : null,
+    chart ? findPersonalDay(user.id, date) : null,
     prisma.reading.findFirst({ where: { userId: user.id, kind: "TAROT_DAILY", input: { path: ["date"], equals: date } } }),
     usageSummary(user),
     prisma.dream.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 4, select: { id: true, title: true, createdAt: true, moonPhase: true, interpretation: true } }),
@@ -56,6 +62,7 @@ export default async function Dashboard() {
   const paid = isPaid(user);
   const dreamUsage = usage.find((u) => u.kind === "DREAM")!;
   const lockedDreams = recent.filter((d) => !d.interpretation).length;
+  const sky = chart ? daySky(chart, date) : null;
 
   return (
     <div>
@@ -75,11 +82,18 @@ export default async function Dashboard() {
       {!paid && <div className="mt-8"><UpgradeBanner user={user} headline={lockedDreams > 0 ? `Você tem ${lockedDreams} sonho(s) esperando interpretação` : undefined} /></div>}
 
       <div className="grid gap-x-12 xl:grid-cols-[1fr_17rem]">
-        <Section title="Seu dia" aside={sign && horoscope ? <ShareButton kind="horoscope" params={{ sign: sign.slug }} user={user} label="Postar meu horóscopo" /> : undefined}>
-          {sign && horoscope ? (
-            <HoroscopeCard sign={sign} content={horoscope} title={sign.name} />
+        <Section title="Seu dia" aside={!personalDay && sign && horoscope ? <ShareButton kind="horoscope" params={{ sign: sign.slug }} user={user} label="Postar meu horóscopo" /> : undefined}>
+          {personalDay ? (
+            <PersonalDayView output={personalDay.output as unknown as PersonalDayOutput} />
           ) : (
-            <p className="text-zinc-300">Informe sua data de nascimento para receber o horóscopo do seu signo todos os dias. <Link href="/app/perfil" className="text-apricot underline underline-offset-4">Completar perfil</Link></p>
+            <>
+              {sign && horoscope ? (
+                <HoroscopeCard sign={sign} content={horoscope} title={sign.name} />
+              ) : (
+                <p className="text-zinc-300">Informe sua data de nascimento para receber o horóscopo do seu signo todos os dias. <Link href="/app/perfil" className="text-apricot underline underline-offset-4">Completar perfil</Link></p>
+              )}
+              {sky && <SkyToday sky={sky} canRead={PLANS[plan].limits.personalDay} />}
+            </>
           )}
         </Section>
 
@@ -143,6 +157,24 @@ export default async function Dashboard() {
           </ul>
         )}
       </Section>
+    </div>
+  );
+}
+
+/** Os trânsitos de hoje sobre o mapa da pessoa (calculados, sem IA) e o convite para ler o dia inteiro. */
+function SkyToday({ sky, canRead }: { sky: DaySky; canRead: boolean }) {
+  return (
+    <div className="mt-10">
+      <h3 className="text-2xl">No seu mapa hoje</h3>
+      <p className="mt-1 mb-4 text-sm text-zinc-400">{moonLine(sky)} Calculado com a sua data, hora e cidade de nascimento.</p>
+      <DaySkyList sky={sky} />
+      <div className="mt-5">
+        {canRead ? (
+          <ActionButton action={personalDayAction} pendingText="Lendo o seu mapa…">Ler o meu dia</ActionButton>
+        ) : (
+          <Link href="/precos" className="inline-flex items-center gap-2 text-sm text-apricot underline underline-offset-4"><Lock className="h-4 w-4" aria-hidden /> O seu dia escrito para o seu mapa faz parte do plano Místico</Link>
+        )}
+      </div>
     </div>
   );
 }

@@ -31,7 +31,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
           <h1 className="text-5xl">Diário de sonhos</h1>
           <p className="mt-2 text-zinc-400">{dreams.length > 0 && !term && fav !== "1" ? `${dreams.length} sonho(s) guardado(s).` : "Tudo o que você sonhou, num lugar só."}</p>
         </div>
-        <ButtonLink href="/app/sonhos/novo">Contar um sonho</ButtonLink>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Link href="/app/sonhos/relatorio" className="text-zinc-200 underline decoration-zinc-500 underline-offset-4 hover:decoration-apricot">Relatório do mês</Link>
+          <ButtonLink href="/app/sonhos/novo">Contar um sonho</ButtonLink>
+        </div>
       </header>
 
       <form className="flex max-w-3xl flex-wrap items-center gap-3" role="search">

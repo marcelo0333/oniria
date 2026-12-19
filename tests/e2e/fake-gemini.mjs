@@ -100,6 +100,25 @@ function gypsy(prompt) {
   };
 }
 
+const PERSONAL_DAY = {
+  headline: "Um dia para falar do que sente",
+  overview: "A Lua passa por um ponto sensível do seu mapa e deixa as emoções mais à flor da pele. Não é dia de guardar nada: o que você disser com calma hoje tende a ser bem recebido. À tarde, a energia sobe e ajuda a terminar o que estava parado.",
+  love: "Uma conversa franca aproxima. Diga o que precisa, sem esperar que adivinhem.",
+  work: "Bom dia para fechar pendências pequenas antes de começar algo novo.",
+  advice: "Escolha uma coisa só para terminar hoje e termine.",
+};
+
+const DREAM_REPORT = {
+  title: "Um mês atravessando águas",
+  overview: "Os sonhos do mês voltam muitas vezes à água e a lugares de passagem. Juntos, contam a história de alguém saindo de uma fase e ainda procurando o próximo chão: há medo no começo, mas os últimos sonhos já trazem mais calma.",
+  themes: [
+    { name: "Passagens", text: "Pontes, portas e estradas aparecem em vários sonhos. Falam de uma mudança em curso, que você ainda está atravessando." },
+    { name: "Água", text: "A água aparece calma e agitada, conforme a semana. Ela mostra como as emoções subiram e desceram ao longo do mês." },
+  ],
+  emotions: "O mês começou com ansiedade e terminou com calma. Os sonhos acompanharam esse caminho, de cenários fechados para lugares abertos.",
+  message: "Você está mais perto do outro lado do que imagina. Confie no passo que já deu.",
+};
+
 const COUPLE = {
   title: "Fogo que aquece, não que queima",
   overview: "Vocês se encontram num ponto raro: a atração é forte e, ao mesmo tempo, há um acolhimento que deixa os dois à vontade. A Vênus de um conversa com o Marte do outro de um jeito fluido, e isso aparece no desejo e no carinho do dia a dia.\n\nO desafio é o ritmo: um decide rápido, o outro precisa de tempo. Quando isso vira conversa, e não cobrança, a relação ganha chão.",
@@ -127,6 +146,8 @@ function tarot(prompt) {
 }
 
 function respond(system, prompt) {
+  if (system.includes("\"Seu dia\"")) return PERSONAL_DAY;
+  if (system.includes("relatório mensal de sonhos")) return DREAM_REPORT;
   if (system.includes("tarot sim ou não")) return YES_NO;
   if (system.includes("baralho cigano")) return gypsy(prompt);
   if (system.includes("sinastria")) return COUPLE;

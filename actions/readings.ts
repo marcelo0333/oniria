@@ -8,6 +8,8 @@ import { generateYearForecast } from "@/lib/services/year-forecast";
 import { drawLoveTarot, unlockLoveTarot } from "@/lib/services/love-tarot";
 import { drawYesNo, openYesNo } from "@/lib/services/yes-no-tarot";
 import { drawGypsy, openGypsy } from "@/lib/services/gypsy-deck";
+import { generatePersonalDay } from "@/lib/services/personal-day";
+import { generateDreamReport } from "@/lib/services/dream-report";
 import { FORECAST_YEAR } from "@/lib/mystic/year";
 
 export async function astralAction(): Promise<ReadingResult> {
@@ -73,4 +75,14 @@ export async function drawGypsyAction(question: string): Promise<ReadingResult> 
 export async function openGypsyAction(id: string): Promise<ReadingResult> {
   const user = await requireUser();
   return runReading("cigano-abrir", () => openGypsy(user, id), "/app/baralho-cigano");
+}
+
+export async function personalDayAction(): Promise<ReadingResult> {
+  const user = await requireUser();
+  return runReading("seu-dia", () => generatePersonalDay(user), "/app");
+}
+
+export async function dreamReportAction(month: string): Promise<ReadingResult> {
+  const user = await requireUser();
+  return runReading("relatorio-sonhos", () => generateDreamReport(user, month), "/app/sonhos/relatorio");
 }
