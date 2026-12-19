@@ -17,7 +17,7 @@ const pass = fs.readFileSync(".admin-local.txt", "utf8").trim().split("\n").filt
 if (!pass) throw new Error(`senha de ${EMAIL} não encontrada em .admin-local.txt`);
 
 const PUBLIC = ["/", "/precos", "/signos", "/signos/escorpiao", "/lua", "/simbolos", "/simbolos/agua", "/consultas", "/compatibilidade",
-  "/compatibilidade/touro/escorpiao", "/contato", "/termos", "/privacidade", "/entrar", "/cadastro", "/recuperar-senha", "/seu-ano", "/tarot-do-amor"];
+  "/compatibilidade/touro/escorpiao", "/contato", "/termos", "/privacidade", "/entrar", "/cadastro", "/recuperar-senha", "/seu-ano", "/tarot-do-amor", "/mapa-do-casal", "/tarot-sim-ou-nao", "/baralho-cigano"];
 const PRIVATE = ["/app", "/app/sonhos", "/app/sonhos/novo", "/app/mapa-astral", "/app/revolucao-solar", "/app/tarot", "/app/compatibilidade",
   "/app/numerologia", "/app/consultas", "/app/indique", "/app/assinatura", "/app/perfil", "/app/conteudo", "/app/seu-ano", "/app/tarot-do-amor", "/app/mapa-do-casal", "/app/baralho-cigano", "/app/sonhos/relatorio",
   "/admin", "/admin/financeiro", "/admin/ia", "/admin/uso", "/admin/compartilhamentos", "/admin/usuarios", "/admin/custos", "/admin/premissas"];

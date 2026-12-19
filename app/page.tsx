@@ -23,7 +23,10 @@ export const metadata: Metadata = {
 const OTHER_PRODUCTS = ["revolucao-solar", "mapa-astral", "sonhos-5"];
 
 const EVERYTHING_ELSE = [
-  { title: "Mapa astral", text: "Sol, Lua, Ascendente, planetas, casas e aspectos, com cálculo astronômico.", href: "/app/mapa-astral" },
+  { title: "Mapa do casal", text: "Os dois mapas astrais cruzados. Convide a outra pessoa por link; a pontuação é grátis.", href: "/mapa-do-casal" },
+  { title: "Tarot sim ou não", text: "Uma pergunta, uma carta, uma resposta. A carta e a resposta saem de graça.", href: "/tarot-sim-ou-nao" },
+  { title: "Baralho cigano", text: "Três das 36 cartas, lidas juntas como uma frase. A primeira é grátis.", href: "/baralho-cigano" },
+  { title: "Mapa astral", text: "Essencial ou completo, com as 12 casas, os nodos lunares e todos os aspectos.", href: "/app/mapa-astral" },
   { title: "Revolução Solar", text: "O seu ano astrológico, a partir do instante em que o Sol volta ao ponto do seu nascimento.", href: "/app/revolucao-solar" },
   { title: "Tarot", text: "Uma carta grátis por dia e tiragens de três cartas para qualquer pergunta.", href: "/app/tarot" },
   { title: "Compatibilidade", text: "A química entre dois signos no amor, na amizade, na conversa e no desejo.", href: "/compatibilidade" },

@@ -20,6 +20,9 @@ export default async function Footer({ bottomNav = false }: { bottomNav?: boolea
             <li><Link className="hover:text-zinc-50" href="/lua">Fases da Lua</Link></li>
             <li><Link className="hover:text-zinc-50" href="/simbolos">Significado dos sonhos</Link></li>
             <li><Link className="hover:text-zinc-50" href="/compatibilidade">Compatibilidade de signos</Link></li>
+            <li><Link className="hover:text-zinc-50" href="/mapa-do-casal">Mapa do casal</Link></li>
+            <li><Link className="hover:text-zinc-50" href="/tarot-sim-ou-nao">Tarot sim ou não</Link></li>
+            <li><Link className="hover:text-zinc-50" href="/baralho-cigano">Baralho cigano</Link></li>
             <li><Link className="hover:text-zinc-50" href="/consultas">Consultas avulsas</Link></li>
             <li><Link className="hover:text-zinc-50" href="/precos">Planos e preços</Link></li>
           </ul>
