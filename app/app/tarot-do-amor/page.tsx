@@ -13,6 +13,7 @@ import TarotCard, { TarotBack } from "@/components/mystic/TarotCard";
 import { LoveTarotForm, UnlockLoveTarotButton } from "@/components/app/LoveTarotForm";
 import UsageMeter from "@/components/app/UsageMeter";
 import Paywall from "@/components/sections/Paywall";
+import { AfterReveal, RevealSpread } from "@/components/mystic/Reveal";
 import ShareButton from "@/components/share/ShareButton";
 
 export const metadata: Metadata = { title: "Tarot do amor" };
@@ -74,66 +75,73 @@ function Reading({ user, reading, quota, price }: { user: Awaited<ReturnType<typ
   const open = !!ai;
   const msg = (i: number) => ai?.cards.find((c) => c.name === cards[i].card.name)?.message ?? loveMeaning(cards[i].card.id, cards[i].reversed);
 
+  // reveláveis: a primeira carta sempre; as outras duas depois que a leitura é aberta
   return (
-    <article className="space-y-10">
-      <div>
-        <p className="text-zinc-400">{spread?.question}{input.name ? `, ${input.name}` : ""}</p>
-        {open ? (
-          <h2 className="mt-1 max-w-3xl text-4xl text-apricot sm:text-5xl">{ai.verdict}</h2>
-        ) : (
-          <h2 className="mt-1 max-w-3xl text-4xl sm:text-5xl">A primeira carta já falou</h2>
-        )}
-      </div>
+    <RevealSpread id={reading.id} count={open ? cards.length : 1}>
+      <article className="space-y-10">
+        <div>
+          <p className="text-zinc-400">{spread?.question}{input.name ? `, ${input.name}` : ""}</p>
+          <AfterReveal fallback={<h2 className="mt-1 max-w-3xl text-4xl sm:text-5xl">{open ? "Revele as cartas" : "A primeira carta está na mesa"}</h2>}>
+            {open ? (
+              <h2 className="mt-1 max-w-3xl text-4xl text-apricot sm:text-5xl">{ai.verdict}</h2>
+            ) : (
+              <h2 className="mt-1 max-w-3xl text-4xl sm:text-5xl">A primeira carta já falou</h2>
+            )}
+          </AfterReveal>
+        </div>
 
-      <ol className="grid gap-10 sm:grid-cols-3 sm:gap-6">
-        {cards.map(({ card, reversed, position }, i) => {
-          const visible = open || i === 0;
-          return (
-            <li key={card.id} className="flex flex-col items-center text-center">
-              <p className="mb-3 font-display text-lg text-zinc-400">{position}</p>
-              {visible ? (
-                <TarotCard id={card.id} name={card.name} reversed={reversed} delay={200 + i * 350} />
-              ) : (
-                <div className="relative aspect-[3/5] w-32 opacity-80"><TarotBack /><Lock className="absolute right-2 bottom-2 h-4 w-4 text-apricot" aria-hidden /></div>
-              )}
-              {visible ? (
-                <>
-                  <h3 className="mt-5 text-2xl">{card.name}</h3>
-                  {reversed && <p className="text-sm italic text-zinc-400">invertida</p>}
-                  <p className="mt-3 max-w-xs leading-relaxed text-zinc-300">{msg(i)}</p>
-                </>
-              ) : (
-                <p className="mt-5 max-w-xs text-zinc-400">Carta fechada</p>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+        <ol className="grid gap-10 sm:grid-cols-3 sm:gap-6">
+          {cards.map(({ card, reversed, position }, i) => {
+            const visible = open || i === 0;
+            return (
+              <li key={card.id} className="flex flex-col items-center text-center">
+                <p className="mb-3 font-display text-lg text-zinc-400">{position}</p>
+                {visible ? (
+                  <TarotCard id={card.id} name={card.name} reversed={reversed} delay={200 + i * 350} revealIndex={i} />
+                ) : (
+                  <div className="relative aspect-[3/5] w-32 opacity-80"><TarotBack /><Lock className="absolute right-2 bottom-2 h-4 w-4 text-apricot" aria-hidden /></div>
+                )}
+                {visible ? (
+                  <AfterReveal index={i}>
+                    <h3 className="mt-5 text-2xl">{card.name}</h3>
+                    {reversed && <p className="text-sm italic text-zinc-400">invertida</p>}
+                    <p className="mt-3 max-w-xs leading-relaxed text-zinc-300">{msg(i)}</p>
+                  </AfterReveal>
+                ) : (
+                  <p className="mt-5 max-w-xs text-zinc-400">Carta fechada</p>
+                )}
+              </li>
+            );
+          })}
+        </ol>
 
-      {open ? (
-        <div className="max-w-2xl space-y-5">
-          <hr className="horizon-rule mb-8" />
-          <p className="text-xl leading-relaxed text-zinc-50">{ai.overview}</p>
-          <p className="leading-relaxed text-zinc-300"><span className="font-display text-apricot">Conselho:</span> {ai.advice}</p>
-          <ShareButton kind="love" params={{ id: reading.id }} user={user} label="Postar a resposta das cartas" />
-        </div>
-      ) : quota.available > 0 ? (
-        <div className="max-w-xl space-y-4">
-          <p className="text-lg leading-relaxed text-zinc-300">As outras duas cartas completam a resposta. Ao abrir, você recebe a leitura das três juntas, feita para a sua pergunta.</p>
-          {isPaid(user) && <UsageMeter label={quota.label} used={quota.used} limit={quota.limit} credits={quota.credits} period={quota.period} />}
-          <UnlockLoveTarotButton id={reading.id}>Revelar as outras duas cartas</UnlockLoveTarotButton>
-        </div>
-      ) : (
-        <div className="max-w-2xl">
-          <Paywall
-            user={user}
-            kind="LOVE_TAROT"
-            next={`/app/tarot-do-amor?r=${reading.id}`}
-            title="Revele as outras duas cartas"
-            subtitle={`A resposta completa para “${spread?.question ?? "a sua pergunta"}”, com a leitura das três cartas. ${isPaid(user) ? `Preço de assinante: ${price}.` : `Só esta tiragem: ${price}.`}`}
-          />
-        </div>
-      )}
-    </article>
+        <AfterReveal>
+          {open ? (
+            <div className="max-w-2xl space-y-5">
+              <hr className="horizon-rule mb-8" />
+              <p className="text-xl leading-relaxed text-zinc-50">{ai.overview}</p>
+              <p className="leading-relaxed text-zinc-300"><span className="font-display text-apricot">Conselho:</span> {ai.advice}</p>
+              <ShareButton kind="love" params={{ id: reading.id }} user={user} label="Postar a resposta das cartas" />
+            </div>
+          ) : quota.available > 0 ? (
+            <div className="max-w-xl space-y-4">
+              <p className="text-lg leading-relaxed text-zinc-300">As outras duas cartas completam a resposta. Ao abrir, você recebe a leitura das três juntas, feita para a sua pergunta.</p>
+              {isPaid(user) && <UsageMeter label={quota.label} used={quota.used} limit={quota.limit} credits={quota.credits} period={quota.period} />}
+              <UnlockLoveTarotButton id={reading.id}>Revelar as outras duas cartas</UnlockLoveTarotButton>
+            </div>
+          ) : (
+            <div className="max-w-2xl">
+              <Paywall
+                user={user}
+                kind="LOVE_TAROT"
+                next={`/app/tarot-do-amor?r=${reading.id}`}
+                title="Revele as outras duas cartas"
+                subtitle={`A resposta completa para “${spread?.question ?? "a sua pergunta"}”, com a leitura das três cartas. ${isPaid(user) ? `Preço de assinante: ${price}.` : `Só esta tiragem: ${price}.`}`}
+              />
+            </div>
+          )}
+        </AfterReveal>
+      </article>
+    </RevealSpread>
   );
 }

@@ -140,6 +140,7 @@ export default async function Dashboard() {
       <Section title="Carta do dia" aside={daily ? <ShareButton kind="tarot" params={{ id: daily.id }} user={user} label="Postar minha carta" /> : undefined}>
         {daily ? (
           <TarotView
+            revealId={daily.id}
             output={daily.output as unknown as TarotOutput}
             lockedNote={!paid && <Link href="/precos" className="inline-flex items-center gap-2 text-sm text-apricot underline underline-offset-4"><Lock className="h-4 w-4" aria-hidden /> A mensagem personalizada desta carta faz parte do plano Místico</Link>}
           />

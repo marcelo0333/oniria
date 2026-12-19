@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import CardReveal from "./CardReveal";
 import { CardLight, TarotBack } from "./TarotCard";
 
 /**
@@ -47,14 +48,14 @@ function Front({ number, name, inset }: { number: number; name: string; inset: s
 
 const SIZES = { sm: "w-24", md: "w-32", lg: "w-40 sm:w-44" } as const;
 
-export default function GypsyCard({ number, name, inset, size = "md", delay = 0, className = "" }: { number: number; name: string; inset: string; size?: keyof typeof SIZES; delay?: number; className?: string }) {
+export default function GypsyCard({ number, name, inset, size = "md", delay = 0, className = "", revealIndex }: { number: number; name: string; inset: string; size?: keyof typeof SIZES; delay?: number; className?: string; revealIndex?: number }) {
   return (
-    <div className={`tarot-flip ${SIZES[size]} aspect-[3/5] ${className}`} style={{ "--tarot-delay": `${delay}ms` } as CSSProperties}>
+    <CardReveal className={`tarot-flip ${SIZES[size]} aspect-[3/5] ${className}`} style={{ "--tarot-delay": `${delay}ms` } as CSSProperties} revealIndex={revealIndex}>
       <div className="tarot-inner">
         <div className="tarot-face"><Front number={number} name={name} inset={inset} /></div>
         <div className="tarot-face tarot-back"><TarotBack /></div>
       </div>
       <CardLight />
-    </div>
+    </CardReveal>
   );
 }

@@ -16,6 +16,7 @@ import { PRODUCT_BY_ID, formatCents, priceFor } from "@/lib/products";
 import { isPaid } from "@/lib/plans";
 import TarotView from "@/components/mystic/TarotView";
 import TarotCard from "@/components/mystic/TarotCard";
+import { AfterReveal, RevealSpread } from "@/components/mystic/Reveal";
 import ActionButton from "@/components/app/ActionButton";
 import UsageMeter from "@/components/app/UsageMeter";
 import { TarotThreeForm } from "@/components/app/ReadingForms";
@@ -74,6 +75,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
       >
         {daily ? (
           <TarotView
+            revealId={daily.id}
             output={daily.output as unknown as TarotOutput}
             lockedNote={!paid && <Link href="/precos" className="inline-flex items-center gap-2 text-sm text-apricot underline underline-offset-4"><Lock className="h-4 w-4" aria-hidden /> A mensagem personalizada desta carta faz parte do plano Místico</Link>}
           />
@@ -118,7 +120,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
         {shownThree && (
           <div className="mt-12 space-y-4">
             <div className="flex justify-end"><ShareButton kind="tarot" params={{ id: shownThree.id }} user={user} label="Postar minha tiragem" /></div>
-            <TarotView output={shownThree.output as unknown as TarotOutput} />
+            <TarotView revealId={shownThree.id} output={shownThree.output as unknown as TarotOutput} />
           </div>
         )}
         <History
@@ -139,38 +141,42 @@ function YesNoResult({ user, reading, quota }: { user: CurrentUser; reading: Rea
   const price = formatCents(priceFor(PRODUCT_BY_ID["tarot-sim-ou-nao"], user));
 
   return (
-    <article className="grid items-start gap-10 sm:grid-cols-[auto_1fr] sm:gap-14">
-      <TarotCard id={card.id} name={card.name} reversed={reversed} size="lg" className="mx-auto" />
-      <div className="max-w-xl">
-        <p className="text-zinc-400">{question}</p>
-        <p className="mt-1 font-display text-7xl text-apricot">{answerLabel}.</p>
-        <p className="mt-5 text-xl text-zinc-50">{card.name}{reversed && <span className="text-zinc-400">, invertida</span>}</p>
-        <p className="mt-2 leading-relaxed text-zinc-300">{reversed ? card.reversed : card.upright}</p>
+    <RevealSpread id={reading.id} count={1}>
+      <article className="grid items-start gap-10 sm:grid-cols-[auto_1fr] sm:gap-14">
+        <TarotCard id={card.id} name={card.name} reversed={reversed} size="lg" className="mx-auto" revealIndex={0} />
+        <div className="max-w-xl">
+          <p className="text-zinc-400">{question}</p>
+          <AfterReveal index={0} fallback={<p className="mt-3 text-lg text-zinc-300">A resposta está na carta. Revele para ver.</p>}>
+            <p className="mt-1 font-display text-7xl text-apricot">{answerLabel}.</p>
+            <p className="mt-5 text-xl text-zinc-50">{card.name}{reversed && <span className="text-zinc-400">, invertida</span>}</p>
+            <p className="mt-2 leading-relaxed text-zinc-300">{reversed ? card.reversed : card.upright}</p>
 
-        <div className="mt-8">
-          {ai ? (
-            <div className="space-y-4">
-              <p className="text-lg leading-relaxed text-zinc-50">{ai.why}</p>
-              <p className="leading-relaxed text-zinc-300"><span className="font-display text-apricot">O que fazer agora:</span> {ai.advice}</p>
+            <div className="mt-8">
+              {ai ? (
+                <div className="space-y-4">
+                  <p className="text-lg leading-relaxed text-zinc-50">{ai.why}</p>
+                  <p className="leading-relaxed text-zinc-300"><span className="font-display text-apricot">O que fazer agora:</span> {ai.advice}</p>
+                </div>
+              ) : quota.available > 0 ? (
+                <div className="space-y-4">
+                  <p className="leading-relaxed text-zinc-300">Por que a carta respondeu assim para a sua pergunta, e o que fazer agora.</p>
+                  {isPaid(user) && <UsageMeter label={quota.label} used={quota.used} limit={quota.limit} credits={quota.credits} period={quota.period} />}
+                  <OpenYesNoButton id={reading.id}>Entender a resposta</OpenYesNoButton>
+                </div>
+              ) : (
+                <Paywall
+                  user={user}
+                  kind="YES_NO_TAROT"
+                  next={`/app/tarot?sn=${reading.id}#sim-ou-nao`}
+                  title={`Por que a carta disse ${answerLabel.toLowerCase()}?`}
+                  subtitle={`A leitura da carta para a sua pergunta e o que fazer agora. ${isPaid(user) ? `Preço de assinante: ${price}.` : `Só esta pergunta: ${price}.`}`}
+                />
+              )}
             </div>
-          ) : quota.available > 0 ? (
-            <div className="space-y-4">
-              <p className="leading-relaxed text-zinc-300">Por que a carta respondeu assim para a sua pergunta, e o que fazer agora.</p>
-              {isPaid(user) && <UsageMeter label={quota.label} used={quota.used} limit={quota.limit} credits={quota.credits} period={quota.period} />}
-              <OpenYesNoButton id={reading.id}>Entender a resposta</OpenYesNoButton>
-            </div>
-          ) : (
-            <Paywall
-              user={user}
-              kind="YES_NO_TAROT"
-              next={`/app/tarot?sn=${reading.id}#sim-ou-nao`}
-              title={`Por que a carta disse ${answerLabel.toLowerCase()}?`}
-              subtitle={`A leitura da carta para a sua pergunta e o que fazer agora. ${isPaid(user) ? `Preço de assinante: ${price}.` : `Só esta pergunta: ${price}.`}`}
-            />
-          )}
+          </AfterReveal>
         </div>
-      </div>
-    </article>
+      </article>
+    </RevealSpread>
   );
 }
 
