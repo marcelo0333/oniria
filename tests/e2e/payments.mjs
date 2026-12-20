@@ -30,7 +30,7 @@ try {
     await page.click('button:has-text("Interpretar meu sonho")');
     await page.waitForURL(/\/app\/sonhos\/[0-9a-f-]{36}/, { timeout: 30000 });
   }
-  await page.waitForSelector("text=Seu sonho foi salvo", { timeout: 10000 });
+  await page.waitForSelector("text=Seu sonho está guardado", { timeout: 10000 });
   const lockedUrl = page.url();
 
   // compra avulsa a partir do paywall → volta para o próprio sonho, confirmada, e a interpretação abre sozinha
@@ -38,7 +38,7 @@ try {
   await page.waitForSelector("text=Pagamento confirmado", { timeout: 20000 });
   ok("compra avulsa confirmada no retorno do checkout", (await q(`SELECT status FROM "Purchase" WHERE "userId"=$1 AND kind='DREAM'`, [user.id]))[0]?.status === "PAID");
   ok("volta para o mesmo sonho", new URL(page.url()).pathname === new URL(lockedUrl).pathname);
-  await page.waitForSelector("text=Simbolismo", { timeout: 30000 });
+  await page.waitForSelector("text=O que cada símbolo diz", { timeout: 30000 });
   ok("a interpretação abre sozinha com o crédito comprado", (await q(`SELECT balance FROM "CreditBalance" WHERE "userId"=$1 AND kind='DREAM'`, [user.id]))[0]?.balance === 0);
 
   // compra da Revolução Solar e reembolso self-service (não usada)

@@ -66,7 +66,7 @@ try {
   const ctxB = await browser.newContext();
   const landing = await ctxB.newPage();
   await landing.goto(`${BASE}/compatibilidade/leao/sagitario?via=${code}&src=share:compat`);
-  ok("página pública de compatibilidade", (await landing.locator("text=Leão + Sagitário").count()) > 0);
+  ok("página pública de compatibilidade", (await landing.locator("text=Leão e Sagitário").count()) > 0);
   const cookies = await ctxB.cookies();
   ok("cookie de indicação gravado", cookies.some((c) => c.name === "oniria_via" && c.value === code));
   const emailB = `share-b+${stamp}@example.com`;

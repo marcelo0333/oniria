@@ -4,6 +4,8 @@ import Stripe from "stripe";
 import pg from "pg";
 import "dotenv/config";
 
+process.env.TZ = "UTC"; // o banco grava as datas em UTC; sem isso o teste falhava fora desse fuso
+
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const SECRET = process.env.STRIPE_WEBHOOK_SECRET ?? "whsec_test";
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });

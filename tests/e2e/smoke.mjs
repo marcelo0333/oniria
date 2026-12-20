@@ -15,6 +15,7 @@ const ok = (name, cond, extra = "") => { results.push({ name, pass: !!cond, extr
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? "/opt/pw-browsers/chromium-1194/chrome-linux/chrome", args: ["--no-sandbox"] });
 const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
 const errors = [];
+const CLOSED_CARD = 'button[aria-label="Revelar a carta"]';
 page.on("pageerror", (e) => errors.push(`${page.url()} → ${e.message.slice(0, 120)}`));
 
 try {
@@ -55,8 +56,9 @@ try {
   await page.waitForSelector("text=Horóscopo", { timeout: 20000 });
   ok("dashboard mostra horóscopo do signo", await page.locator("text=Touro").count() > 0);
 
-  await page.click('button:has-text("Revelar minha carta do dia")');
-  await page.waitForSelector("text=exclusiva do plano Místico", { timeout: 20000 });
+  await page.click('button:has-text("Virar a carta do dia")');
+  await page.click(CLOSED_CARD); // a carta chega de costas: um toque revela
+  await page.waitForSelector("text=A mensagem personalizada desta carta faz parte do plano Místico", { timeout: 20000 });
   ok("grátis: carta do dia sem IA + gatilho de upgrade", true);
 
   // ── degustação: 1º sonho interpretado ──
@@ -66,7 +68,7 @@ try {
   await page.waitForURL(/\/app\/sonhos\/[0-9a-f-]{36}/, { timeout: 30000 });
   await page.waitForSelector("text=O Farol na Maré da Lua", { timeout: 10000 });
   ok("1º sonho interpretado grátis", true);
-  ok("grátis: 2ª imagem bloqueada + banner de upgrade", (await page.locator("text=exclusiva do plano Místico").count()) > 0 && (await page.locator("text=Gostou?").count()) > 0);
+  ok("grátis: 2ª imagem bloqueada + banner de upgrade", (await page.locator("text=A imagem da emoção do seu sonho faz parte do plano Místico").count()) > 0 && (await page.locator("text=Gostou?").count()) > 0);
   const dreamUrl = page.url();
   await page.click('button:has-text("Gerar link público")');
   await page.waitForSelector('button:has-text("Compartilhar")', { timeout: 10000 });
@@ -74,11 +76,11 @@ try {
 
   // ── 2º sonho: salvo bloqueado (sem custo de IA) com paywall ──
   await page.goto(`${BASE}/app/sonhos/novo`);
-  ok("aviso de que o próximo sonho fica bloqueado", (await page.locator("text=a interpretação é desbloqueada").count()) > 0);
+  ok("aviso de que o próximo sonho fica bloqueado", (await page.locator("text=a interpretação é liberada").count()) > 0);
   await page.fill('textarea[name=description]', "Sonhei que eu voava sobre uma cidade antiga cheia de torres douradas ao amanhecer.");
   await page.click('button:has-text("Interpretar meu sonho")');
   await page.waitForURL(/\/app\/sonhos\/[0-9a-f-]{36}/, { timeout: 30000 });
-  await page.waitForSelector("text=Seu sonho foi salvo no diário", { timeout: 10000 });
+  await page.waitForSelector("text=Seu sonho está guardado", { timeout: 10000 });
   ok("2º sonho salvo bloqueado com paywall", (await page.locator('button:has-text("Desbloquear só esta")').count()) > 0 && (await page.locator('button:has-text("dias grátis")').count()) > 0);
   const lockedUrl = page.url();
   await page.goto(`${BASE}/app/sonhos`);
@@ -87,11 +89,11 @@ try {
   // ── paywalls com prévia gratuita ──
   await page.goto(`${BASE}/app/mapa-astral`);
   await page.waitForSelector("text=Ascendente", { timeout: 15000 });
-  ok("grátis: mapa calculado + paywall da leitura", (await page.locator("text=Sua leitura completa está a um passo").count()) > 0);
+  ok("grátis: mapa calculado + paywall da leitura", (await page.locator("text=A leitura do seu mapa").count()) > 0 && (await page.locator('button:has-text("Ler por R$")').count()) === 2);
   await page.goto(`${BASE}/app/compatibilidade?a=touro&b=escorpiao`);
   ok("grátis: pontuação de compatibilidade + paywall da leitura", (await page.locator("text=Touro e Escorpião").count()) > 0 && (await page.locator("text=A leitura completa de Touro e Escorpião").count()) > 0);
   await page.goto(`${BASE}/app/numerologia?nome=Maria%20da%20Silva&data=1990-05-15`);
-  ok("grátis: números calculados + paywall da leitura", (await page.locator("text=Caminho de vida").count()) > 0 && (await page.locator("text=O que seus números dizem").count()) > 0);
+  ok("grátis: números calculados + paywall da leitura", (await page.locator("text=Caminho de vida").count()) > 0 && (await page.locator("text=O que os seus números dizem").count()) > 0);
   await page.goto(`${BASE}/app/tarot`);
   ok("grátis: tarot de 3 cartas com paywall", (await page.locator("text=Faça sua pergunta às cartas").count()) > 0);
   await page.goto(`${BASE}/app/revolucao-solar`);
@@ -101,14 +103,14 @@ try {
   { const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL }); await pool.query(`INSERT INTO "CreditBalance" ("userId", kind, balance, "updatedAt") SELECT id, 'DREAM', 1, now() FROM "User" WHERE email=$1`, [email]); await pool.end(); }
   await page.goto(lockedUrl);
   await page.click('button:has-text("Interpretar este sonho")');
-  await page.waitForSelector("text=Simbolismo", { timeout: 30000 });
+  await page.waitForSelector("text=O que cada símbolo diz", { timeout: 30000 });
   ok("crédito avulso desbloqueia o sonho salvo", true);
 
   // ── assinante (Místico ativo): recursos liberados ──
   { const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL }); await pool.query(`UPDATE "User" SET plan='MISTICO', "subscriptionStatus"='active', "currentPeriodEnd"=now() + interval '30 days' WHERE email=$1`, [email]); await pool.end(); }
   await page.goto(`${BASE}/app/mapa-astral`);
-  await page.click('button:has-text("Gerar minha leitura")');
-  await page.waitForSelector("text=Sua essência", { timeout: 30000 });
+  await page.click('button:has-text("Ler o meu mapa completo")');
+  await page.waitForSelector("text=As 12 casas", { timeout: 30000 });
   ok("assinante: leitura do mapa astral", true);
   await page.goto(`${BASE}/app/compatibilidade?a=touro&b=escorpiao`);
   await page.click('button:has-text("Ver a leitura completa do casal")');
@@ -120,9 +122,10 @@ try {
   await page.waitForURL(/numerologia\?r=/, { timeout: 30000 });
   ok("assinante: numerologia completa", (await page.locator("text=Caminho de vida").count()) > 0);
   await page.goto(`${BASE}/app/tarot`);
-  await page.click('button:has-text("Tirar 3 cartas")');
+  await page.click('button:has-text("Tirar três cartas")');
   await page.waitForURL(/tarot\?r=/, { timeout: 30000 });
-  ok("assinante: tarot 3 cartas", await page.locator("text=Passado").count() > 0);
+  await page.locator(CLOSED_CARD).nth(2).waitFor({ timeout: 15000 });
+  ok("assinante: tarot 3 cartas, de costas para revelar", (await page.locator(CLOSED_CARD).count()) === 3);
   await page.goto(`${BASE}/consultas`);
   ok("assinante vê preço com desconto nas avulsas", (await page.locator("text=preço de assinante").count()) > 0);
 
