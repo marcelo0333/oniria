@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { NatalChart } from "@/lib/mystic/astro";
-import { ZODIAC_ORDER } from "@/lib/mystic/signs";
+import { getSign, ZODIAC_ORDER } from "@/lib/mystic/signs";
+import { BigThreeRow } from "./BigThree";
 
 const fmt = (deg: number) => `${Math.floor(deg)}°${String(Math.round((deg % 1) * 60)).padStart(2, "0")}'`;
 
@@ -112,21 +113,10 @@ export function ChartWheel({ chart, drawn = false }: { chart: NatalChart; drawn?
 }
 
 export default function ChartView({ chart }: { chart: NatalChart }) {
-  const big3 = [
-    { label: "Sol", hint: "quem você é", sign: chart.planets.find((p) => p.key === "sun")!.signName },
-    { label: "Lua", hint: "o que sente", sign: chart.planets.find((p) => p.key === "moon")!.signName },
-    { label: "Ascendente", hint: "como te veem", sign: chart.ascendant?.signName ?? "sem hora de nascimento" },
-  ];
+  const signOf = (key: string) => getSign(chart.planets.find((p) => p.key === key)!.sign)!;
   return (
     <div className="space-y-12">
-      <dl className="grid divide-y divide-white/[0.08] border-y border-white/[0.08] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        {big3.map((b) => (
-          <div key={b.label} className="py-5 sm:px-6 sm:first:pl-0">
-            <dt className="text-zinc-400">{b.label}, {b.hint}</dt>
-            <dd className={`mt-1 font-display ${b.sign.length > 12 ? "text-xl text-zinc-400" : "text-4xl text-zinc-50"}`}>{b.sign}</dd>
-          </div>
-        ))}
-      </dl>
+      <BigThreeRow sun={signOf("sun")} moon={signOf("moon")} ascendant={getSign(chart.ascendant?.sign) ?? null} />
 
       <div className="grid items-start gap-10 lg:grid-cols-[1.1fr_1fr]">
         <figure>

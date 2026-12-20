@@ -196,7 +196,7 @@ function Revelation({ firstName, chart, signs, onNext }: { firstName: string; ch
       <h1 className="mt-2 text-4xl leading-tight sm:text-5xl">
         {firstName}, você é de {signs.sun.name} com Lua em {signs.moon.name}.
       </h1>
-      <div className="wheel-glow mx-auto mt-6 max-w-xs sm:max-w-sm">
+      <div className="wheel-glow mx-auto mt-4 max-w-[17rem] sm:mt-6 sm:max-w-sm">
         <ChartWheel chart={chart} drawn />
       </div>
       <BigThreeRow {...signs} className="reveal-steps mt-4" />

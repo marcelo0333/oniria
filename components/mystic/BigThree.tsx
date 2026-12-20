@@ -55,7 +55,11 @@ export default function BigThree({ sun, moon, ascendant, lock }: Props) {
   );
 }
 
-/** Só a linha com os três signos, para quando os textos não cabem (a revelação no meio do questionário). */
+/**
+ * Só os três signos, sem os textos (a revelação no meio do questionário e o topo do mapa astral).
+ * Quem decide o formato é a largura do espaço, não a da tela (@container): estreito, um signo por linha;
+ * largo, três colunas, com a letra do tamanho em que "Capricórnio", o nome mais comprido, ainda cabe.
+ */
 export function BigThreeRow({ sun, moon, ascendant, className = "" }: Omit<Props, "lock"> & { className?: string }) {
   const rows = [
     { label: "Sol", hint: "quem você é", sign: sun },
@@ -63,26 +67,28 @@ export function BigThreeRow({ sun, moon, ascendant, className = "" }: Omit<Props
     { label: "Ascendente", hint: "como te veem", sign: ascendant },
   ];
   return (
-    <dl className={`grid grid-cols-3 divide-x divide-white/[0.08] border-y border-white/[0.08] ${className}`}>
-      {rows.map((r) => (
-        <div key={r.label} className="px-3 py-5 first:pl-0 sm:px-6">
-          <dt className="text-sm text-zinc-400 sm:text-base">
-            {r.label}
-            <span className="hidden sm:inline">, {r.hint}</span>
-          </dt>
-          <dd className="mt-1 flex flex-col">
-            {r.sign ? (
-              <>
-                <span className="font-display text-2xl leading-none text-apricot sm:text-3xl" aria-hidden>{T(r.sign.glyph)}</span>
-                <span className="mt-1 font-display text-2xl text-zinc-50 sm:text-4xl">{r.sign.name}</span>
-              </>
-            ) : (
-              <span className="text-zinc-400">sem a hora</span>
-            )}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <div className="@container">
+      <dl className={`divide-y divide-white/[0.08] border-y border-white/[0.08] @lg:grid @lg:grid-cols-3 @lg:divide-x @lg:divide-y-0 ${className}`}>
+        {rows.map((r) => (
+          <div key={r.label} className="flex items-center justify-between gap-4 py-2 @lg:block @lg:px-5 @lg:py-5 @lg:first:pl-0">
+            <dt className="text-zinc-300">
+              {r.label}
+              <span className="hidden text-sm text-zinc-400 @lg:block">{r.hint}</span>
+            </dt>
+            <dd className="flex items-center gap-3 font-display text-xl @xs:text-2xl @lg:mt-3 @lg:flex-col @lg:items-start @lg:gap-1 @2xl:text-3xl">
+              {r.sign ? (
+                <>
+                  <span className="order-last leading-none text-apricot @lg:order-none @lg:text-3xl" aria-hidden>{T(r.sign.glyph)}</span>
+                  <span className="text-zinc-50">{r.sign.name}</span>
+                </>
+              ) : (
+                <span className="font-sans text-base text-zinc-400">sem a hora de nascimento</span>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 
