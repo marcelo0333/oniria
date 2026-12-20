@@ -37,6 +37,7 @@ Drive it (screenshots go to `%TEMP%/oniria-shots/`, paths are printed):
 | `ONLY=/precos,/app/tarot node .claude/skills/run-oniria/audit.mjs` | same, only those routes |
 | `node .claude/skills/run-oniria/flows.mjs admin` | dream → mapa astral → revolução solar → carta do dia → tarot 3 cartas → compat → numerologia → admin `/app/conteudo` (re-runnable) |
 | `node .claude/skills/run-oniria/flows.mjs compra` | new free account → paywall → buy avulsa (simulated checkout page) → subscribe with trial → plan active via webhook |
+| `node .claude/skills/run-oniria/flows.mjs descobrir` | visitor on mobile: `/descobrir` quiz → Sol, Lua and ascendant → signup carries the answers → retrato in the app |
 | `node .claude/skills/run-oniria/driver.mjs flow` | signup → profile → first dream; saves session |
 | `MSYS_NO_PATHCONV=1 node .claude/skills/run-oniria/driver.mjs shot /app/tarot` | screenshot one route with the saved session (`--anon` for logged out) |
 
@@ -69,6 +70,9 @@ npx tsc --noEmit && npx eslint <files>
 - **ESM scripts outside the repo** can't `import "D:/..."`; use `file:///D:/projeto/oniria/node_modules/playwright/index.mjs`.
 - **Playwright browsers aren't downloaded**: the scripts use the installed Chrome (`channel: "chrome"`); `CHROMIUM_PATH` overrides. The repo's `tests/e2e/*.mjs` hardcode a Linux Chromium path — pass `CHROMIUM_PATH` there.
 - **Fake AI output gets persisted**: horóscopos are cached per sign/day in the `Horoscope` table. After switching to real AI, clear today's rows (`DELETE FROM "Horoscope" WHERE date = '<YYYY-MM-DD>'`).
+- **Server started with `LAN=1`**: the fake Stripe sends the buyer back to the LAN address, so run `flows.mjs` with `BASE_URL=http://<LAN-IP>:3000`; on `localhost` the login cookie is missing after checkout and the flow lands on `/entrar`.
+- **Card spreads start face down** (tap to reveal): flows call `revealCards()` before buying and after paying.
+- **Docker Desktop stopped** = Postgres on 5433 down (db tests fail, app 500s): start Docker Desktop, then `docker start oniria-db`.
 - **Signup rate limit (5/h per IP)**: `flows.mjs`/`driver.mjs` clear the `RateLimit` table first (local DB only).
 - **Subscription activates only by webhook.** The fake Stripe sends a signed `customer.subscription.created` only when started with `WEBHOOK_URL` (dev.sh does); `FAKE_CHECKOUT_PAGE=1` shows a simulated checkout at `:4020/checkout/<id>`. The e2e suite (`tests/e2e/run.sh`) doesn't set them and keeps the old instant-approve behaviour.
 - The `python` command on this machine is the Microsoft Store stub: it hangs. Use node for scripting.
