@@ -1,7 +1,7 @@
 import "server-only";
 import type { CurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { SIGN_BY_SLUG } from "@/lib/mystic/signs";
+import { getSign, SIGN_BY_SLUG } from "@/lib/mystic/signs";
 import { compatibility } from "@/lib/mystic/compat";
 import { SYMBOL_BY_SLUG } from "@/lib/mystic/symbols";
 import { NUMBER_MEANING } from "@/lib/mystic/numerology";
@@ -70,17 +70,17 @@ export async function buildShareCard(kind: ShareKind, q: URLSearchParams, user: 
       };
     }
     case "big3": {
-      if (!user) return null;
-      const chart = userChart(user);
-      if (!chart) return null;
-      const sun = chart.planets.find((p) => p.key === "sun")!;
-      const moon = chart.planets.find((p) => p.key === "moon")!;
+      // com conta: o mapa da pessoa; sem conta (fim do questionário de /descobrir): os signos vêm no endereço
+      const signs = user ? big3OfUser(user) : big3OfParams(q);
+      if (!signs) return null;
+      const { sun, moon, ascendant } = signs;
       return {
-        card: { ...base, kicker: "Meu Big 3", title: "Sol, Lua e Ascendente", rows: [{ label: "Sol", value: sun.signName }, { label: "Lua", value: moon.signName }, { label: "Ascendente", value: chart.ascendant?.signName ?? "?" }], body: "Essência, emoções e primeira impressão — calculados no instante do meu nascimento.", cta: "Calcule o seu mapa em" },
-        link: home,
+        card: { ...base, kicker: "Meu Big 3", title: "Sol, Lua e Ascendente", rows: [{ label: "Sol", value: sun }, { label: "Lua", value: moon }, { label: "Ascendente", value: ascendant ?? "?" }], body: "Essência, emoções e primeira impressão — calculados no instante do meu nascimento.", cta: "Calcule o seu mapa em" },
+        link: user ? home : shareLink("/descobrir", null, "share:big3"),
         title: "Meu Big 3",
-        text: `Meu Big 3: Sol em ${sun.signName}, Lua em ${moon.signName}${chart.ascendant ? ` e Ascendente em ${chart.ascendant.signName}` : ""}. Qual é o seu?`,
-        isPublic: false,
+        text: `Meu Big 3: Sol em ${sun}, Lua em ${moon}${ascendant ? ` e Ascendente em ${ascendant}` : ""}. Qual é o seu?`,
+        // sem conta, a imagem só depende dos três signos: igual para todos que têm a mesma combinação
+        isPublic: !user,
       };
     }
     case "tarot": {
@@ -205,6 +205,23 @@ export async function buildShareCard(kind: ShareKind, q: URLSearchParams, user: 
 export type ShareProps = { imageUrl: string; link: string; title: string; text: string; kind: ShareKind };
 
 /** Dados para o menu de compartilhar (link com indicação, texto e URL da imagem), sem gerar a imagem. */
+type Big3Names = { sun: string; moon: string; ascendant: string | null };
+
+function big3OfUser(user: CurrentUser): Big3Names | null {
+  const chart = userChart(user);
+  if (!chart) return null;
+  const signOf = (key: string) => chart.planets.find((p) => p.key === key)!.signName;
+  return { sun: signOf("sun"), moon: signOf("moon"), ascendant: chart.ascendant?.signName ?? null };
+}
+
+/** ?sol=touro&lua=libra&asc=gemeos (o ascendente é opcional). */
+function big3OfParams(q: URLSearchParams): Big3Names | null {
+  const sun = getSign(q.get("sol"));
+  const moon = getSign(q.get("lua"));
+  if (!sun || !moon) return null;
+  return { sun: sun.name, moon: moon.name, ascendant: getSign(q.get("asc"))?.name ?? null };
+}
+
 export async function shareProps(kind: ShareKind, params: Record<string, string>, user: CurrentUser | null): Promise<ShareProps | null> {
   const q = new URLSearchParams(params);
   const card = await buildShareCard(kind, q, user, { withImage: false });

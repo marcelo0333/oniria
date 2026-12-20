@@ -333,34 +333,41 @@ if (which === "descobrir") {
   await page.setViewportSize({ width: 390, height: 844 });
   const email = `descobrir+${Date.now()}@oniria.test`;
   const choose = async (label) => { await page.click(`label:has-text("${label}")`); };
-  await step("da página inicial para o questionário", async () => {
+  // no celular o botão da vez fica preso no pé da tela
+  const pinnedContinue = async () => {
+    const box = await page.locator('button:has-text("Continuar")').last().boundingBox();
+    if (!box || box.y + box.height < 844 - 120) throw new Error(`o "Continuar" não está preso embaixo (y=${box?.y})`);
+  };
+  await step("da página inicial para o questionário, sem menu nem rodapé", async () => {
     await page.goto(BASE);
     await page.click('a[href="/descobrir"]:has-text("descubra")');
     await page.waitForURL(/\/descobrir/, { timeout: 15000 });
     await page.waitForSelector("text=Pergunta 1 de 6");
+    if (await page.locator("footer").count()) throw new Error("o rodapé apareceu no questionário");
+    if (await page.locator('header a:has-text("Começar grátis")').count()) throw new Error("o menu do site apareceu no questionário");
     await shot("pergunta-tratamento");
   });
   await step("tratamento e nome", async () => {
     await choose("Ela");
     await page.waitForSelector("text=como podemos te chamar");
     await page.fill("input[name=name]", "Lia");
+    await pinnedContinue();
     await page.click('button:has-text("Continuar")');
     await page.waitForSelector("text=Quando você nasceu, Lia?");
   });
-  await step("nascimento com cidade e a revelação do céu", async () => {
+  await step("nascimento com cidade e a roda do mapa se desenhando", async () => {
     await page.fill("input[name=birthDate]", "1992-05-14");
     await page.fill("input[name=birthTime]", "08:30");
     await page.fill("input[name=birthPlace]", "São Paulo");
     await shot("nascimento");
-    const search = page.locator('button:has-text("Buscar")');
-    if (await search.count()) {
-      await search.first().click();
-      await page.locator("li button, [role=option]").first().click({ timeout: 15000 }).catch(() => console.log("  (sem resultado da busca de cidade; segue sem ascendente)"));
-    }
+    await page.click('button:has-text("Buscar")');
+    await page.locator("li button").first().click({ timeout: 15000 }).catch(() => console.log("  (sem resultado da busca de cidade; segue sem ascendente)"));
     await page.click('button:has-text("Continuar")');
     await page.waitForSelector("text=Lia, você é de Touro", { timeout: 15000 });
-    await page.waitForTimeout(1500); // a revelação aparece com um fade
-    await shot("revelacao");
+    await page.waitForSelector("svg.wheel-draw");
+    await page.waitForTimeout(1200); await shot("revelacao-desenhando");
+    await page.waitForTimeout(3000); await shot("revelacao");
+    await pinnedContinue();
   });
   await step("amor, focos e sonhos", async () => {
     await page.click('button:has-text("Continuar")');
@@ -371,12 +378,24 @@ if (which === "descobrir") {
     await page.waitForSelector("text=Lia, este é o seu retrato.", { timeout: 10000 });
     await shot("retrato-trancado");
   });
+  await step("a folha de cadastro sobe sozinha e fecha para ver o retrato", async () => {
+    await page.waitForSelector('section[aria-label="Criar conta"] >> text=Crie a sua conta grátis, Lia', { state: "visible" });
+    await page.waitForTimeout(700); await shot("folha-cadastro");
+    await page.click('button:has-text("Agora não")');
+    await page.waitForSelector("text=Falta pouco para ler");
+  });
+  await step("cartão do Big 3 para compartilhar", async () => {
+    const img = page.locator('img[src*="/api/share/big3"]');
+    await img.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => { const i = document.querySelector('img[src*="/api/share/big3"]'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 20000 });
+    await shot("cartao-big3");
+  });
   await step("recarregar não perde as respostas", async () => {
     await page.reload();
     await page.waitForSelector("text=Lia, este é o seu retrato.", { timeout: 10000 });
   });
   await step("cadastro leva as respostas", async () => {
-    await page.click('a:has-text("Criar conta e ler")');
+    await page.click('button:has-text("Criar conta e ler")');
     if ((await page.inputValue("input[name=name]")) !== "Lia") throw new Error("o nome não veio do questionário");
     await page.fill("input[name=email]", email); await page.fill("input[name=password]", "senha1234");
     await page.check("input[name=terms]"); await page.click('form button:has-text("Criar conta grátis")');

@@ -239,6 +239,30 @@ select.field option { background: #1a2042; }
 .reveal-text { animation: revealText 0.6s ease 1.2s both; }
 @keyframes revealText { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
+/* Roda do mapa se desenhando (revelação do questionário): anéis → signos → planetas → aspectos. ~3,5 s no total. */
+.wheel-draw .wheel-ring { stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: wheelTrace 1.4s ease-out forwards; }
+.wheel-draw .wheel-tick, .wheel-draw .wheel-axis { opacity: 0; animation: wheelFade 0.8s ease 0.8s forwards; }
+.wheel-draw .wheel-sign { opacity: 0; animation: wheelFade 0.4s ease forwards; animation-delay: calc(0.5s + var(--i) * 60ms); }
+.wheel-draw .wheel-planet { opacity: 0; transform-box: fill-box; transform-origin: center; animation: wheelPop 0.5s ease forwards; animation-delay: calc(1.3s + var(--i) * 110ms); }
+.wheel-draw .wheel-aspect { stroke-dasharray: 400; stroke-dashoffset: 400; animation: wheelTrace 1s ease-in-out forwards; animation-delay: calc(2.4s + var(--i) * 70ms); }
+.wheel-draw .wheel-aspect-dotted { opacity: 0; animation: wheelFade 0.6s ease forwards; animation-delay: calc(2.4s + var(--i) * 70ms); }
+@keyframes wheelTrace { to { stroke-dashoffset: 0; } }
+@keyframes wheelFade { to { opacity: 1; } }
+@keyframes wheelPop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+
+/* Os três signos chegam um de cada vez, depois da roda. */
+.reveal-steps > * { animation: revealText 0.6s ease both; }
+.reveal-steps > :nth-child(1) { animation-delay: 1.6s; }
+.reveal-steps > :nth-child(2) { animation-delay: 2.1s; }
+.reveal-steps > :nth-child(3) { animation-delay: 2.6s; }
+.reveal-after { animation: revealText 0.6s ease 3.2s both; }
+
+/* Glow de damasco atrás da roda enquanto ela se desenha. */
+.wheel-glow { background: radial-gradient(closest-side, rgba(240, 180, 138, 0.16), transparent 70%); animation: wheelGlow 4s ease-in-out infinite alternate; }
+@keyframes wheelGlow { from { opacity: 0.6; } to { opacity: 1; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  /* sem os atrasos também: a revelação aparece inteira de uma vez */
+  .wheel-draw *, .reveal-steps > *, .reveal-after { animation-delay: 0s !important; }
 }

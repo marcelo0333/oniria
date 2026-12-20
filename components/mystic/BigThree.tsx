@@ -56,14 +56,14 @@ export default function BigThree({ sun, moon, ascendant, lock }: Props) {
 }
 
 /** Só a linha com os três signos, para quando os textos não cabem (a revelação no meio do questionário). */
-export function BigThreeRow({ sun, moon, ascendant }: Omit<Props, "lock">) {
+export function BigThreeRow({ sun, moon, ascendant, className = "" }: Omit<Props, "lock"> & { className?: string }) {
   const rows = [
     { label: "Sol", hint: "quem você é", sign: sun },
     { label: "Lua", hint: "o que sente", sign: moon },
     { label: "Ascendente", hint: "como te veem", sign: ascendant },
   ];
   return (
-    <dl className="grid grid-cols-3 divide-x divide-white/[0.08] border-y border-white/[0.08]">
+    <dl className={`grid grid-cols-3 divide-x divide-white/[0.08] border-y border-white/[0.08] ${className}`}>
       {rows.map((r) => (
         <div key={r.label} className="px-3 py-5 first:pl-0 sm:px-6">
           <dt className="text-sm text-zinc-400 sm:text-base">

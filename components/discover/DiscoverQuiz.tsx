@@ -5,17 +5,20 @@ import { previewBigThree, searchPlacesForVisitor } from "@/actions/discover";
 import SignUpForm from "@/components/auth/SignUpForm";
 import BirthPlaceField from "@/components/forms/BirthPlaceField";
 import BigThree, { BigThreeRow } from "@/components/mystic/BigThree";
+import { ChartWheel } from "@/components/mystic/ChartView";
+import ShareMenu from "@/components/share/ShareMenu";
 import Button from "@/components/ui/Button";
 import ChoiceChips from "@/components/ui/ChoiceChips";
 import { Input } from "@/components/ui/Field";
 import { DREAM_RECALL, LIFE_FOCUS, LOVE_STATUSES, MAX_FOCUS, TREATMENTS, type Option } from "@/lib/about-you";
+import type { NatalChart } from "@/lib/mystic/astro";
 import { getSign, type Sign } from "@/lib/mystic/signs";
 import type { QuizAnswers } from "@/lib/quiz";
 
 /**
  * O questionário de /descobrir, todo no navegador: só a data de nascimento vai ao servidor,
- * para calcular Sol, Lua e ascendente. As respostas ficam no sessionStorage (sobrevivem a um
- * recarregar) e seguem para o cadastro no fim.
+ * para calcular o mapa. As respostas ficam no sessionStorage (sobrevivem a um recarregar)
+ * e seguem para o cadastro no fim.
  */
 
 const STORAGE_KEY = "oniria:descobrir";
@@ -26,12 +29,25 @@ type Step = (typeof STEPS)[number];
 /** Só as perguntas contam no "Pergunta 2 de 6". */
 const QUESTIONS: Step[] = ["tratamento", "nome", "nascimento", "amor", "focos", "sonhos"];
 
-type Signs = { sun: string; moon: string; ascendant: string | null };
-type State = { step: Step; name: string; answers: QuizAnswers; signs: Signs | null };
+type State = {
+  step: Step;
+  name: string;
+  answers: QuizAnswers;
+  /** o mapa calculado no passo do nascimento: desenha a roda e dá os três signos */
+  chart: NatalChart | null;
+  signs: { sun: string; moon: string; ascendant: string | null } | null;
+};
 
-const START: State = { step: "tratamento", name: "", answers: {}, signs: null };
+const START: State = { step: "tratamento", name: "", answers: {}, chart: null, signs: null };
 
-export default function DiscoverQuiz({ today, freeFeatures }: { today: string; freeFeatures: string[] }) {
+type Props = {
+  today: string;
+  freeFeatures: string[];
+  /** endereço que vai junto com a imagem do Big 3 compartilhada */
+  shareUrl: string;
+};
+
+export default function DiscoverQuiz({ today, freeFeatures, shareUrl }: Props) {
   const [state, setState] = useState<State>(START);
   const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [calculating, startCalculating] = useTransition();
@@ -53,9 +69,9 @@ export default function DiscoverQuiz({ today, freeFeatures }: { today: string; f
   };
   const next = () => goTo(STEPS[STEPS.indexOf(state.step) + 1]);
   const back = () => goTo(STEPS[Math.max(0, STEPS.indexOf(state.step) - 1)]);
-  const answer = (values: Partial<QuizAnswers>, then = true) => {
+  const answer = (values: Partial<QuizAnswers>) => {
     setState((s) => ({ ...s, answers: { ...s.answers, ...values } }));
-    if (then) next();
+    next();
   };
 
   function submitName(e: FormEvent<HTMLFormElement>) {
@@ -73,18 +89,18 @@ export default function DiscoverQuiz({ today, freeFeatures }: { today: string; f
       const result = await previewBigThree(fields);
       if (!result.ok) return setErrors(result.errors);
       const signs = { sun: result.sun, moon: result.moon, ascendant: result.ascendant };
-      setState((s) => ({ ...s, signs, answers: { ...s.answers, ...fields } }));
+      setState((s) => ({ ...s, chart: result.chart, signs, answers: { ...s.answers, ...fields } }));
       next();
     });
   }
 
-  const { step, name, answers } = state;
+  const { step, name, answers, chart } = state;
   const firstName = name.split(" ")[0];
   const signs = state.signs && { sun: getSign(state.signs.sun)!, moon: getSign(state.signs.moon)!, ascendant: getSign(state.signs.ascendant) ?? null };
   const question = QUESTIONS.indexOf(step);
 
   if (step === "resultado" && signs) {
-    return <Result firstName={firstName} name={name} answers={answers} signs={signs} freeFeatures={freeFeatures} onBack={back} />;
+    return <Result firstName={firstName} name={name} answers={answers} signs={signs} freeFeatures={freeFeatures} shareUrl={shareUrl} onBack={back} />;
   }
 
   return (
@@ -112,9 +128,9 @@ export default function DiscoverQuiz({ today, freeFeatures }: { today: string; f
 
         {step === "nome" && (
           <Question title="E como podemos te chamar?">
-            <form onSubmit={submitName} className="space-y-8" noValidate>
+            <form onSubmit={submitName} noValidate>
               <Input label="Seu primeiro nome" name="name" defaultValue={name} autoComplete="given-name" maxLength={80} autoFocus error={errors.name} />
-              <Continue />
+              <StickyAction><Button type="submit" size="lg" className="w-full sm:w-auto">Continuar</Button></StickyAction>
             </form>
           </Question>
         )}
@@ -131,24 +147,14 @@ export default function DiscoverQuiz({ today, freeFeatures }: { today: string; f
                 initial={{ label: answers.birthPlace ?? "", lat: answers.birthLat ?? "", lon: answers.birthLon ?? "", tz: answers.birthTz ?? "" }}
                 error={errors.birthPlace}
               />
-              <Continue pending={calculating} pendingText="Olhando o céu…" />
+              <StickyAction>
+                <Button type="submit" size="lg" disabled={calculating} className="w-full sm:w-auto">{calculating ? "Olhando o céu…" : "Continuar"}</Button>
+              </StickyAction>
             </form>
           </Question>
         )}
 
-        {step === "revelacao" && signs && (
-          <div className="reveal-text">
-            <p className="text-apricot">O céu do dia em que você nasceu</p>
-            <h1 className="mt-2 text-4xl leading-tight sm:text-5xl">
-              {firstName}, você é de {signs.sun.name} com Lua em {signs.moon.name}.
-            </h1>
-            <div className="mt-8"><BigThreeRow {...signs} /></div>
-            <p className="mt-8 text-lg text-zinc-300">
-              {signs.sun.name} explica muito, mas não tudo: é a Lua que diz como você sente. Mais três perguntas e o seu retrato fica pronto.
-            </p>
-            <div className="mt-8"><Button size="lg" onClick={next}>Continuar</Button></div>
-          </div>
-        )}
+        {step === "revelacao" && signs && chart && <Revelation firstName={firstName} chart={chart} signs={signs} onNext={next} />}
 
         {step === "amor" && (
           <Question title="E o amor, como está agora?" hint="Fica só entre nós. O tarot do amor e o mapa do casal partem daqui.">
@@ -168,22 +174,61 @@ export default function DiscoverQuiz({ today, freeFeatures }: { today: string; f
   );
 }
 
-/** O fim: o Sol aberto, a Lua e o ascendente desfocados até criar a conta, e o cadastro logo abaixo. */
-function Result({ firstName, name, answers, signs, freeFeatures, onBack }: {
+type Signs = { sun: Sign; moon: Sign; ascendant: Sign | null };
+
+/** O momento "uau": a roda do mapa se desenha, e os três signos chegam um de cada vez. */
+function Revelation({ firstName, chart, signs, onNext }: { firstName: string; chart: NatalChart; signs: Signs; onNext: () => void }) {
+  return (
+    <div>
+      <p className="text-apricot">O céu do dia em que você nasceu</p>
+      <h1 className="mt-2 text-4xl leading-tight sm:text-5xl">
+        {firstName}, você é de {signs.sun.name} com Lua em {signs.moon.name}.
+      </h1>
+      <div className="wheel-glow mx-auto mt-6 max-w-xs sm:max-w-sm">
+        <ChartWheel chart={chart} drawn />
+      </div>
+      <BigThreeRow {...signs} className="reveal-steps mt-4" />
+      <div className="reveal-after">
+        <p className="mt-8 text-lg text-zinc-300">
+          {signs.sun.name} explica muito, mas não tudo: é a Lua que diz como você sente. Mais três perguntas e o seu retrato fica pronto.
+        </p>
+        <StickyAction><Button size="lg" onClick={onNext} className="w-full sm:w-auto">Continuar</Button></StickyAction>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * O fim: o Sol aberto, a Lua e o ascendente desfocados, o cartão do Big 3 para postar
+ * e o cadastro numa folha que sobe por cima do retrato.
+ */
+function Result({ firstName, name, answers, signs, freeFeatures, shareUrl, onBack }: {
   firstName: string;
   name: string;
   answers: QuizAnswers;
-  signs: { sun: Sign; moon: Sign; ascendant: Sign | null };
+  signs: Signs;
   freeFeatures: string[];
+  shareUrl: string;
   onBack: () => void;
 }) {
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  // a folha sobe sozinha depois de a pessoa ver o retrato por um instante
+  useEffect(() => {
+    const timer = setTimeout(() => setSheetOpen(true), 2500);
+    return () => clearTimeout(timer);
+  }, []);
+
   const lock = (
     <div className="max-w-sm rounded-2xl border border-white/12 bg-sky-raised/95 p-6 text-center shadow-2xl">
       <p className="font-display text-2xl text-zinc-50">A sua Lua e o seu ascendente estão aqui</p>
       <p className="mt-2 text-zinc-300">Crie a sua conta grátis para ler o retrato inteiro e guardar o seu mapa.</p>
-      <a href="#criar-conta" className="mt-4 inline-block font-medium text-apricot underline underline-offset-4">Criar conta e ler</a>
+      <button type="button" onClick={() => setSheetOpen(true)} className="mt-4 font-medium text-apricot underline underline-offset-4">Criar conta e ler</button>
     </div>
   );
+
+  const query = new URLSearchParams({ sol: signs.sun.slug, lua: signs.moon.slug, ...(signs.ascendant ? { asc: signs.ascendant.slug } : {}) });
+  const big3Text = `Meu Big 3: Sol em ${signs.sun.name}, Lua em ${signs.moon.name}${signs.ascendant ? ` e Ascendente em ${signs.ascendant.name}` : ""}. Qual é o seu?`;
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -191,22 +236,66 @@ function Result({ firstName, name, answers, signs, freeFeatures, onBack }: {
       <h1 className="mt-6 text-4xl leading-tight sm:text-6xl">{firstName}, este é o seu retrato.</h1>
       <p className="mt-3 text-lg text-zinc-300">Calculado com as posições exatas do céu no dia em que você nasceu.</p>
       <div className="mt-10">
-        <BigThree sun={signs.sun} moon={signs.moon} ascendant={signs.ascendant} lock={lock} />
+        <BigThree {...signs} lock={lock} />
       </div>
 
-      <section id="criar-conta" className="mt-16 grid scroll-mt-8 gap-10 border-t border-white/10 pt-10 md:grid-cols-[1fr_1.1fr]">
+      <section className="mt-16 flex flex-col items-start gap-6 border-t border-white/10 pt-10 sm:flex-row sm:items-center">
+        {/* eslint-disable-next-line @next/next/no-img-element -- imagem gerada na hora pela rota de compartilhamento */}
+        <img src={`/api/share/big3?${query}&format=feed&preview=1`} alt={big3Text} width={160} height={200} className="w-40 rounded-xl border border-white/10" />
         <div>
-          <h2 className="text-3xl sm:text-4xl">Crie a sua conta grátis</h2>
-          <p className="mt-2 text-zinc-300">Sem cartão. As suas respostas já vão junto, e as leituras partem delas.</p>
-          <ul className="mt-6 space-y-2 text-zinc-300">
-            {["O retrato inteiro, com a Lua e o ascendente", ...freeFeatures].map((f) => (
-              <li key={f} className="flex gap-3"><span className="text-apricot" aria-hidden>✦</span>{f}</li>
-            ))}
-          </ul>
+          <h2 className="text-3xl">Este cartão é seu</h2>
+          <p className="mt-2 max-w-md text-zinc-300">O seu Big 3 pronto para os Stories, ou para mandar a quem você quer ver descobrir o próprio.</p>
+          <div className="mt-4">
+            <ShareMenu imageUrl={`/api/share/big3?${query}`} link={shareUrl} title="Meu Big 3" text={big3Text} kind="big3" label="Compartilhar meu Big 3" />
+          </div>
         </div>
-        <SignUpForm defaultName={name} quiz={JSON.stringify(answers)} />
       </section>
+
+      <SignupSheet open={sheetOpen} onOpen={() => setSheetOpen(true)} onClose={() => setSheetOpen(false)} firstName={firstName}>
+        <ul className="mt-4 space-y-1.5 text-sm text-zinc-300">
+          {["O retrato inteiro, com a Lua e o ascendente", ...freeFeatures].map((f) => (
+            <li key={f} className="flex gap-3"><span className="text-apricot" aria-hidden>✦</span>{f}</li>
+          ))}
+        </ul>
+        <div className="mt-6">
+          <SignUpForm defaultName={name} quiz={JSON.stringify(answers)} />
+        </div>
+      </SignupSheet>
     </div>
+  );
+}
+
+/**
+ * O cadastro numa folha presa embaixo da tela. Aberta, cobre o retrato (que fica atrás, escurecido);
+ * fechada, vira uma faixa com o convite, que reabre a folha.
+ */
+function SignupSheet({ open, onOpen, onClose, firstName, children }: { open: boolean; onOpen: () => void; onClose: () => void; firstName: string; children: ReactNode }) {
+  return (
+    <>
+      <div aria-hidden onClick={onClose} className={`fixed inset-0 z-30 bg-[#0b0e20]/60 transition-opacity duration-300 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`} />
+
+      <section
+        aria-label="Criar conta"
+        className={`fixed inset-x-0 bottom-0 z-40 mx-auto max-h-[88vh] max-w-xl overflow-y-auto rounded-t-3xl border border-b-0 border-white/12 bg-sky-raised px-5 pt-3 pb-8 shadow-2xl transition-transform duration-500 ease-out sm:px-8 ${open ? "translate-y-0" : "translate-y-full"}`}
+      >
+        <div className="mx-auto h-1 w-10 rounded-full bg-white/20" aria-hidden />
+        <div className="mt-4 flex items-start justify-between gap-4">
+          <h2 className="text-3xl leading-tight">Crie a sua conta grátis, {firstName}</h2>
+          <button type="button" onClick={onClose} className="shrink-0 pt-2 text-sm text-zinc-400 hover:text-zinc-100">Agora não</button>
+        </div>
+        <p className="mt-2 text-zinc-300">Sem cartão. As suas respostas já vão junto.</p>
+        {children}
+      </section>
+
+      {!open && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-sky/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
+          <div className="mx-auto flex max-w-3xl items-center gap-4">
+            <p className="flex-1 text-sm text-zinc-300">Falta pouco para ler a sua Lua e o seu ascendente.</p>
+            <Button onClick={onOpen}>Criar conta</Button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -225,7 +314,7 @@ function SingleChoice({ legend, name, options, value, onChoose, onKeep }: {
   return (
     <>
       <ChoiceChips legend={legend} name={name} options={options} defaultValue={list(value)} onChange={([chosen]) => onChoose(chosen)} />
-      {value && <div className="mt-8"><Button size="lg" onClick={onKeep}>Continuar</Button></div>}
+      {value && <StickyAction><Button size="lg" onClick={onKeep} className="w-full sm:w-auto">Continuar</Button></StickyAction>}
     </>
   );
 }
@@ -236,8 +325,19 @@ function FocusQuestion({ initial, onDone }: { initial: string[]; onDone: (values
   return (
     <Question title="O que mais pede atenção na sua vida agora?" hint={`Escolha até ${MAX_FOCUS}. Seu dia e as previsões dão mais espaço a esses temas.`}>
       <ChoiceChips legend={`Até ${MAX_FOCUS} temas`} name="lifeFocus" options={LIFE_FOCUS} multiple max={MAX_FOCUS} defaultValue={initial} onChange={setChosen} />
-      <div className="mt-8"><Button size="lg" disabled={chosen.length === 0} onClick={() => onDone(chosen)}>Continuar</Button></div>
+      <StickyAction>
+        <Button size="lg" disabled={chosen.length === 0} onClick={() => onDone(chosen)} className="w-full sm:w-auto">Continuar</Button>
+      </StickyAction>
     </Question>
+  );
+}
+
+/** No celular, o botão da vez fica preso no pé da tela, onde o polegar alcança; no computador, segue o conteúdo. */
+function StickyAction({ children }: { children: ReactNode }) {
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-sky/90 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mt-8 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+      {children}
+    </div>
   );
 }
 
@@ -248,14 +348,6 @@ function Question({ title, hint, children }: { title: string; hint?: string; chi
       {hint && <p className="mt-3 text-zinc-400 sm:text-lg">{hint}</p>}
       <div className="mt-8">{children}</div>
     </section>
-  );
-}
-
-function Continue({ pending = false, pendingText }: { pending?: boolean; pendingText?: string }) {
-  return (
-    <Button type="submit" size="lg" disabled={pending}>
-      {pending ? pendingText : "Continuar"}
-    </Button>
   );
 }
 

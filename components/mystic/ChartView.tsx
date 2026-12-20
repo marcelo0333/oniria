@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { NatalChart } from "@/lib/mystic/astro";
 import { ZODIAC_ORDER } from "@/lib/mystic/signs";
 
@@ -30,8 +31,11 @@ function planetRadii(longitudes: number[], rings: number[]): number[] {
   return out;
 }
 
-/** Roda do mapa como um astrolábio em traço fino: signos, graus, planetas pela longitude e aspectos no centro. */
-function Wheel({ chart }: { chart: NatalChart }) {
+/**
+ * Roda do mapa como um astrolábio em traço fino: signos, graus, planetas pela longitude e aspectos no centro.
+ * Com `drawn`, a roda se desenha na frente da pessoa: anéis, signos, planetas e por fim os aspectos (CSS em globals.css).
+ */
+export function ChartWheel({ chart, drawn = false }: { chart: NatalChart; drawn?: boolean }) {
   const size = 320;
   const c = size / 2;
   const R = { outer: 150, signs: 122, inner: 58 };
@@ -43,16 +47,16 @@ function Wheel({ chart }: { chart: NatalChart }) {
   const mist = "rgba(236,232,242,";
 
   return (
-    <svg viewBox={`-22 -22 ${size + 44} ${size + 44}`} className="w-full" role="img" aria-label="Roda do mapa astral">
-      <circle cx={c} cy={c} r={R.outer} fill="rgba(17,21,45,0.55)" stroke={`${mist}0.45)`} />
-      <circle cx={c} cy={c} r={R.signs} fill="none" stroke={`${mist}0.3)`} />
-      <circle cx={c} cy={c} r={R.inner} fill="none" stroke={`${mist}0.18)`} />
+    <svg viewBox={`-22 -22 ${size + 44} ${size + 44}`} className={`w-full ${drawn ? "wheel-draw" : ""}`} role="img" aria-label="Roda do mapa astral">
+      <circle className="wheel-ring" cx={c} cy={c} r={R.outer} fill="rgba(17,21,45,0.55)" stroke={`${mist}0.45)`} />
+      <circle className="wheel-ring" cx={c} cy={c} r={R.signs} fill="none" stroke={`${mist}0.3)`} />
+      <circle className="wheel-ring" cx={c} cy={c} r={R.inner} fill="none" stroke={`${mist}0.18)`} />
 
       {/* marcas de grau: a cada 5°, mais longas a cada 10° */}
       {Array.from({ length: 72 }, (_, i) => {
         const [x1, y1] = pt(i * 5, R.outer);
         const [x2, y2] = pt(i * 5, R.outer - (i % 2 ? 3 : 6));
-        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={`${mist}0.3)`} strokeWidth="0.6" />;
+        return <line key={i} className="wheel-tick" x1={x1} y1={y1} x2={x2} y2={y2} stroke={`${mist}0.3)`} strokeWidth="0.6" />;
       })}
 
       {Array.from({ length: 12 }, (_, i) => {
@@ -60,7 +64,7 @@ function Wheel({ chart }: { chart: NatalChart }) {
         const [x2, y2] = pt(i * 30, R.outer);
         const [gx, gy] = pt(i * 30 + 15, (R.outer + R.signs) / 2 - 1);
         return (
-          <g key={i}>
+          <g key={i} className="wheel-sign" style={{ "--i": i } as CSSProperties}>
             <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={`${mist}0.35)`} />
             <text x={gx} y={gy} textAnchor="middle" dominantBaseline="central" fontSize="14" fill={`${mist}0.85)`}>{T(ZODIAC_ORDER[i].glyph)}</text>
           </g>
@@ -74,7 +78,8 @@ function Wheel({ chart }: { chart: NatalChart }) {
         const [x1, y1] = pt(la, R.inner);
         const [x2, y2] = pt(lb, R.inner);
         const tense = TENSE.has(a.type);
-        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={tense ? "rgba(240,180,138,0.7)" : `${mist}0.35)`} strokeWidth="0.8" strokeDasharray={a.type === "Sextil" ? "2 3" : undefined} />;
+        const dotted = a.type === "Sextil";
+        return <line key={i} className={dotted ? "wheel-aspect-dotted" : "wheel-aspect"} style={{ "--i": i } as CSSProperties} x1={x1} y1={y1} x2={x2} y2={y2} stroke={tense ? "rgba(240,180,138,0.7)" : `${mist}0.35)`} strokeWidth="0.8" strokeDasharray={dotted ? "2 3" : undefined} />;
       })}
 
       {/* eixo do horizonte (Ascendente ↔ Descendente) */}
@@ -83,7 +88,7 @@ function Wheel({ chart }: { chart: NatalChart }) {
         const [x2, y2] = pt(asc + 180, R.signs);
         const [tx, ty] = pt(asc, R.outer + 16);
         return (
-          <g>
+          <g className="wheel-axis">
             <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(240,180,138,0.55)" strokeDasharray="3 4" />
             <text x={tx} y={ty} textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#f0b48a" fontFamily="var(--font-serif), Georgia, serif">Asc</text>
           </g>
@@ -95,7 +100,7 @@ function Wheel({ chart }: { chart: NatalChart }) {
         const [tx2, ty2] = pt(p.longitude, R.signs - 5);
         const [x, y] = pt(p.longitude, radii[idx]);
         return (
-          <g key={p.key}>
+          <g key={p.key} className="wheel-planet" style={{ "--i": idx } as CSSProperties}>
             <line x1={tx1} y1={ty1} x2={tx2} y2={ty2} stroke="#f0b48a" strokeWidth="1.2" />
             <circle cx={x} cy={y} r={9} fill="#1a2042" />
             <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize="14" fill="#ece8f2">{T(PLANET_GLYPH[p.key] ?? p.name.slice(0, 2))}</text>
@@ -125,7 +130,7 @@ export default function ChartView({ chart }: { chart: NatalChart }) {
 
       <div className="grid items-start gap-10 lg:grid-cols-[1.1fr_1fr]">
         <figure>
-          <Wheel chart={chart} />
+          <ChartWheel chart={chart} />
           <figcaption className="mt-2 text-sm text-zinc-400">Linhas em damasco são aspectos de tensão (quadraturas e oposições); em névoa, de harmonia.</figcaption>
         </figure>
         <div>
