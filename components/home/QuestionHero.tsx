@@ -75,6 +75,15 @@ export default function QuestionHero({ loggedIn, moon }: { loggedIn: boolean; mo
           ))}
         </ul>
 
+        {!loggedIn && (
+          <Link href="/descobrir" className="group mt-5 flex items-center gap-3 text-zinc-200">
+            <span className="flex-1 sm:text-lg">
+              Ou comece por você: <span className="text-apricot underline underline-offset-4">descubra seu Sol, Lua e ascendente</span>, grátis, em seis perguntas.
+            </span>
+            <Chevron className="text-zinc-500 group-hover:text-apricot" />
+          </Link>
+        )}
+
         <p className="mt-6 max-w-2xl leading-relaxed text-zinc-300 sm:mt-8 sm:text-lg">
           Tarot, astrologia e sonhos, lidos com o seu mapa astral. O começo é sempre grátis; o resto sai no Pix, a partir de {cheapestPrice}.
         </p>

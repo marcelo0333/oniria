@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/lua", priority: 0.8, changeFrequency: "daily" as const },
     { path: "/simbolos", priority: 0.8, changeFrequency: "monthly" as const },
     { path: "/compatibilidade", priority: 0.8, changeFrequency: "monthly" as const },
+    { path: "/descobrir", priority: 0.8, changeFrequency: "yearly" as const },
     { path: "/cadastro", priority: 0.7, changeFrequency: "yearly" as const },
     { path: "/contato", priority: 0.3, changeFrequency: "yearly" as const },
     { path: "/termos", priority: 0.2, changeFrequency: "yearly" as const },

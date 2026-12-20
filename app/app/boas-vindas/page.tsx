@@ -8,6 +8,8 @@ import OnboardingStep from "@/components/app/OnboardingStep";
 import Glyph, { type GlyphName } from "@/components/mystic/Glyph";
 import { ButtonLink } from "@/components/ui/Button";
 import Chevron from "@/components/ui/Chevron";
+import BigThree from "@/components/mystic/BigThree";
+import { bigThreeOf, type BigThree as Signs } from "@/lib/quiz";
 
 export const metadata: Metadata = { title: "Boas-vindas" };
 
@@ -26,7 +28,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
 
   if (passo === "pronto") {
     const partners = await listPartners(user.id);
-    return <Done name={user.name.split(" ")[0]} hasBirth={!!user.birthDate} hasPartner={hasSomeone(user.loveStatus) && partners.length > 0} />;
+    const signs = user.birthDate ? bigThreeOf({ ...user, birthDate: user.birthDate }) : null;
+    return <Done name={user.name.split(" ")[0]} signs={signs} hasPartner={hasSomeone(user.loveStatus) && partners.length > 0} />;
   }
 
   const step = isStep(passo) ? passo : firstUnanswered(user);
@@ -87,8 +90,9 @@ function Progress({ current }: { current: number }) {
   );
 }
 
-/** Fim da trilha: o que já dá para abrir com as respostas. */
-function Done({ name, hasBirth, hasPartner }: { name: string; hasBirth: boolean; hasPartner: boolean }) {
+/** Fim da trilha (e chegada de quem fez o questionário de /descobrir): o retrato e o que já dá para abrir. */
+function Done({ name, signs, hasPartner }: { name: string; signs: Signs | null; hasPartner: boolean }) {
+  const hasBirth = !!signs;
   const next: { glyph: GlyphName; title: string; text: string; href: string }[] = [
     { glyph: "sonho", title: "Contar um sonho", text: "A primeira interpretação já leva em conta o que você contou.", href: "/app/sonhos/novo" },
     ...(hasBirth ? [{ glyph: "mapa" as const, title: "Seu mapa astral", text: "Sol, Lua, ascendente e o que eles dizem de você.", href: "/app/mapa-astral" }] : []),
@@ -100,7 +104,14 @@ function Done({ name, hasBirth, hasPartner }: { name: string; hasBirth: boolean;
     <div className="mx-auto max-w-xl pt-2 sm:pt-8">
       <h1 className="text-4xl leading-tight sm:text-5xl">Pronto, {name}.</h1>
       <p className="mt-3 text-zinc-400 sm:text-lg">Daqui para a frente, as leituras partem do que você contou. Dá para mudar as respostas quando quiser, no seu perfil.</p>
-      <ul className="mt-8 divide-y divide-white/10 border-y border-white/10">
+      {signs && (
+        <section className="mt-10">
+          <h2 className="mb-6 text-3xl">O seu retrato</h2>
+          <BigThree {...signs} />
+        </section>
+      )}
+      <h2 className="mt-14 text-3xl">Por onde seguir</h2>
+      <ul className="mt-6 divide-y divide-white/10 border-y border-white/10">
         {next.map((n) => (
           <li key={n.href}>
             <Link href={n.href} className="group flex items-center gap-4 py-4">

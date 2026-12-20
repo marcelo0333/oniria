@@ -157,6 +157,8 @@ export default async function Page() {
               <div className="mt-8 space-y-3">
                 <p className="text-zinc-300">Ou leve junto o mapa astral completo, com as 12 casas e todos os aspectos, por {formatCents(priceFor(PRODUCT_BY_ID["mapa-e-ano"], user))}.</p>
                 <BuyButton productId="mapa-e-ano" next="/app/seu-ano" label={`${PRODUCT_BY_ID["mapa-e-ano"].name} por ${formatCents(priceFor(PRODUCT_BY_ID["mapa-e-ano"], user))}`} variant="outline" />
+                <p className="pt-3 text-zinc-300">Ou junto com a Revolução Solar, o seu ano de aniversário a aniversário, por {formatCents(priceFor(PRODUCT_BY_ID["ano-completo"], user))}.</p>
+                <BuyButton productId="ano-completo" next="/app/seu-ano" label={`${PRODUCT_BY_ID["ano-completo"].name} por ${formatCents(priceFor(PRODUCT_BY_ID["ano-completo"], user))}`} variant="outline" />
               </div>
             </div>
           )}

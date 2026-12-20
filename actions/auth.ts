@@ -13,6 +13,7 @@ import { sendPasswordResetEmail, sendVerificationEmail } from "@/lib/email";
 import { logger } from "@/lib/logger";
 import { safeNext } from "@/lib/safe-next";
 import { attributeSignup } from "@/lib/referrals";
+import { quizToUserData } from "@/lib/quiz";
 
 async function ip() {
   const h = await headers();
@@ -38,7 +39,8 @@ export async function signup(_: FormState, formData: FormData): Promise<FormStat
   let userId: string;
   try {
     const user = await prisma.user.create({
-      data: { name, email, password: await bcrypt.hash(password, 12), termsAcceptedAt: new Date() },
+      // quem veio do questionário de /descobrir já chega com nascimento, momento e focos
+      data: { ...quizToUserData(raw.quiz), name, email, password: await bcrypt.hash(password, 12), termsAcceptedAt: new Date() },
     });
     userId = user.id;
     await attributeSignup(user.id).catch((e) => logger.warn("Falha na atribuição do cadastro", { error: String(e) }));
@@ -50,7 +52,8 @@ export async function signup(_: FormState, formData: FormData): Promise<FormStat
     return { message: "Não foi possível criar sua conta agora. Tente novamente.", fields };
   }
   logger.info("Novo cadastro", { userId });
-  redirect(safeNext(raw.next) ?? "/app/boas-vindas");
+  const welcome = raw.quiz ? "/app/boas-vindas?passo=pronto" : "/app/boas-vindas";
+  redirect(safeNext(raw.next) ?? welcome);
 }
 
 export async function signin(_: FormState, formData: FormData): Promise<FormState> {

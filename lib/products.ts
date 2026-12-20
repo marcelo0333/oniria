@@ -1,5 +1,5 @@
 import type { UsageKind } from "@prisma/client";
-import { effectivePlan, SUBSCRIBER_DISCOUNT } from "./plans";
+import { effectivePlan, SUBSCRIBER_DISCOUNT, TRIAL_LIMITS } from "./plans";
 import { FORECAST_YEAR } from "./mystic/year";
 
 /** Catálogo de consultas avulsas (pagamento único, Pix ou cartão). Preços em centavos (BRL). */
@@ -30,7 +30,7 @@ export const PRODUCTS: Product[] = [
     id: "seu-ano",
     kind: "YEAR_FORECAST",
     quantity: 1,
-    amount: 2490,
+    amount: 4990,
     name: `Seu ${FORECAST_YEAR}`,
     short: `Previsões para o seu ${FORECAST_YEAR}, mês a mês`,
     description: `O céu de ${FORECAST_YEAR} cruzado com o seu mapa: os trânsitos de Júpiter, Saturno e dos planetas lentos sobre os seus planetas, os eclipses e o seu ano pessoal na numerologia.`,
@@ -44,7 +44,7 @@ export const PRODUCTS: Product[] = [
     id: "revolucao-solar",
     kind: "SOLAR_RETURN",
     quantity: 1,
-    amount: 2990,
+    amount: 4490,
     name: "Revolução Solar",
     short: "Previsões para o seu ano astrológico",
     description: "O mapa do momento exato em que o Sol volta à posição do seu nascimento: os temas, oportunidades e desafios dos seus próximos 12 meses.",
@@ -57,7 +57,7 @@ export const PRODUCTS: Product[] = [
     id: "mapa-astral-completo",
     kind: "ASTRAL_FULL",
     quantity: 1,
-    amount: 2990,
+    amount: 5990,
     name: "Mapa astral completo",
     short: "O seu mapa inteiro, casa por casa",
     description: "Tudo do essencial e mais: Mercúrio, Júpiter e Saturno, os nodos lunares (o caminho da sua vida), as 12 casas uma a uma e todos os aspectos do seu mapa explicados.",
@@ -70,21 +70,35 @@ export const PRODUCTS: Product[] = [
     id: "mapa-e-ano",
     kind: "ASTRAL_FULL",
     quantity: 1,
-    amount: 3990,
+    amount: 7990,
     name: `Mapa completo + Seu ${FORECAST_YEAR}`,
     short: `Quem você é e o que ${FORECAST_YEAR} guarda, juntos`,
     description: `O mapa astral completo e as previsões do seu ${FORECAST_YEAR} mês a mês, com desconto por levar os dois.`,
-    bullets: ["Mapa astral completo", `Seu ${FORECAST_YEAR}, mês a mês`, "R$ 14,90 a menos que separados"],
+    bullets: ["Mapa astral completo", `Seu ${FORECAST_YEAR}, mês a mês`, "Mais barato que comprar separados"],
     icon: "🌠",
     href: "/app/mapa-astral",
     exclusive: true,
     grants: [{ kind: "ASTRAL_FULL", quantity: 1 }, { kind: "YEAR_FORECAST", quantity: 1 }],
   },
   {
+    id: "ano-completo",
+    kind: "YEAR_FORECAST",
+    quantity: 1,
+    amount: 6990,
+    name: `Seu ${FORECAST_YEAR} + Revolução Solar`,
+    short: "O ano do calendário e o seu ano astrológico",
+    description: `As previsões de ${FORECAST_YEAR} mês a mês e a Revolução Solar, do seu aniversário ao próximo: as duas formas de olhar o ano, com desconto por levar juntas.`,
+    bullets: [`Seu ${FORECAST_YEAR}, mês a mês`, "Revolução Solar do seu aniversário", "Mais barato que comprar separados"],
+    icon: "🌅",
+    href: "/app/seu-ano",
+    exclusive: true,
+    grants: [{ kind: "YEAR_FORECAST", quantity: 1 }, { kind: "SOLAR_RETURN", quantity: 1 }],
+  },
+  {
     id: "mapa-astral",
     kind: "ASTRAL",
     quantity: 1,
-    amount: 1490,
+    amount: 2490,
     name: "Mapa astral essencial",
     short: "Sol, Lua, ascendente e o principal do seu mapa",
     description: "As sete partes que mais dizem sobre você: essência, emoções, ascendente, amor, carreira, sonhos e desafios.",
@@ -120,7 +134,7 @@ export const PRODUCTS: Product[] = [
     id: "tarot-3",
     kind: "TAROT_THREE",
     quantity: 1,
-    amount: 690,
+    amount: 790,
     name: "Tarot de 3 cartas",
     short: "Passado, presente e futuro",
     description: "Uma tiragem dos Arcanos Maiores para a sua pergunta, com interpretação de cada carta e conselho prático.",
@@ -132,7 +146,7 @@ export const PRODUCTS: Product[] = [
     id: "tarot-amor",
     kind: "LOVE_TAROT",
     quantity: 1,
-    amount: 590,
+    amount: 990,
     name: "Tarot do amor",
     short: "Ele pensa em mim? Vamos voltar? Tem futuro?",
     description: "Três cartas para a sua pergunta do coração. A primeira é grátis; desbloqueie as outras duas e a leitura completa feita para a sua história.",
@@ -156,7 +170,7 @@ export const PRODUCTS: Product[] = [
     id: "baralho-cigano",
     kind: "GYPSY_DECK",
     quantity: 1,
-    amount: 690,
+    amount: 990,
     name: "Baralho cigano",
     short: "Três cartas lidas como uma frase",
     description: "As 36 cartas do baralho cigano. Três saem para a sua pergunta: a primeira você vê de graça; a leitura junta as três numa resposta só.",
@@ -168,7 +182,7 @@ export const PRODUCTS: Product[] = [
     id: "mapa-do-casal",
     kind: "COUPLE_MAP",
     quantity: 1,
-    amount: 1990,
+    amount: 3990,
     name: "Mapa do casal",
     short: "Os dois mapas inteiros, cruzados",
     description: "A sinastria do casal: como o Sol, a Lua, Vênus, Marte e os outros planetas de um conversam com os do outro. Atração, emoções, conversa, o que sustenta a relação a longo prazo e onde ela pede cuidado.",
@@ -180,7 +194,7 @@ export const PRODUCTS: Product[] = [
     id: "imagens-do-casal",
     kind: "COUPLE_IMAGES",
     quantity: 1,
-    amount: 990,
+    amount: 1490,
     name: "Imagens do casal",
     short: "Como a IA imagina o futuro de vocês",
     description: "Duas ilustrações criadas a partir do mapa do casal: o futuro de vocês juntos e o filho que o céu de vocês imagina. Ilustrações simbólicas, sem uso de fotos.",
@@ -193,7 +207,7 @@ export const PRODUCTS: Product[] = [
     id: "compatibilidade",
     kind: "COMPATIBILITY",
     quantity: 1,
-    amount: 790,
+    amount: 990,
     name: "Compatibilidade do casal",
     short: "A química entre dois signos",
     description: "Pontuação em amor, amizade, comunicação e paixão, com pontos fortes, atritos e conselho para o casal.",
@@ -205,7 +219,7 @@ export const PRODUCTS: Product[] = [
     id: "numerologia",
     kind: "NUMEROLOGY",
     quantity: 1,
-    amount: 990,
+    amount: 2990,
     name: "Numerologia completa",
     short: "Os números do seu nome e nascimento",
     description: "Caminho de vida, expressão, alma, personalidade e ano pessoal, com leitura de cada número.",
@@ -223,6 +237,24 @@ export const productForKind = (kind: UsageKind): Product | undefined => PRODUCTS
 /** Os créditos que uma compra libera: os do combo ou, no caso comum, o tipo e a quantidade gravados na compra. */
 export function grantsOf(purchase: { productId: string; kind: UsageKind; quantity: number }): Grant[] {
   return PRODUCT_BY_ID[purchase.productId]?.grants ?? [{ kind: purchase.kind, quantity: purchase.quantity }];
+}
+
+/** Quanto os créditos de um combo custariam comprados um a um (o "de" do "de R$ X por R$ Y"). */
+export function separatePrice(product: Product): number | undefined {
+  if (!product.grants) return undefined;
+  return product.grants.reduce((sum, g) => sum + (productForKind(g.kind)?.amount ?? 0) * g.quantity, 0);
+}
+
+/**
+ * Uma de cada consulta que o plano inclui, comprada avulsa: a comparação da página de preços.
+ * O mapa essencial fica de fora quando o completo está no plano (o completo já contém o essencial).
+ */
+export function standaloneValueOf(limits: Record<UsageKind, number>): number {
+  const allKinds = Object.keys(TRIAL_LIMITS) as UsageKind[]; // TRIAL_LIMITS tem uma chave por tipo de consulta
+  const included = allKinds.filter((kind) => limits[kind] > 0);
+  return included
+    .filter((kind) => !(kind === "ASTRAL" && included.includes("ASTRAL_FULL")))
+    .reduce((sum, kind) => sum + (productForKind(kind)?.amount ?? 0), 0);
 }
 
 export const formatCents = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });

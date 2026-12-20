@@ -34,9 +34,9 @@ describe("planos", () => {
   it("assinante paga 30% menos na consulta avulsa (preço terminando em ,90)", async () => {
     const { PRODUCT_BY_ID, priceFor } = await import("@/lib/products");
     const solar = PRODUCT_BY_ID["revolucao-solar"];
-    expect(priceFor(solar, null)).toBe(2990);
-    expect(priceFor(solar, { plan: "FREE", subscriptionStatus: null, currentPeriodEnd: null })).toBe(2990);
-    expect(priceFor(solar, base)).toBe(2090);
+    expect(priceFor(solar, null)).toBe(4490);
+    expect(priceFor(solar, { plan: "FREE", subscriptionStatus: null, currentPeriodEnd: null })).toBe(4490);
+    expect(priceFor(solar, base)).toBe(3190);
     expect(priceFor(PRODUCT_BY_ID["sonho"], base)).toBe(390);
     // preço baixo: o arredondamento para ,90 não pode anular o desconto
     expect(priceFor(PRODUCT_BY_ID["tarot-sim-ou-nao"], base)).toBe(190);

@@ -5,6 +5,7 @@ import Button, { ButtonLink } from "@/components/ui/Button";
 import type { CurrentUser } from "@/lib/auth";
 import { trialDaysFor } from "@/lib/stripe";
 import SubscribeButton from "./SubscribeButton";
+import { formatCents, standaloneValueOf } from "@/lib/products";
 
 export default function Pricing({ user, yearly = false }: { user: CurrentUser | null; yearly?: boolean }) {
   const current = user ? effectivePlan(user) : null;
@@ -12,6 +13,7 @@ export default function Pricing({ user, yearly = false }: { user: CurrentUser | 
   const paid = PLANS.MISTICO;
   const trial = trialDaysFor(user ?? { trialUsedAt: null, stripeSubscriptionId: null, subscriptionStatus: null });
   const monthly = yearly ? paid.priceYearly / 12 : paid.priceMonthly;
+  const standalone = standaloneValueOf(paid.limits);
   return (
     <div className="grid max-w-4xl gap-6 md:grid-cols-[2fr_3fr]">
       <div className="surface flex flex-col rounded-2xl p-6">
@@ -34,6 +36,9 @@ export default function Pricing({ user, yearly = false }: { user: CurrentUser | 
           <span className="text-sm text-zinc-400"> /mês</span>
         </p>
         {yearly ? <p className="text-sm text-apricot">{formatBRL(paid.priceYearly)} por ano, economia de {yearlySavingsPct(paid)}%</p> : <p className="text-sm text-zinc-400">ou {formatBRL(paid.priceYearly / 12)}/mês no plano anual</p>}
+        <p className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-zinc-300">
+          Uma de cada consulta do plano, comprada avulsa, sairia por <span className="text-zinc-50 line-through decoration-zinc-500">{formatCents(standalone)}</span>. No Místico, você repete todo mês.
+        </p>
         <ul className="my-6 flex-1 space-y-2 text-sm text-zinc-200">
           {paid.features.map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-apricot" />{f}</li>)}
         </ul>

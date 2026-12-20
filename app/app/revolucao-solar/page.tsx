@@ -11,6 +11,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import ActionButton from "@/components/app/ActionButton";
 import UsageMeter from "@/components/app/UsageMeter";
 import Paywall from "@/components/sections/Paywall";
+import BuyButton from "@/components/sections/BuyButton";
 import ShareButton from "@/components/share/ShareButton";
 import { isPaid } from "@/lib/plans";
 import { solarReturnAction } from "@/actions/readings";
@@ -105,6 +106,10 @@ export default async function Page() {
             subtitle={isPaid(user) ? `Preço de assinante: ${formatCents(priceFor(product, user))}, em vez de ${formatCents(product.amount)}.` : `${product.description} Assinantes do Místico pagam ${formatCents(priceFor(product, { plan: "MISTICO", subscriptionStatus: "active", currentPeriodEnd: null }))}.`}
             preview={<div className="space-y-5"><p className="text-zinc-400">O tema do seu ano</p><p className="font-display text-3xl text-apricot">O ano de…</p>{SECTIONS.map(([, t]) => <div key={t}><p className="mb-2 font-display text-zinc-100">{t}</p><div className="h-3 w-4/5 rounded bg-zinc-500/40" /></div>)}</div>}
           />
+          <div className="mt-8 space-y-3">
+            <p className="text-zinc-300">Ou leve junto as previsões do ano do calendário, mês a mês, por {formatCents(priceFor(PRODUCT_BY_ID["ano-completo"], user))}.</p>
+            <BuyButton productId="ano-completo" next="/app/revolucao-solar" label={`${PRODUCT_BY_ID["ano-completo"].name} por ${formatCents(priceFor(PRODUCT_BY_ID["ano-completo"], user))}`} variant="outline" />
+          </div>
         </div>
       )}
 

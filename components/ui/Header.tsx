@@ -34,7 +34,7 @@ export default async function Header() {
           ) : (
             <>
               <Link href="/entrar" className="hidden px-3 py-1.5 text-sm text-zinc-300 hover:text-white sm:block">Entrar</Link>
-              <ButtonLink href="/cadastro" size="sm">Começar grátis</ButtonLink>
+              <ButtonLink href="/descobrir" size="sm">Começar grátis</ButtonLink>
             </>
           )}
           <MobileMenu items={NAV} loggedIn={!!user} />

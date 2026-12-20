@@ -5,6 +5,7 @@
 //   node .claude/skills/run-oniria/flows.mjs cartas   # conta nova grátis: tarot sim ou não e baralho cigano (carta grátis → compra → leitura)
 //   node .claude/skills/run-oniria/flows.mjs diario   # conta nova: "Seu dia" pelo mapa (grátis vê os trânsitos; assinante lê o dia) e relatório mensal dos sonhos
 //   node .claude/skills/run-oniria/flows.mjs mapa     # conta nova: mapa essencial (compra → leitura) e combo mapa completo + Seu 20XX (compra → as duas leituras)
+//   node .claude/skills/run-oniria/flows.mjs descobrir # visitante no celular: questionário de /descobrir → Sol, Lua e ascendente → cadastro com as respostas → retrato no app
 //   node .claude/skills/run-oniria/flows.mjs amor     # conta nova grátis: tarot do amor (1ª carta grátis → compra → leitura) e Seu 20XX (prévia → compra → leitura)
 // Saída: <SHOTS_DIR>/flows/<fluxo>/NN-nome.png
 import { chromium } from "playwright";
@@ -41,6 +42,12 @@ const payOnCheckout = async (label) => {
   if (page.url().includes(":4020/checkout/")) { await shot(`checkout-${label}`); await page.click("button.pay"); }
   await page.waitForURL((u) => u.port === "3000" && !u.pathname.startsWith("/app/pagamento"), { timeout: 30000 });
   await page.waitForSelector("text=/Pagamento confirmado|Assinatura ativa/", { timeout: 15000 });
+};
+// As tiragens chegam de costas: toca em cada carta e espera ela girar.
+const revealCards = async () => {
+  await page.waitForTimeout(1000);
+  const closed = page.locator('button[aria-label="Revelar a carta"]');
+  while (await closed.count()) { await closed.first().click(); await page.waitForTimeout(1800); }
 };
 
 if (which === "admin") {
@@ -147,8 +154,10 @@ if (which === "amor") {
     await page.click('button:has-text("Tirar as três cartas")'); await page.waitForURL(/r=/, { timeout: 30000 }); await page.waitForTimeout(1500); await shot("amor-primeira-carta");
   });
   await step("tarot do amor: comprar e revelar", async () => {
+    await revealCards(); // a oferta só aparece depois de virar a primeira carta
     await page.locator('button:has-text("Desbloquear")').first().click();
     await payOnCheckout("amor");
+    await revealCards();
     await page.waitForSelector("text=Conselho:", { timeout: 60000 });
     await page.waitForTimeout(1800); await shot("amor-leitura");
   });
@@ -176,6 +185,7 @@ if (which === "cartas") {
     await page.fill("#sim-ou-nao input[name=question]", "Devo aceitar a proposta de trabalho?");
     await page.click('#sim-ou-nao button:has-text("Tirar uma carta")');
     await page.waitForURL(/sn=/, { timeout: 30000 });
+    await revealCards(); // a resposta só aparece depois de virar a carta
     await page.waitForSelector("text=/^(Sim|Não|Talvez)\\.$/", { timeout: 15000 });
     await page.waitForTimeout(1300); await shot("sim-ou-nao-resposta");
   });
@@ -193,8 +203,10 @@ if (which === "cartas") {
     await page.waitForTimeout(1500); await shot("cigano-primeira-carta");
   });
   await step("baralho cigano: comprar e revelar", async () => {
+    await revealCards();
     await page.locator('button:has-text("Desbloquear")').first().click();
     await payOnCheckout("cigano");
+    await revealCards();
     await page.waitForSelector("text=Conselho:", { timeout: 60000 });
     await page.waitForTimeout(1800); await shot("cigano-leitura");
   });
@@ -260,20 +272,20 @@ if (which === "mapa") {
   });
   await step("mapa: as duas profundidades e o combo", async () => {
     await page.goto(`${BASE}/app/mapa-astral`);
-    await page.waitForSelector('button:has-text("Ler por R$ 14,90")', { timeout: 15000 });
-    await page.waitForSelector('button:has-text("Ler por R$ 29,90")', { timeout: 5000 });
-    await page.waitForSelector('button:has-text("por R$ 39,90")', { timeout: 5000 });
+    await page.waitForSelector('button:has-text("Ler por R$ 24,90")', { timeout: 15000 });
+    await page.waitForSelector('button:has-text("Ler por R$ 59,90")', { timeout: 5000 });
+    await page.waitForSelector('button:has-text("por R$ 79,90")', { timeout: 5000 });
     await shot("mapa-ofertas");
   });
   await step("mapa essencial: comprar e ler", async () => {
-    await page.click('button:has-text("Ler por R$ 14,90")');
+    await page.click('button:has-text("Ler por R$ 24,90")');
     await payOnCheckout("essencial");
     await page.waitForSelector("text=Sua essência", { timeout: 60000 });
     await page.waitForSelector("text=Quer o mapa inteiro?", { timeout: 5000 });
     await shot("mapa-essencial");
   });
   await step("combo: comprar e ler o mapa completo", async () => {
-    await page.click('button:has-text("por R$ 39,90")');
+    await page.click('button:has-text("por R$ 79,90")');
     await payOnCheckout("combo");
     await page.waitForSelector("text=As 12 casas", { timeout: 90000 });
     await page.waitForSelector("text=Os aspectos do seu mapa", { timeout: 5000 });
@@ -314,6 +326,74 @@ if (which === "compra") {
     await shot("apos-assinar");
   });
   await step("painel depois da compra", async () => { await page.goto(`${BASE}/app`); await shot("painel-depois"); });
+}
+
+if (which === "descobrir") {
+  { const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL }); await pool.query('DELETE FROM "RateLimit"'); await pool.end(); }
+  await page.setViewportSize({ width: 390, height: 844 });
+  const email = `descobrir+${Date.now()}@oniria.test`;
+  const choose = async (label) => { await page.click(`label:has-text("${label}")`); };
+  await step("da página inicial para o questionário", async () => {
+    await page.goto(BASE);
+    await page.click('a[href="/descobrir"]:has-text("descubra")');
+    await page.waitForURL(/\/descobrir/, { timeout: 15000 });
+    await page.waitForSelector("text=Pergunta 1 de 6");
+    await shot("pergunta-tratamento");
+  });
+  await step("tratamento e nome", async () => {
+    await choose("Ela");
+    await page.waitForSelector("text=como podemos te chamar");
+    await page.fill("input[name=name]", "Lia");
+    await page.click('button:has-text("Continuar")');
+    await page.waitForSelector("text=Quando você nasceu, Lia?");
+  });
+  await step("nascimento com cidade e a revelação do céu", async () => {
+    await page.fill("input[name=birthDate]", "1992-05-14");
+    await page.fill("input[name=birthTime]", "08:30");
+    await page.fill("input[name=birthPlace]", "São Paulo");
+    await shot("nascimento");
+    const search = page.locator('button:has-text("Buscar")');
+    if (await search.count()) {
+      await search.first().click();
+      await page.locator("li button, [role=option]").first().click({ timeout: 15000 }).catch(() => console.log("  (sem resultado da busca de cidade; segue sem ascendente)"));
+    }
+    await page.click('button:has-text("Continuar")');
+    await page.waitForSelector("text=Lia, você é de Touro", { timeout: 15000 });
+    await page.waitForTimeout(1500); // a revelação aparece com um fade
+    await shot("revelacao");
+  });
+  await step("amor, focos e sonhos", async () => {
+    await page.click('button:has-text("Continuar")');
+    await choose("Namorando");
+    await choose("Amor"); await choose("Dinheiro");
+    await page.click('button:has-text("Continuar")');
+    await choose("Algumas vezes");
+    await page.waitForSelector("text=Lia, este é o seu retrato.", { timeout: 10000 });
+    await shot("retrato-trancado");
+  });
+  await step("recarregar não perde as respostas", async () => {
+    await page.reload();
+    await page.waitForSelector("text=Lia, este é o seu retrato.", { timeout: 10000 });
+  });
+  await step("cadastro leva as respostas", async () => {
+    await page.click('a:has-text("Criar conta e ler")');
+    if ((await page.inputValue("input[name=name]")) !== "Lia") throw new Error("o nome não veio do questionário");
+    await page.fill("input[name=email]", email); await page.fill("input[name=password]", "senha1234");
+    await page.check("input[name=terms]"); await page.click('form button:has-text("Criar conta grátis")');
+    await page.waitForURL(/\/app\/boas-vindas\?passo=pronto/, { timeout: 30000 });
+    await page.waitForSelector("text=O seu retrato");
+    await page.waitForSelector("text=Lua em");
+    await shot("retrato-aberto");
+    const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+    const { rows: [u] } = await pool.query('SELECT treatment, "birthDate", "sunSign", "loveStatus", "lifeFocus", "dreamRecall", "onboardedAt" FROM "User" WHERE email=$1', [email]);
+    await pool.end();
+    console.log("  no banco:", JSON.stringify(u));
+    if (u.treatment !== "feminino" || u.sunSign !== "touro" || u.loveStatus !== "namorando" || u.lifeFocus.length !== 2 || !u.onboardedAt) throw new Error("respostas não gravadas na conta");
+  });
+  await step("painel não pede a trilha de novo", async () => {
+    await page.goto(`${BASE}/app`);
+    if (await page.locator("text=Faltam algumas perguntas sobre você").count()) throw new Error("o lembrete da trilha apareceu");
+  });
 }
 
 await browser.close();
