@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Albert_Sans, Young_Serif } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
+import SoftNavigation from "@/components/motion/SoftNavigation";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/constants";
 
 const bodyFont = Albert_Sans({ variable: "--font-body", subsets: ["latin"] });
@@ -24,8 +26,12 @@ export const viewport: Viewport = { themeColor: "#151a36", colorScheme: "dark" }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR">
-      <body className={`${bodyFont.variable} ${displayFont.variable} antialiased`}>{children}</body>
+    // data-scroll-behavior: ao trocar de página o Next vai direto ao topo, sem rolar a página nova inteira
+    <html lang="pt-BR" data-scroll-behavior="smooth">
+      <body className={`${bodyFont.variable} ${displayFont.variable} antialiased`}>
+        <Suspense><SoftNavigation /></Suspense>
+        {children}
+      </body>
     </html>
   );
 }

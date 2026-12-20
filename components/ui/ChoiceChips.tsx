@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import type { Option } from "@/lib/about-you";
 
 type Props = {
@@ -32,13 +32,14 @@ export default function ChoiceChips({ legend, name, options, multiple = false, m
     <fieldset>
       <legend className="mb-3 text-zinc-200">{legend}</legend>
       <div className="flex flex-wrap gap-2.5">
-        {options.map((o) => {
+        {options.map((o, i) => {
           const checked = selected.includes(o.value);
           const disabled = full && !checked;
           return (
             <label
               key={o.value}
-              className={`cursor-pointer rounded-full border px-4 py-2.5 transition has-focus-visible:ring-2 has-focus-visible:ring-apricot/60 ${
+              style={{ "--i": i } as CSSProperties}
+              className={`chip cursor-pointer rounded-full border px-4 py-2.5 transition has-focus-visible:ring-2 has-focus-visible:ring-apricot/60 ${
                 checked ? "border-apricot/70 bg-apricot/15 text-apricot" : "border-white/12 bg-white/[0.03] text-zinc-300 hover:border-white/25"
               } ${disabled ? "cursor-not-allowed opacity-40" : ""}`}
             >

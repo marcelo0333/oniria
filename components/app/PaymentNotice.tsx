@@ -28,7 +28,7 @@ export default function PaymentNotice() {
   return (
     <p
       role="status"
-      className="fixed inset-x-4 bottom-24 z-50 rounded-2xl border border-emerald-300/30 bg-[#163a3a] px-5 py-4 text-emerald-50 shadow-2xl shadow-black/40 lg:inset-x-auto lg:right-8 lg:bottom-8 lg:max-w-sm"
+      className="appear fixed inset-x-4 bottom-24 z-50 rounded-2xl border border-emerald-300/30 bg-[#163a3a] px-5 py-4 text-emerald-50 shadow-2xl shadow-black/40 lg:inset-x-auto lg:right-8 lg:bottom-8 lg:max-w-sm"
     >
       {paid.includes(SUBSCRIPTION) ? "Assinatura ativa. Tudo do plano Místico já está liberado." : "Pagamento confirmado. A sua consulta já está liberada."}
     </p>

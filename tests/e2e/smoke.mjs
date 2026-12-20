@@ -32,7 +32,7 @@ try {
 
   // trilha de boas-vindas: um passo por tela
   const next = async (button, url) => { await page.click(`button:has-text("${button}")`); await page.waitForURL(url, { timeout: 15000 }); };
-  await page.click('label:text-is("Ela")');
+  await page.click('label:text-is("Mulher")');
   await page.fill('input[name=fullName]', "Maria Aparecida Teste");
   await next("Continuar", /passo=nascimento/);
   await page.fill('input[name=birthDate]', "1990-05-15");

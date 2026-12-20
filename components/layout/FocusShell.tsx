@@ -17,7 +17,7 @@ export default function FocusShell({ children }: { children: ReactNode }) {
         <Link href="/" aria-label="Oniria, página inicial"><Logo className="text-xl" /></Link>
         <Link href="/entrar" className="text-sm text-zinc-400 hover:text-zinc-100">Já tenho conta</Link>
       </header>
-      <main className="relative z-10">{children}</main>
+      <main className="page-arrive relative z-10">{children}</main>
     </div>
   );
 }

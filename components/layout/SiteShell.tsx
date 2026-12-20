@@ -10,7 +10,8 @@ export default function SiteShell({ children, stars = true, bottomNav = false }:
       <NightGradient />
       {stars && <Starfield />}
       <Header />
-      <main className="relative z-10 pt-14">{children}</main>
+      {/* no app (bottomNav) quem clareia é o app/app/template.tsx, para os menus ficarem parados */}
+      <main className={`relative z-10 pt-14 ${bottomNav ? "" : "page-arrive"}`}>{children}</main>
       <Footer bottomNav={bottomNav} />
     </div>
   );

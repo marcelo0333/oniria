@@ -42,7 +42,7 @@ export default async function Page() {
 function AboutYouSummary({ user }: { user: AboutYou }) {
   const labels = (options: Option[], values: (string | null)[]) => values.map((v) => options.find((o) => o.value === v)?.label).filter(Boolean).join(", ");
   const rows = [
-    { label: "Tratamento", value: labels(TREATMENTS, [user.treatment]) },
+    { label: "Como se identifica", value: labels(TREATMENTS, [user.treatment]) },
     { label: "Nome completo", value: user.fullName ?? "" },
     { label: "Amor", value: labels(LOVE_STATUSES, [user.loveStatus]) },
     { label: "Temas do momento", value: labels(LIFE_FOCUS, user.lifeFocus) },

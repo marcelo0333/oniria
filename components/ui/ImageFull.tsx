@@ -17,7 +17,7 @@ export default function ImageFull({ img, title, onClose }: Props) {
   if (!img || typeof document === "undefined") return null;
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[100] flex items-center justify-center animate-fade-in" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[100] flex items-center justify-center appear" onClick={onClose}>
       <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
       <div className="relative z-10 flex flex-col items-center gap-4 px-6" onClick={(e) => e.stopPropagation()}>
         <h3 className="text-xl tracking-wide text-zinc-200">{title}</h3>

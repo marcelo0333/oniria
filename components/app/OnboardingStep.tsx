@@ -39,18 +39,18 @@ type Props = {
 const asList = (value: string | null) => (value ? [value] : []);
 
 export default function OnboardingStep({ step, answers, partnerName, today, isLast }: Props) {
-  const [state, action] = useActionState(saveOnboardingStep, undefined);
+  const [state, action, saving] = useActionState(saveOnboardingStep, undefined);
   const errors = state?.errors ?? {};
 
   return (
-    <form action={action} className="space-y-8" noValidate>
+    <form action={action} className={`space-y-8 transition-opacity duration-500 ${saving ? "opacity-40" : ""}`} noValidate>
       <input type="hidden" name="step" value={step} />
       <FormMessage state={state} />
 
       {step === "voce" && (
         <>
-          <Input label="Como quer ser chamado(a)" name="name" defaultValue={answers.name} autoComplete="given-name" maxLength={80} error={errors.name} />
-          <ChoiceChips legend="E como devemos falar de você nas leituras?" name="treatment" options={TREATMENTS} defaultValue={asList(answers.treatment)} error={errors.treatment} />
+          <Input label="Como podemos te chamar?" name="name" defaultValue={answers.name} autoComplete="given-name" maxLength={80} error={errors.name} />
+          <ChoiceChips legend="Como você se identifica?" name="treatment" options={TREATMENTS} defaultValue={asList(answers.treatment)} error={errors.treatment} />
           <Input
             label="Nome completo de nascimento (opcional)"
             name="fullName"
@@ -125,7 +125,7 @@ function LoveFields({ answers, partnerName, today, errors }: { answers: Answers;
         (partnerName ? (
           <p className="text-zinc-300">{partnerName} já está no seu mapa do casal.</p>
         ) : (
-          <fieldset className="space-y-5 rounded-2xl border border-white/10 p-5">
+          <fieldset className="appear space-y-5 rounded-2xl border border-white/10 p-5">
             <legend className="px-2 text-zinc-200">Quer deixar essa pessoa pronta para o mapa do casal? (opcional)</legend>
             <div className="grid gap-5 sm:grid-cols-2">
               <Input label="Primeiro nome" name="partnerName" maxLength={40} placeholder="Ex.: Rafa" error={errors.partnerName} />

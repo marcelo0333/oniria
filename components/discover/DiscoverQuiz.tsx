@@ -6,6 +6,7 @@ import SignUpForm from "@/components/auth/SignUpForm";
 import BirthPlaceField from "@/components/forms/BirthPlaceField";
 import BigThree, { BigThreeRow } from "@/components/mystic/BigThree";
 import { ChartWheel } from "@/components/mystic/ChartView";
+import StepTransition from "@/components/motion/StepTransition";
 import ShareMenu from "@/components/share/ShareMenu";
 import Button from "@/components/ui/Button";
 import ChoiceChips from "@/components/ui/ChoiceChips";
@@ -51,12 +52,15 @@ export default function DiscoverQuiz({ today, freeFeatures, shareUrl }: Props) {
   const [state, setState] = useState<State>(START);
   const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [calculating, startCalculating] = useTransition();
+  const [resumed, setResumed] = useState(false);
 
   // volta de onde parou, se recarregar a página (o sessionStorage só existe no navegador: lê depois de montar)
   useEffect(() => {
     const saved = sessionStorage.getItem(STORAGE_KEY);
+    if (!saved) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- restaura as respostas de antes do recarregar
-    if (saved) setState({ ...START, ...JSON.parse(saved) });
+    setState({ ...START, ...JSON.parse(saved) });
+    setResumed(true);
   }, []);
   useEffect(() => {
     if (state !== START) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -65,8 +69,9 @@ export default function DiscoverQuiz({ today, freeFeatures, shareUrl }: Props) {
   const goTo = (step: Step) => {
     setErrors({});
     setState((s) => ({ ...s, step }));
-    window.scrollTo({ top: 0 });
   };
+  // só volta ao topo com a pergunta antiga já apagada, para ela não pular na frente da pessoa
+  const backToTop = () => window.scrollTo({ top: 0, behavior: "instant" });
   const next = () => goTo(STEPS[STEPS.indexOf(state.step) + 1]);
   const back = () => goTo(STEPS[Math.max(0, STEPS.indexOf(state.step) - 1)]);
   const answer = (values: Partial<QuizAnswers>) => {
@@ -99,78 +104,85 @@ export default function DiscoverQuiz({ today, freeFeatures, shareUrl }: Props) {
   const signs = state.signs && { sun: getSign(state.signs.sun)!, moon: getSign(state.signs.moon)!, ascendant: getSign(state.signs.ascendant) ?? null };
   const question = QUESTIONS.indexOf(step);
 
-  if (step === "resultado" && signs) {
-    return <Result firstName={firstName} name={name} answers={answers} signs={signs} freeFeatures={freeFeatures} shareUrl={shareUrl} onBack={back} />;
-  }
+  const finished = step === "resultado" && signs !== null;
 
   return (
-    <div className="mx-auto max-w-xl">
-      <div className="flex items-center gap-4">
-        {step !== "tratamento" && (
-          <button type="button" onClick={back} className="text-zinc-400 hover:text-zinc-100" aria-label="Voltar para a pergunta anterior">
-            ← Voltar
-          </button>
-        )}
-        <p className="ml-auto text-sm text-zinc-400">{question >= 0 ? `Pergunta ${question + 1} de ${QUESTIONS.length}` : "Seu céu"}</p>
-      </div>
-      <ol className="mt-3 flex gap-1.5" aria-hidden>
-        {QUESTIONS.map((q) => (
-          <li key={q} className={`h-1 flex-1 rounded-full ${STEPS.indexOf(q) <= STEPS.indexOf(step) ? "bg-apricot" : "bg-white/12"}`} />
-        ))}
-      </ol>
+    // a key muda ao retomar depois de recarregar: a pergunta certa clareia direto, sem passar pela primeira
+    <StepTransition key={resumed ? "retomado" : "novo"} fadeFirst={resumed} step={finished ? "resultado" : "perguntas"} onLeft={backToTop}>
+      {finished ? (
+        <Result firstName={firstName} name={name} answers={answers} signs={signs} freeFeatures={freeFeatures} shareUrl={shareUrl} onBack={back} />
+      ) : (
+        <div className="mx-auto max-w-xl">
+          <div className="flex items-center gap-4">
+            {step !== "tratamento" && (
+              <button type="button" onClick={back} className="text-zinc-400 hover:text-zinc-100" aria-label="Voltar para a pergunta anterior">
+                ← Voltar
+              </button>
+            )}
+            <p className="ml-auto text-sm text-zinc-400">{question >= 0 ? `Pergunta ${question + 1} de ${QUESTIONS.length}` : "Seu céu"}</p>
+          </div>
+          <ol className="mt-3 flex gap-1.5" aria-hidden>
+            {QUESTIONS.map((q) => (
+              <li key={q} className={`h-1 flex-1 rounded-full transition-colors duration-700 ${STEPS.indexOf(q) <= STEPS.indexOf(step) ? "bg-apricot" : "bg-white/12"}`} />
+            ))}
+          </ol>
 
-      <div className="mt-10">
-        {step === "tratamento" && (
-          <Question title="Para começar: como falamos de você?" hint="As leituras usam isso para falar com você do jeito certo.">
-            <SingleChoice legend="Escolha uma" name="treatment" options={TREATMENTS} value={answers.treatment} onChoose={(treatment) => answer({ treatment })} onKeep={next} />
-          </Question>
-        )}
+          <div className="mt-10">
+            <StepTransition step={step} onLeft={backToTop}>
+              {step === "tratamento" && (
+                <Question title="Para começar: como você se identifica?" hint="As leituras usam isso para falar com você do jeito certo.">
+                  <SingleChoice legend="Escolha uma" name="treatment" options={TREATMENTS} value={answers.treatment} onChoose={(treatment) => answer({ treatment })} onKeep={next} />
+                </Question>
+              )}
 
-        {step === "nome" && (
-          <Question title="E como podemos te chamar?">
-            <form onSubmit={submitName} noValidate>
-              <Input label="Seu primeiro nome" name="name" defaultValue={name} autoComplete="given-name" maxLength={80} autoFocus error={errors.name} />
-              <StickyAction><Button type="submit" size="lg" className="w-full sm:w-auto">Continuar</Button></StickyAction>
-            </form>
-          </Question>
-        )}
+              {step === "nome" && (
+                <Question title="E como podemos te chamar?">
+                  <form onSubmit={submitName} noValidate>
+                    <Input label="Seu primeiro nome" name="name" defaultValue={name} autoComplete="given-name" maxLength={80} autoFocus error={errors.name} />
+                    <StickyAction><Button type="submit" size="lg" className="w-full sm:w-auto">Continuar</Button></StickyAction>
+                  </form>
+                </Question>
+              )}
 
-        {step === "nascimento" && (
-          <Question title={`Quando você nasceu, ${firstName}?`} hint="É a base do seu mapa. Com a hora e a cidade, entra também o ascendente.">
-            <form onSubmit={submitBirth} className="space-y-6" noValidate>
-              <div className="grid gap-5 sm:grid-cols-2">
-                <Input label="Data de nascimento" name="birthDate" type="date" defaultValue={answers.birthDate ?? ""} max={today} error={errors.birthDate} />
-                <Input label="Hora (se souber)" name="birthTime" type="time" defaultValue={answers.birthTime ?? ""} hint="Pode deixar em branco." error={errors.birthTime} />
-              </div>
-              <BirthPlaceField
-                search={searchPlacesForVisitor}
-                initial={{ label: answers.birthPlace ?? "", lat: answers.birthLat ?? "", lon: answers.birthLon ?? "", tz: answers.birthTz ?? "" }}
-                error={errors.birthPlace}
-              />
-              <StickyAction>
-                <Button type="submit" size="lg" disabled={calculating} className="w-full sm:w-auto">{calculating ? "Olhando o céu…" : "Continuar"}</Button>
-              </StickyAction>
-            </form>
-          </Question>
-        )}
+              {step === "nascimento" && (
+                <Question title={`Quando você nasceu, ${firstName}?`} hint="É a base do seu mapa. Com a hora e a cidade, entra também o ascendente.">
+                  <form onSubmit={submitBirth} className="space-y-6" noValidate>
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      <Input label="Data de nascimento" name="birthDate" type="date" defaultValue={answers.birthDate ?? ""} max={today} error={errors.birthDate} />
+                      <Input label="Hora (se souber)" name="birthTime" type="time" defaultValue={answers.birthTime ?? ""} hint="Pode deixar em branco." error={errors.birthTime} />
+                    </div>
+                    <BirthPlaceField
+                      search={searchPlacesForVisitor}
+                      initial={{ label: answers.birthPlace ?? "", lat: answers.birthLat ?? "", lon: answers.birthLon ?? "", tz: answers.birthTz ?? "" }}
+                      error={errors.birthPlace}
+                    />
+                    <StickyAction>
+                      <Button type="submit" size="lg" disabled={calculating} className="w-full sm:w-auto">{calculating ? "Olhando o céu…" : "Continuar"}</Button>
+                    </StickyAction>
+                  </form>
+                </Question>
+              )}
 
-        {step === "revelacao" && signs && chart && <Revelation firstName={firstName} chart={chart} signs={signs} onNext={next} />}
+              {step === "revelacao" && signs && chart && <Revelation firstName={firstName} chart={chart} signs={signs} onNext={next} />}
 
-        {step === "amor" && (
-          <Question title="E o amor, como está agora?" hint="Fica só entre nós. O tarot do amor e o mapa do casal partem daqui.">
-            <SingleChoice legend="Escolha o que mais se parece com agora" name="loveStatus" options={LOVE_STATUSES} value={answers.loveStatus} onChoose={(loveStatus) => answer({ loveStatus })} onKeep={next} />
-          </Question>
-        )}
+              {step === "amor" && (
+                <Question title="E o amor, como está agora?" hint="Fica só entre nós. O tarot do amor e o mapa do casal partem daqui.">
+                  <SingleChoice legend="Escolha o que mais se parece com agora" name="loveStatus" options={LOVE_STATUSES} value={answers.loveStatus} onChoose={(loveStatus) => answer({ loveStatus })} onKeep={next} />
+                </Question>
+              )}
 
-        {step === "focos" && <FocusQuestion initial={answers.lifeFocus ?? []} onDone={(lifeFocus) => answer({ lifeFocus })} />}
+              {step === "focos" && <FocusQuestion initial={answers.lifeFocus ?? []} onDone={(lifeFocus) => answer({ lifeFocus })} />}
 
-        {step === "sonhos" && (
-          <Question title="Você costuma lembrar dos seus sonhos?" hint="A interpretação dos sonhos leva isso em conta.">
-            <SingleChoice legend="Escolha uma" name="dreamRecall" options={DREAM_RECALL} value={answers.dreamRecall} onChoose={(dreamRecall) => answer({ dreamRecall })} onKeep={next} />
-          </Question>
-        )}
-      </div>
-    </div>
+              {step === "sonhos" && (
+                <Question title="Você costuma lembrar dos seus sonhos?" hint="A interpretação dos sonhos leva isso em conta.">
+                  <SingleChoice legend="Escolha uma" name="dreamRecall" options={DREAM_RECALL} value={answers.dreamRecall} onChoose={(dreamRecall) => answer({ dreamRecall })} onKeep={next} />
+                </Question>
+              )}
+            </StepTransition>
+          </div>
+        </div>
+      )}
+    </StepTransition>
   );
 }
 
@@ -272,11 +284,12 @@ function Result({ firstName, name, answers, signs, freeFeatures, shareUrl, onBac
 function SignupSheet({ open, onOpen, onClose, firstName, children }: { open: boolean; onOpen: () => void; onClose: () => void; firstName: string; children: ReactNode }) {
   return (
     <>
-      <div aria-hidden onClick={onClose} className={`fixed inset-0 z-30 bg-[#0b0e20]/60 transition-opacity duration-300 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`} />
+      <div aria-hidden onClick={onClose} data-open={open} className="soft-panel fixed inset-0 z-30 bg-[#0b0e20]/60" />
 
       <section
         aria-label="Criar conta"
-        className={`fixed inset-x-0 bottom-0 z-40 mx-auto max-h-[88vh] max-w-xl overflow-y-auto rounded-t-3xl border border-b-0 border-white/12 bg-sky-raised px-5 pt-3 pb-8 shadow-2xl transition-transform duration-500 ease-out sm:px-8 ${open ? "translate-y-0" : "translate-y-full"}`}
+        data-open={open}
+        className="soft-panel from-bottom fixed inset-x-0 bottom-0 z-40 mx-auto max-h-[88vh] max-w-xl overflow-y-auto rounded-t-3xl border border-b-0 border-white/12 bg-sky-raised px-5 pt-3 pb-8 shadow-2xl sm:px-8"
       >
         <div className="mx-auto h-1 w-10 rounded-full bg-white/20" aria-hidden />
         <div className="mt-4 flex items-start justify-between gap-4">
@@ -287,14 +300,12 @@ function SignupSheet({ open, onOpen, onClose, firstName, children }: { open: boo
         {children}
       </section>
 
-      {!open && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-sky/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
-          <div className="mx-auto flex max-w-3xl items-center gap-4">
-            <p className="flex-1 text-sm text-zinc-300">Falta pouco para ler a sua Lua e o seu ascendente.</p>
-            <Button onClick={onOpen}>Criar conta</Button>
-          </div>
+      <div data-open={!open} className="soft-panel fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-sky/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
+        <div className="mx-auto flex max-w-3xl items-center gap-4">
+          <p className="flex-1 text-sm text-zinc-300">Falta pouco para ler a sua Lua e o seu ascendente.</p>
+          <Button onClick={onOpen}>Criar conta</Button>
         </div>
-      )}
+      </div>
     </>
   );
 }
@@ -343,9 +354,9 @@ function StickyAction({ children }: { children: ReactNode }) {
 
 function Question({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <section>
+    <section className="question">
       <h1 className="text-4xl leading-tight sm:text-5xl">{title}</h1>
-      {hint && <p className="mt-3 text-zinc-400 sm:text-lg">{hint}</p>}
+      {hint && <p className="question-hint mt-3 text-zinc-400 sm:text-lg">{hint}</p>}
       <div className="mt-8">{children}</div>
     </section>
   );

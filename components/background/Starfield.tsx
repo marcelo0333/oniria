@@ -1,8 +1,31 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 type Star = { x: number; y: number; r: number; base: number; amp: number; phase: number; freq: number; drift: number };
+
+const MAX_STARS = 170;
+
+/** O céu sorteado na primeira página vale para as seguintes: sem isso, as estrelas pulavam de lugar a cada troca. */
+let sky: Star[] | null = null;
+
+function createSky(): Star[] {
+  return Array.from({ length: MAX_STARS }, () => {
+    const r = Math.random() ** 1.7 * 1.2 + 0.5; // 0,5–1,7 px: maioria pequena, poucas grandes
+    const twinkly = Math.random() < 0.35; // ~1/3 cintila bem visivelmente; o resto, de leve
+    return {
+      x: Math.random(),
+      y: Math.random() ** 1.5, // mais estrelas no alto
+      r,
+      base: Math.random() * 0.35 + 0.5,
+      amp: twinkly ? Math.random() * 0.25 + 0.35 : Math.random() * 0.15,
+      phase: Math.random() * Math.PI * 2,
+      freq: Math.random() * 1.2 + 0.4, // rad/s ×2 no seno ⇒ um ciclo a cada ~1,5–5 s
+      drift: r * 4 + 2, // 4–9 px/s — estrelas "maiores" (mais próximas) andam mais
+    };
+  });
+}
+
 type Meteor = { x: number; y: number; vx: number; vy: number; life: number; ttl: number };
 
 /**
@@ -14,10 +37,10 @@ type Meteor = { x: number; y: number; vx: number; vy: number; life: number; ttl:
  * - crepúsculo: estrelas concentradas no alto, sumindo perto do horizonte (onde o céu ainda tem luz);
  * - "reduzir movimento" (inclui Windows com efeitos de animação desligados): nada se desloca, as estrelas só cintilam.
  */
-export function Starfield({ count = 170 }: { count?: number }) {
+export function Starfield({ count = MAX_STARS }: { count?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
@@ -26,20 +49,8 @@ export function Starfield({ count = 170 }: { count?: number }) {
     // densidade proporcional à área da tela (menos estrelas no celular)
     const area = window.innerWidth * window.innerHeight;
     const n = Math.max(80, Math.min(count, Math.round((count * area) / (1280 * 800))));
-    const stars: Star[] = Array.from({ length: n }, () => {
-      const r = Math.random() ** 1.7 * 1.2 + 0.5; // 0,5–1,7 px: maioria pequena, poucas grandes
-      const twinkly = Math.random() < 0.35; // ~1/3 cintila bem visivelmente; o resto, de leve
-      return {
-        x: Math.random(),
-        y: Math.random() ** 1.5, // mais estrelas no alto
-        r,
-        base: Math.random() * 0.35 + 0.5,
-        amp: twinkly ? Math.random() * 0.25 + 0.35 : Math.random() * 0.15,
-        phase: Math.random() * Math.PI * 2,
-        freq: Math.random() * 1.2 + 0.4, // rad/s ×2 no seno ⇒ um ciclo a cada ~1,5–5 s
-        drift: r * 4 + 2, // 4–9 px/s — estrelas "maiores" (mais próximas) andam mais
-      };
-    });
+    sky ??= createSky();
+    const stars = sky.slice(0, n);
 
     let w = 0, h = 0;
     const resize = () => {
@@ -110,6 +121,7 @@ export function Starfield({ count = 170 }: { count?: number }) {
     };
 
     resize();
+    draw(last / 1000); // já no primeiro quadro, para o céu não piscar na troca de página
     raf = requestAnimationFrame(loop);
     window.addEventListener("resize", resize);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };

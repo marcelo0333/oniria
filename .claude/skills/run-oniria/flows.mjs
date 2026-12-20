@@ -47,7 +47,7 @@ const payOnCheckout = async (label) => {
 const revealCards = async () => {
   await page.waitForTimeout(1000);
   const closed = page.locator('button[aria-label="Revelar a carta"]');
-  while (await closed.count()) { await closed.first().click(); await page.waitForTimeout(1800); }
+  while (await closed.count()) { await closed.first().click(); await page.waitForTimeout(5600); }
 };
 
 if (which === "admin") {
@@ -348,7 +348,8 @@ if (which === "descobrir") {
     await shot("pergunta-tratamento");
   });
   await step("tratamento e nome", async () => {
-    await choose("Ela");
+    for (const label of ["Mulher", "Homem", "Não binário"]) await page.waitForSelector(`label:has-text("${label}")`);
+    await choose("Mulher");
     await page.waitForSelector("text=como podemos te chamar");
     await page.fill("input[name=name]", "Lia");
     await pinnedContinue();
@@ -365,13 +366,14 @@ if (which === "descobrir") {
     await page.click('button:has-text("Continuar")');
     await page.waitForSelector("text=Lia, você é de Touro", { timeout: 15000 });
     await page.waitForSelector("svg.wheel-draw");
-    await page.waitForTimeout(1200); await shot("revelacao-desenhando");
-    await page.waitForTimeout(3000); await shot("revelacao");
+    await page.waitForTimeout(2500); await shot("revelacao-desenhando");
+    await page.waitForTimeout(3800); await shot("revelacao");
     await pinnedContinue();
   });
   await step("amor, focos e sonhos", async () => {
     await page.click('button:has-text("Continuar")');
     await choose("Namorando");
+    await page.waitForSelector("text=O que mais pede atenção"); // a pergunta anterior ainda está se apagando, e "Namorando" contém "amor"
     await choose("Amor"); await choose("Dinheiro");
     await page.click('button:has-text("Continuar")');
     await choose("Algumas vezes");
@@ -380,7 +382,7 @@ if (which === "descobrir") {
   });
   await step("a folha de cadastro sobe sozinha e fecha para ver o retrato", async () => {
     await page.waitForSelector('section[aria-label="Criar conta"] >> text=Crie a sua conta grátis, Lia', { state: "visible" });
-    await page.waitForTimeout(700); await shot("folha-cadastro");
+    await page.waitForTimeout(1000); await shot("folha-cadastro");
     await page.click('button:has-text("Agora não")');
     await page.waitForSelector("text=Falta pouco para ler");
   });

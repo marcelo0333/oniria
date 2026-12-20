@@ -39,12 +39,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   return (
     <div className="mx-auto max-w-xl pt-2 sm:pt-8">
       <Progress current={index} />
-      <h1 className="mt-8 text-4xl leading-tight sm:text-5xl">{STEPS[index].title}</h1>
-      <p className="mt-3 text-zinc-400 sm:text-lg">{WHY[step]}</p>
-      <div className="mt-8">
-        {/* a key troca o formulário inteiro a cada passo, sem levar estado de um para o outro */}
+      {/* a key refaz a pergunta inteira a cada passo: ela entra suave e não leva estado de um para o outro */}
+      <section key={step} className="question page-arrive mt-8">
+        <h1 className="text-4xl leading-tight sm:text-5xl">{STEPS[index].title}</h1>
+        <p className="question-hint mt-3 mb-8 text-zinc-400 sm:text-lg">{WHY[step]}</p>
         <OnboardingStep
-          key={step}
           step={step}
           isLast={index === STEPS.length - 1}
           today={todayBR()}
@@ -66,7 +65,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
             dreamThemes: user.dreamThemes,
           }}
         />
-      </div>
+      </section>
     </div>
   );
 }
@@ -78,7 +77,7 @@ function Progress({ current }: { current: number }) {
       <p className="text-sm text-zinc-400">Passo {current + 1} de {STEPS.length}</p>
       <ol className="mt-3 flex gap-1.5">
         {STEPS.map((s, i) => {
-          const bar = <span className={`block h-1 rounded-full ${i <= current ? "bg-apricot" : "bg-white/12"}`} />;
+          const bar = <span className={`block h-1 rounded-full transition-colors duration-700 ${i <= current ? "bg-apricot" : "bg-white/12"}`} />;
           return (
             <li key={s.slug} className="flex-1">
               {i < current ? <Link href={`/app/boas-vindas?passo=${s.slug}`} aria-label={`Voltar para: ${s.title}`} className="block py-2">{bar}</Link> : <span className="block py-2" aria-current={i === current ? "step" : undefined}>{bar}</span>}

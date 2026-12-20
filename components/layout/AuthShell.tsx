@@ -10,7 +10,7 @@ export default function AuthShell({ title, subtitle, children, footer }: { title
       <NightGradient />
       <Starfield count={120} />
       <Link href="/" className="fixed left-4 top-4 z-20 text-sm text-zinc-300 underline-offset-4 hover:text-zinc-50 hover:underline">Voltar ao início</Link>
-      <div className="relative z-10 w-full max-w-md surface rounded-2xl p-8 shadow-2xl shadow-black/30 backdrop-blur-md">
+      <div className="page-arrive relative z-10 w-full max-w-md surface rounded-2xl p-8 shadow-2xl shadow-black/30 backdrop-blur-md">
         <div className="mb-8">
           <Logo className="mb-3 text-2xl" />
           <h1 className="text-3xl text-zinc-50">{title}</h1>

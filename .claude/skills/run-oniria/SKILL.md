@@ -82,3 +82,4 @@ npx tsc --noEmit && npx eslint <files>
 - **`Unable to acquire lock at .next/dev/lock, is another instance of next dev running?`**: an orphan instance is alive → `dev.sh stop`.
 - **`page.goto: Timeout 30000ms` on `/`** with `Can't resolve 'tailwindcss'` in `%TEMP%/oniria/dev.log`: see the RAM gotcha.
 - **`Permission denied` guessing Postgres passwords**: don't; use the Docker DB on 5433.
+- **Animações**: confira nos dois modos (`newContext({ reducedMotion: "reduce" })` e `"no-preference"`); muito Windows vem com as animações desligadas. Trocas de página e de passo levam ~1 s: espere o título novo antes de clicar, porque a tela antiga ainda está se apagando.

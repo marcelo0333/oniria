@@ -18,7 +18,7 @@ const many = (formData: FormData, name: string) => formData.getAll(name).map(Str
 
 const YouSchema = z.object({
   name: z.string().trim().min(2, "Informe seu nome.").max(80),
-  treatment: z.enum(valuesOf(TREATMENTS), "Escolha como prefere ser tratado(a)."),
+  treatment: z.enum(valuesOf(TREATMENTS), "Escolha como você se identifica."),
   fullName: z.string().trim().max(120).optional(),
 });
 

@@ -67,7 +67,7 @@ export default function BirthPlaceField({ initial = EMPTY, search, error, namePr
       </Field>
 
       {results.length > 0 && (
-        <ul className="divide-y divide-white/5 rounded-xl border border-white/10 bg-[#151a36] text-sm">
+        <ul className="appear divide-y divide-white/5 rounded-xl border border-white/10 bg-[#151a36] text-sm">
           {results.map((r) => (
             <li key={`${r.latitude}${r.longitude}`}>
               <button type="button" className="w-full px-4 py-2 text-left text-zinc-200 hover:bg-white/10" onClick={() => choose(r)}>
@@ -77,7 +77,7 @@ export default function BirthPlaceField({ initial = EMPTY, search, error, namePr
           ))}
         </ul>
       )}
-      {searched && results.length === 0 && !place.lat && <p className="text-sm text-zinc-400">Nenhuma cidade encontrada. Tente outro nome.</p>}
+      {searched && results.length === 0 && !place.lat && <p className="appear text-sm text-zinc-400">Nenhuma cidade encontrada. Tente outro nome.</p>}
 
       <input type="hidden" name={`${namePrefix}Lat`} value={place.lat} />
       <input type="hidden" name={`${namePrefix}Lon`} value={place.lon} />

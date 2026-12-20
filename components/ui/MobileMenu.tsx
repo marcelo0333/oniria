@@ -32,24 +32,22 @@ export default function MobileMenu({ items, loggedIn }: { items: { href: string;
       >
         {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
       </button>
-      {open && (
-        <nav id="menu-movel" aria-label="Principal" className="absolute inset-x-0 top-14 border-b border-white/10 bg-[#11152d] shadow-2xl shadow-black/60">
-          <ul className="mx-auto max-w-6xl px-4 py-2">
-            {items.map((i) => (
-              <li key={i.href}>
-                <Link href={i.href} aria-current={pathname.startsWith(i.href) ? "page" : undefined} className="block rounded-lg px-3 py-3 text-zinc-200 hover:bg-white/5 aria-[current=page]:text-apricot">
-                  {i.label}
-                </Link>
-              </li>
-            ))}
-            <li className="mt-1 border-t border-white/10 pt-1">
-              {loggedIn
-                ? <Link href="/app" className="block rounded-lg px-3 py-3 font-medium text-apricot hover:bg-white/5">Meu painel</Link>
-                : <Link href="/entrar" className="block rounded-lg px-3 py-3 font-medium text-apricot hover:bg-white/5">Entrar</Link>}
+      <nav id="menu-movel" aria-label="Principal" data-open={open} className="soft-panel from-top absolute inset-x-0 top-14 border-b border-white/10 bg-[#11152d] shadow-2xl shadow-black/60">
+        <ul className="mx-auto max-w-6xl px-4 py-2">
+          {items.map((i) => (
+            <li key={i.href}>
+              <Link href={i.href} aria-current={pathname.startsWith(i.href) ? "page" : undefined} className="block rounded-lg px-3 py-3 text-zinc-200 hover:bg-white/5 aria-[current=page]:text-apricot">
+                {i.label}
+              </Link>
             </li>
-          </ul>
-        </nav>
-      )}
+          ))}
+          <li className="mt-1 border-t border-white/10 pt-1">
+            {loggedIn
+              ? <Link href="/app" className="block rounded-lg px-3 py-3 font-medium text-apricot hover:bg-white/5">Meu painel</Link>
+              : <Link href="/entrar" className="block rounded-lg px-3 py-3 font-medium text-apricot hover:bg-white/5">Entrar</Link>}
+          </li>
+        </ul>
+      </nav>
     </div>
   );
 }

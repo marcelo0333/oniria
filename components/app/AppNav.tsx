@@ -63,26 +63,22 @@ export default function AppNav({ variant, isAdmin = false }: { variant: "desktop
 
   return (
     <div className="lg:hidden">
-      {more && (
-        <>
-          <button type="button" aria-label="Fechar menu" onClick={() => setMore(false)} className="fixed inset-0 z-40 bg-black/60" />
-          <nav id="app-mais" aria-label="Mais seções" className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl border-t border-white/10 bg-[#1a2042] px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+5rem)]">
-            <div className="mb-2 flex items-center justify-between">
-              <p className="text-sm font-medium text-zinc-300">Mais</p>
-              <button type="button" onClick={() => setMore(false)} aria-label="Fechar" className="grid h-8 w-8 place-items-center rounded-full text-zinc-400 hover:bg-white/10"><X className="h-4 w-4" /></button>
-            </div>
-            <ul className="grid grid-cols-3 gap-2">
-              {rest.map((i) => (
-                <li key={i.href}>
-                  <Link href={i.href} aria-current={active(i) ? "page" : undefined} className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-center text-xs ${active(i) ? "border-apricot/40 bg-white/[0.07] text-zinc-50" : "border-white/10 bg-white/[0.03] text-zinc-300"}`}>
-                    <i.icon className="h-5 w-5" /> {i.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </>
-      )}
+      <button type="button" aria-label="Fechar menu" onClick={() => setMore(false)} data-open={more} className="soft-panel fixed inset-0 z-40 bg-black/60" />
+      <nav id="app-mais" aria-label="Mais seções" data-open={more} className="soft-panel from-bottom fixed inset-x-0 bottom-0 z-50 rounded-t-2xl border-t border-white/10 bg-[#1a2042] px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+5rem)]">
+        <div className="mb-2 flex items-center justify-between">
+          <p className="text-sm font-medium text-zinc-300">Mais</p>
+          <button type="button" onClick={() => setMore(false)} aria-label="Fechar" className="grid h-8 w-8 place-items-center rounded-full text-zinc-400 hover:bg-white/10"><X className="h-4 w-4" /></button>
+        </div>
+        <ul className="grid grid-cols-3 gap-2">
+          {rest.map((i) => (
+            <li key={i.href}>
+              <Link href={i.href} aria-current={active(i) ? "page" : undefined} className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-center text-xs ${active(i) ? "border-apricot/40 bg-white/[0.07] text-zinc-50" : "border-white/10 bg-white/[0.03] text-zinc-300"}`}>
+                <i.icon className="h-5 w-5" /> {i.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <nav aria-label="Aplicativo" className="fixed bottom-0 inset-x-0 z-50 border-t border-white/10 bg-[#11152d]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
         <ul className="flex px-2 py-1.5">
           {primary.map((i) => (

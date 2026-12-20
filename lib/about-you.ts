@@ -10,10 +10,11 @@ import type { User } from "@prisma/client";
 
 export type Option = { value: string; label: string; forAi?: string };
 
+/** Como a pessoa se identifica; nas leituras, define a concordância do texto. */
 export const TREATMENTS: Option[] = [
-  { value: "feminino", label: "Ela", forAi: "Trate a pessoa no feminino (ex.: 'bem-vinda', 'atenta')." },
-  { value: "masculino", label: "Ele", forAi: "Trate a pessoa no masculino (ex.: 'bem-vindo', 'atento')." },
-  { value: "neutro", label: "Sem gênero", forAi: "Use linguagem neutra de gênero: fale com 'você' e evite adjetivos com 'o' ou 'a' marcados." },
+  { value: "feminino", label: "Mulher", forAi: "Trate a pessoa no feminino (ex.: 'bem-vinda', 'atenta')." },
+  { value: "masculino", label: "Homem", forAi: "Trate a pessoa no masculino (ex.: 'bem-vindo', 'atento')." },
+  { value: "neutro", label: "Não binário", forAi: "Use linguagem neutra de gênero: fale com 'você' e evite adjetivos com 'o' ou 'a' marcados." },
 ];
 
 export const LOVE_STATUSES: Option[] = [
